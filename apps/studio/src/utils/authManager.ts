@@ -1,6 +1,6 @@
 /**
  * 🔐 Auth & Account Support Link & TikTok Live Manager
- * Handles login, session state, TikTok channels (soul80813 / prrru5), and per-account donation links.
+ * Handles login, session state, TikTok channels (soul80810 / prrru5), and per-account donation links.
  */
 
 export interface UserProfile {
@@ -26,7 +26,7 @@ export const VALID_USERS: Record<string, { password: string; profile: UserProfil
       displayName: 'الشايب (Shayeb)',
       avatar: '/alshaib-streamer.jpg',
       role: 'host',
-      tiktokChannel: 'soul80813',
+      tiktokChannel: 'soul80810',
       defaultDonationUrl: 'https://tip.live/shayeb'
     }
   },
@@ -48,7 +48,7 @@ export const VALID_USERS: Record<string, { password: string; profile: UserProfil
       displayName: 'الإدارة (Admin)',
       avatar: '/alshaib-logo.png',
       role: 'admin',
-      tiktokChannel: 'soul80813',
+      tiktokChannel: 'soul80810',
       defaultDonationUrl: 'https://tip.live/admin'
     }
   }
@@ -128,7 +128,7 @@ export const authManager = {
       const saved = localStorage.getItem('aep_tiktok_channel');
       if (saved) return saved;
     }
-    return 'soul80813';
+    return 'soul80810';
   },
 
   // 💰 Donation link management per account
