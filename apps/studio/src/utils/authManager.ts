@@ -41,6 +41,17 @@ export const VALID_USERS: Record<string, { password: string; profile: UserProfil
       defaultDonationUrl: 'https://tip.live/ashley'
     }
   },
+  souls5209: {
+    password: 'Aa10203040',
+    profile: {
+      username: 'souls5209',
+      displayName: 'souls5209',
+      avatar: '/alshaib-logo.png',
+      role: 'host',
+      tiktokChannel: 'souls5209',
+      defaultDonationUrl: 'https://tip.live/souls5209'
+    }
+  },
   admin: {
     password: '11223344',
     profile: {
@@ -141,6 +152,10 @@ export const authManager = {
       ashley: {
         url: VALID_USERS.ashley.profile.defaultDonationUrl,
         title: 'رابط دعم آشلي 💎'
+      },
+      souls5209: {
+        url: VALID_USERS.souls5209.profile.defaultDonationUrl,
+        title: 'رابط دعم souls5209 💎'
       },
       admin: {
         url: VALID_USERS.admin.profile.defaultDonationUrl,
