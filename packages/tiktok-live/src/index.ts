@@ -568,15 +568,12 @@ export class TikTokLiveEngine {
     // Standalone Interactive Engines manage their own scoring & flow
     if (
       this.currentEngineType === 'viewer-race' ||
-      this.currentEngineType === 'squid-game' ||
       this.currentEngineType === 'hunter-roulette' ||
       this.currentEngineType === 'mystery-roulette' ||
       this.currentEngineType === 'musical-chairs' ||
       this.currentEngineType === 'the-vault' ||
       this.currentEngineType === 'bomb-pass' ||
-      this.currentEngineType === 'react' ||
-      this.currentEngineType === 'what-do-they-say' ||
-      this.currentEngineType === 'memory-match'
+      this.currentEngineType === 'what-do-they-say'
     ) {
       return;
     }
