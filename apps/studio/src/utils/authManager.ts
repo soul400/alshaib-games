@@ -1,6 +1,6 @@
 /**
  * 🔐 Auth & Account Support Link & TikTok Live Manager
- * Handles login, session state, TikTok channels (soul80810 / prrru5), and per-account donation links.
+ * Handles login, session state, TikTok channels (soul80810 / userashllay), and per-account donation links.
  */
 
 export interface UserProfile {
@@ -37,7 +37,7 @@ export const VALID_USERS: Record<string, { password: string; profile: UserProfil
       displayName: 'آشلي (Ashley)',
       avatar: '/hunter-character.png',
       role: 'host',
-      tiktokChannel: 'prrru5',
+      tiktokChannel: 'userashllay',
       defaultDonationUrl: 'https://tip.live/ashley'
     }
   },

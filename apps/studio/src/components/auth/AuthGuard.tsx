@@ -130,7 +130,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
               >
                 <span className="text-xl">🌸</span>
                 <span className="text-xs font-black text-white">آشلي</span>
-                <span className="text-[9px] font-mono text-rose-300 font-bold">@prrru5</span>
+                <span className="text-[9px] font-mono text-rose-300 font-bold">@userashllay</span>
               </button>
 
               <button
