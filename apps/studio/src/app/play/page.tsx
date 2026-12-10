@@ -9,16 +9,13 @@ import { MysteryRouletteView } from '../../components/engines/MysteryRouletteVie
 import { MusicalChairsView } from '../../components/engines/MusicalChairsView';
 import { VaultGameView } from '../../components/engines/VaultGameView';
 import { BombPassView } from '../../components/engines/BombPassView';
-import { ReactGameView } from '../../components/engines/ReactGameView';
-import { MemoryMatchView } from '../../components/engines/MemoryMatchView';
-import { SquidGameView } from '../../components/engines/SquidGameView';
 import { ViewerRaceView } from '../../components/engines/ViewerRaceView';
 import { LeaderboardOverlay } from '../../components/studio/LeaderboardOverlay';
 import { WinnerAnnouncementModal } from '../../components/studio/WinnerAnnouncementModal';
 import { GameHUD, HUDPhase } from '../../components/studio/GameHUD';
 import { GAME_ENGINE_SECTIONS } from '@aep/content-library';
 import { EngineType } from '@aep/types';
-import { Play, Pause, Trophy, Zap, Hand, Home, Check, Crown, Medal, Flame, Star, Sparkles, Lock } from 'lucide-react';
+import { Play, Pause, Trophy, Zap, Hand, Home, Check, Crown, Medal, Flame, Star, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
 function PlayArenaContent() {
@@ -68,38 +65,6 @@ function PlayArenaContent() {
     };
   }, []);
 
-  // ══════════════════════════════════════════════════════════════
-    // ══════════════════════════════════════════════════════════════
-  // DISABLED / SOON GAMES GUARD
-  // ══════════════════════════════════════════════════════════════
-  const disabledEnginesList = ['audio-challenge', 'video-challenge', 'symbol-puzzle', 'image-puzzle', 'squid-game', 'bus-tayyibin'];
-  if (explicitEngineParam && disabledEnginesList.includes(explicitEngineParam)) {
-    return (
-      <div className="w-full min-h-screen bg-[#0B0E14] flex flex-col items-center justify-center p-6 text-center select-none font-readex" dir="rtl">
-        <div className="max-w-md w-full p-8 rounded-3xl bg-[#161B26] border border-amber-500/40 shadow-[0_20px_50px_rgba(0,0,0,0.8)] flex flex-col items-center gap-5">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/20 border-2 border-amber-500/50 flex items-center justify-center text-amber-300 shadow-[0_0_30px_rgba(245,158,11,0.4)]">
-            <Lock className="w-8 h-8" />
-          </div>
-          <div className="space-y-2">
-            <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-mono font-black">
-              SOON • قريباً
-            </span>
-            <h2 className="font-cairo font-black text-2xl text-[#F8FAFC]">اللعبة تحت التحديث والتطوير</h2>
-            <p className="text-xs text-[#94A3B8] leading-relaxed">
-              هذا المحرك معطل حالياً وسيتوفر في التحديث القادم بتجربة تفاعلية وبصرية جديدة كلياً.
-            </p>
-          </div>
-          <Link
-            href="/"
-            className="w-full py-3.5 rounded-2xl btn-hyper-violet font-cairo font-black text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg"
-          >
-            <Home className="w-4 h-4" />
-            <span>العودة لمكتبة الألعاب</span>
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   // DEDICATED LIVE ACTION ENGINE: 🏇 VIEWER RACE GRAND PRIX (سباق المشاهدين)
   // Renders as a dedicated 100vw/100vh standalone AAA live broadcast experience!
@@ -115,81 +80,6 @@ function PlayArenaContent() {
     );
   }
 
-  // ══════════════════════════════════════════════════════════════
-  // DEDICATED LIVE ACTION ENGINE: 🦑 SQUID SURVIVAL (لعبة الحبار)
-  // Renders as a dedicated 100vw/100vh standalone AAA live broadcast experience!
-  // ══════════════════════════════════════════════════════════════
-  if (explicitEngineParam === 'squid-game' || (!explicitEngineParam && (activeEngineType === 'squid-game' || currentQuestion?.engineType === 'squid-game'))) {
-    return (
-      <div className="w-full min-h-screen bg-[#07080C] flex flex-col select-none">
-        {/* Fullscreen Dedicated Squid Game View */}
-        <div className="flex-1 w-full">
-          <SquidGameView question={currentQuestion as any} />
-        </div>
-      </div>
-    );
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  // DEDICATED LIVE ACTION ENGINE: 🧠 MEMORY MATCH LIVE (لعبة الذاكرة التفاعلية)
-  // Renders as a dedicated 100vw/100vh standalone AAA live broadcast experience!
-  // ══════════════════════════════════════════════════════════════
-  if (explicitEngineParam === 'memory-match' || (!explicitEngineParam && currentQuestion?.engineType === 'memory-match')) {
-    return (
-      <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
-        {/* Top Minimal Broadcast Command Header */}
-        <div className="w-full px-5 py-2.5 flex items-center justify-between border-b border-[#1F2433] bg-[#08090C]/90 backdrop-blur-md z-30 shrink-0">
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-xl bg-[#0F1117] border border-[#232736] text-[#10B981] font-bold text-xs flex items-center gap-1.5 hover:bg-[#161922] transition-all"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>العودة للرئيسية</span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#8B5CF6] animate-ping" />
-            <h1 className="text-xs sm:text-sm font-display font-black text-white">MEMORY MATCH LIVE — لعبة الذاكرة</h1>
-          </div>
-        </div>
-
-        {/* Fullscreen Dedicated Memory Match View */}
-        <div className="flex-1 w-full flex items-center justify-center">
-          <MemoryMatchView />
-        </div>
-      </div>
-    );
-  }
-
-  // ══════════════════════════════════════════════════════════════
-  // DEDICATED LIVE ACTION ENGINE: ⚡ REACT (تحدي التركيز والاستجابة)
-  // ══════════════════════════════════════════════════════════════
-  if (activeEngineType === 'react' || currentQuestion?.engineType === 'react') {
-    return (
-      <div className="w-full h-screen max-h-screen overflow-hidden bg-[#08090C] flex flex-col select-none">
-        {/* Top Minimal Broadcast Command Header */}
-        <div className="w-full px-5 py-2.5 flex items-center justify-between border-b border-[#1F2433] bg-[#08090C]/90 backdrop-blur-md z-30 shrink-0">
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-xl bg-[#0F1117] border border-[#232736] text-[#10B981] font-bold text-xs flex items-center gap-1.5 hover:bg-[#161922] transition-all"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>العودة للرئيسية</span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#06B6D4] animate-ping" />
-            <h1 className="text-xs sm:text-sm font-display font-black text-white">GUESS THE NUMBER — تخمين الأرقام</h1>
-          </div>
-        </div>
-
-        {/* Fullscreen Dedicated React Game View */}
-        <div className="flex-1 w-full overflow-hidden p-2 sm:p-3 flex flex-col justify-center">
-          <ReactGameView question={currentQuestion as any} />
-        </div>
-      </div>
-    );
-  }
 
   // ══════════════════════════════════════════════════════════════
   // DEDICATED LIVE ACTION ENGINE: BOMB PASS (القنبلة الموقوتة 🧨)

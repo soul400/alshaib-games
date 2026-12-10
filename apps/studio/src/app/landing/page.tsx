@@ -17,7 +17,7 @@ export default function MarketingLandingPage() {
     {
       num: '02',
       title: 'اختر المحرك المناسب',
-      desc: 'مجموعة من ألعاب الذكاء، الذاكرة، الأكشن، وروليت البقاء المصممة لجمهور البث.'
+      desc: 'مجموعة من ألعاب الذكاء، الأكشن، وروليت البقاء المصممة لجمهور البث.'
     },
     {
       num: '03',
@@ -32,14 +32,6 @@ export default function MarketingLandingPage() {
   ];
 
   const featuredGames = [
-    {
-      id: 'memory-match',
-      title: 'MEMORY MATCH LIVE',
-      arabic: 'لعبة الذاكرة التفاعلية',
-      tag: '16 بطاقة • 8 أزواج',
-      accent: '#8B5CF6',
-      image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=85'
-    },
     {
       id: 'bomb-pass',
       title: 'BOMB PASS',
@@ -89,7 +81,7 @@ export default function MarketingLandingPage() {
             دخول الاستوديو ➔
           </Link>
           <Link
-            href="/play?engine=memory-match"
+            href="/play?engine=bomb-pass"
             className="px-5 py-2.5 rounded-xl gold-cta-button text-xs font-black"
           >
             تجربة لعبة حية ▶

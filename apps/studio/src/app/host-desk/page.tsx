@@ -38,20 +38,17 @@ export default function ProfessionalHostDeskControlRoom() {
     tiktokEngine
   } = useStudioStore();
 
-  const [selectedEngine, setSelectedEngine] = useState<EngineType>(currentQuestion?.engineType || 'memory-match');
+  const [selectedEngine, setSelectedEngine] = useState<EngineType>(currentQuestion?.engineType || 'quiz');
   const roomStatus = tiktokEngine ? tiktokEngine.getRoomStatus() : null;
   const isOnline = Boolean(roomStatus?.isOnline);
 
   const gameList: { id: EngineType; title: string; subtitle: string; icon: string; accent: string }[] = [
     { id: 'viewer-race', title: 'سباق المشاهدين 🏇', subtitle: 'سباق خيول وتكبيس حي', icon: '🏇', accent: '#F59E0B' },
-    { id: 'squid-game', title: 'لعبة الحبار 🦑', subtitle: 'بقاء وإقصاء فوري', icon: '🦑', accent: '#F43F5E' },
     { id: 'capitals', title: 'تحدي عواصم العالم 🏛️', subtitle: 'دول كبرى وعربية', icon: '🏛️', accent: '#D6A84F' },
-    { id: 'memory-match', title: 'لعبة الذاكرة 🧠', subtitle: '16 بطاقة • 8 أزواج', icon: '🧠', accent: '#8B5CF6' },
     { id: 'bomb-pass', title: 'القنبلة الموقوتة 🧨', subtitle: 'مرر قبل الانفجار', icon: '🧨', accent: '#DC2626' },
     { id: 'hunter-roulette', title: 'روليت الصياد 🎯', subtitle: 'عجلة الحظ وتحدي الرصاص', icon: '🎯', accent: '#059669' },
     { id: 'mystery-roulette', title: 'الروليت الغامض 🔮', subtitle: 'بطاقات أرقام وإقصاء غامض', icon: '🔮', accent: '#D6A84F' },
     { id: 'musical-chairs', title: 'الكراسي الموسيقية 🪑', subtitle: 'بقاء وإقصاء فوري', icon: '🪑', accent: '#2563EB' },
-    { id: 'react', title: 'تخمين الأرقام 🔢', subtitle: 'كشف الخانات المخفية', icon: '🔢', accent: '#06B6D4' },
     { id: 'quiz', title: 'المسابقات الثقافية 🎓', subtitle: 'أسئلة وتحديات معلومات', icon: '🎓', accent: '#D6A84F' },
   ];
 

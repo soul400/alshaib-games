@@ -3,11 +3,7 @@
 import React from 'react';
 import { 
   QuizQuestion, 
-  ImagePuzzleQuestion, 
-  VideoChallengeQuestion, 
-  AudioChallengeQuestion, 
   MixedWordsQuestion, 
-  SymbolPuzzleQuestion, 
   CharacterQuestion, 
   WhatDoTheySayQuestion,
   CapitalsQuestion
@@ -78,30 +74,6 @@ export function OpenQuestionTemplate({ questionTitle }: { questionTitle: string 
         <Sparkles className="w-4 h-4" />
         <span>اكتب إجابتك الآن في الشات للفوز فورا!</span>
       </div>
-    </div>
-  );
-}
-
-// ══════════════════════════════════════════════════════════════
-// 3. IMAGE QUESTION TEMPLATE (ألغاز الصور والتأثيرات - Hero Image)
-// ══════════════════════════════════════════════════════════════
-export function ImageQuestionTemplate({ question }: { question: ImagePuzzleQuestion }) {
-  return (
-    <div className="w-full flex flex-col items-center gap-4 my-1 text-center dir-rtl select-none">
-      {/* Hero Image Presentation */}
-      <div className="relative max-w-md w-full h-56 sm:h-64 rounded-3xl overflow-hidden border-2 border-amber-400/50 shadow-[0_10px_40px_rgba(0,0,0,0.8)] bg-slate-900">
-        <img
-          src={question.imageUrl}
-          alt={question.title}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/20 text-[10px] font-mono font-black text-amber-300 flex items-center gap-1">
-          <Image className="w-3 h-3 text-amber-400" />
-          <span>تأثير الصورة: {question.transformStyle || 'Normal'}</span>
-        </div>
-      </div>
-
-      <h3 className="text-lg sm:text-2xl font-black text-white max-w-2xl">{question.title}</h3>
     </div>
   );
 }

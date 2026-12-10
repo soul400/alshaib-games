@@ -146,8 +146,8 @@ function ensureGlobalTimerRunning() {
     const { controlState, show } = globalState;
     const currentQ = show.rounds[controlState.currentRoundIndex]?.questions[controlState.currentQuestionIndex];
 
-    // Bypass timer for games that end on complete solving (e.g. what-do-they-say, memory-match)
-    const isUntimedGame = currentQ?.engineType === 'what-do-they-say' || currentQ?.engineType === 'memory-match';
+    // Bypass timer for games that end on complete solving (e.g. what-do-they-say)
+    const isUntimedGame = currentQ?.engineType === 'what-do-they-say';
     if (isUntimedGame) return;
 
     if (controlState.isTimerRunning && controlState.timeRemainingSeconds > 0) {
@@ -181,6 +181,10 @@ function initGlobalEngineOnce() {
     const savedShow = localStorage.getItem('aep_active_show');
     if (savedShow) {
       const parsed = JSON.parse(savedShow);
+      // Drop rounds of games that were removed from the platform
+      if (parsed && Array.isArray(parsed.rounds)) {
+        parsed.rounds = parsed.rounds.filter((r: GameRound) => GAME_ENGINE_SECTIONS.some(s => s.id === r.engineType));
+      }
       if (parsed && Array.isArray(parsed.rounds) && parsed.rounds.length > 0) {
         parsed.rounds = parsed.rounds.map((r: GameRound) => {
           if (r.engineType === 'what-do-they-say' || !r.questions || r.questions.length === 0) {

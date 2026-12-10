@@ -3,39 +3,27 @@ import {
   normalizeAnswer, 
   generateVaultQuestion, 
   generateBombPassQuestion, 
-  generateReactQuestion, 
   generateMusicalChairsQuestion,
-  generateSquidQuestion,
   generateViewerRaceQuestion
 } from '@aep/game-engines';
 import { WORLD_FLAGS_QUESTIONS } from './flags-data';
 import { ALPHABET_QUESTION_BANK, AlphabetBankQuestion } from './alphabet-data';
 import { WHAT_DO_THEY_SAY_BANK, generateWhatDoTheySayQuestion } from './what-do-they-say-data';
-import { MEMORY_IMAGE_LIBRARY, generateMemoryCardsForRound, generateMemoryMatchQuestion } from './memory-match-data';
 import { CAPITALS_DATA, generateCapitalsQuestion, generateCapitalsRoundQuestions, isCapitalAnswerCorrect, normalizeCapitalAnswer } from './capitals-data';
-import { NATIONAL_DAY_96_BANK, getNationalDayQuestionsByActivity, normalizeNationalDayAnswer, isNationalDayAnswerMatch } from './national-day-96-bank';
 
 export { 
   generateBombPassQuestion, 
-  generateReactQuestion, 
   generateWhatDoTheySayQuestion, 
   generateMusicalChairsQuestion, 
-  generateVaultQuestion, 
-  generateMemoryMatchQuestion, 
-  generateMemoryCardsForRound,
+  generateVaultQuestion,
   generateCapitalsQuestion,
   generateCapitalsRoundQuestions,
-  generateSquidQuestion,
   generateViewerRaceQuestion,
   isCapitalAnswerCorrect,
   normalizeCapitalAnswer,
-  NATIONAL_DAY_96_BANK,
-  getNationalDayQuestionsByActivity,
-  normalizeNationalDayAnswer,
-  isNationalDayAnswerMatch
 };
 
-export { ALPHABET_QUESTION_BANK, WHAT_DO_THEY_SAY_BANK, MEMORY_IMAGE_LIBRARY, CAPITALS_DATA };
+export { ALPHABET_QUESTION_BANK, WHAT_DO_THEY_SAY_BANK, CAPITALS_DATA };
 export type { AlphabetBankQuestion };
 
 export interface GameEngineSectionInfo {
@@ -56,18 +44,6 @@ export interface GameEngineSectionInfo {
  */
 export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
   {
-    id: 'national-day-96' as any,
-    title: 'فعاليات اليوم الوطني 96 🇸🇦',
-    titleEn: 'Saudi National Day 96',
-    description: 'بنك أسئلة وتحديات فعاليات اليوم الوطني 96: تحدي اللهجات (80 سؤال)، السعودية العظمى، أرقام الوطن، صور ربوع بلادي، والمزيد!',
-    icon: 'Flag',
-    category: 'مناسبات ووطني',
-    questionsCount: NATIONAL_DAY_96_BANK.length,
-    avgPoints: 1,
-    recommendedDifficulty: 'medium',
-    badgeColor: 'from-[#006C35] via-[#00A859] to-[#C69214]'
-  },
-  {
     id: 'viewer-race',
     title: 'سباق المشاهدين 🏇',
     titleEn: 'AL-SHAIB Viewer Race Grand Prix',
@@ -78,30 +54,6 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     avgPoints: 500,
     recommendedDifficulty: 'medium',
     badgeColor: 'from-amber-500 via-orange-600 to-rose-600'
-  },
-  {
-    id: 'squid-game',
-    title: 'لعبة «الحبار» 🦑',
-    titleEn: 'Squid Survival Live Action',
-    description: 'تحدي خطوات ونجاة تفاعلي للبث المباشر: اختر رقمك (1-5) في الشات، تجنب رقم الخطر مع حركة الدمية وكن أول الواصلين لخط النهاية!',
-    icon: 'Skull',
-    category: 'بقاء وأكشن',
-    questionsCount: 1,
-    avgPoints: 500,
-    recommendedDifficulty: 'hard',
-    badgeColor: 'from-pink-600 via-purple-600 to-rose-600'
-  },
-  {
-    id: 'bus-tayyibin',
-    title: 'باص الطيبين 🚌',
-    titleEn: 'Bus Al-Tayyibin (Word Battle)',
-    description: 'لعبة ولد، بنت، حيوان، نبات، جماد، بلاد التفاعلية للبث المباشر مع حساب النقاط والفريد والمكرر وكلمة «تم».',
-    icon: 'Bus',
-    category: 'كلمات وتحدي',
-    questionsCount: 28,
-    avgPoints: 60,
-    recommendedDifficulty: 'easy',
-    badgeColor: 'from-emerald-500 via-green-600 to-teal-600'
   },
   {
     id: 'capitals',
@@ -140,18 +92,6 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     badgeColor: 'from-indigo-600 to-blue-600'
   },
   {
-    id: 'image-puzzle',
-    title: 'ألغاز الصور والتأثيرات',
-    titleEn: 'AI Image Puzzle Engine',
-    description: 'تحويل وتأطير الصور المرفوعة بتأثيرات (Blur, Pixel, Sketch, Mosaic, Black Shadow, Comic Style).',
-    icon: 'Image',
-    category: 'بصريات ومعالم',
-    questionsCount: 0,
-    avgPoints: 200,
-    recommendedDifficulty: 'medium',
-    badgeColor: 'from-purple-600 to-pink-500'
-  },
-  {
     id: 'alphabet',
     title: 'شبكة الحروف العربية',
     titleEn: 'Arabic Alphabet Grid',
@@ -164,18 +104,6 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     badgeColor: 'from-cyan-500 to-teal-400'
   },
   {
-    id: 'symbol-puzzle',
-    title: 'ألغاز الإيموجي والرموز',
-    titleEn: 'Emoji & Symbol Puzzle Engine',
-    description: 'تركيبات رموز الإيموجي للتعرف على أسماء الأفلام والأمثال الشعبية والدول.',
-    icon: 'Smile',
-    category: 'رموز وإيموجي',
-    questionsCount: 0,
-    avgPoints: 150,
-    recommendedDifficulty: 'medium',
-    badgeColor: 'from-pink-600 to-rose-400'
-  },
-  {
     id: 'what-do-they-say',
     title: 'وش يقولون؟ — WHAT DO THEY SAY?',
     titleEn: 'What Do They Say? Social Survey',
@@ -186,30 +114,6 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     avgPoints: 200,
     recommendedDifficulty: 'easy',
     badgeColor: 'from-amber-500 via-orange-500 to-rose-500'
-  },
-  {
-    id: 'video-challenge',
-    title: 'تحديات مقاطع الفيديو',
-    titleEn: 'Live Video Challenge Engine',
-    description: 'عرض مقاطع فيديو تفاعلية من الكمبيوتر وإيقاف العرض مؤقتاً لاستقبال إجابات الجمهور.',
-    icon: 'Video',
-    category: 'سينما وفيديو',
-    questionsCount: 0,
-    avgPoints: 200,
-    recommendedDifficulty: 'medium',
-    badgeColor: 'from-red-600 to-rose-500'
-  },
-  {
-    id: 'audio-challenge',
-    title: 'التحديات الصوتية',
-    titleEn: 'Audio Challenge Engine',
-    description: 'تحميل مقاطع صوتية من الجهاز للمشاهير والآلات الموسيقية مع الموجات الترددية.',
-    icon: 'Volume2',
-    category: 'أصوات وتأثيرات',
-    questionsCount: 0,
-    avgPoints: 150,
-    recommendedDifficulty: 'easy',
-    badgeColor: 'from-amber-500 to-yellow-400'
   },
   {
     id: 'mixed-words',
@@ -271,145 +175,12 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     recommendedDifficulty: 'hard',
     badgeColor: 'from-red-600 to-amber-600'
   },
-  {
-    id: 'react',
-    title: 'تخمين الأرقام 🔢',
-    titleEn: 'GUESS THE NUMBER Engine',
-    description: 'تحدي تخمين الرقم السري: أرقام فردية، ثنائية، ثلاثية، ورباعية مع 3 قلوب محاولات لكل لاعب و5 أسئلة بالجولة!',
-    icon: 'Binary',
-    category: 'تخمين وذكاء',
-    questionsCount: 1,
-    avgPoints: 2000,
-    recommendedDifficulty: 'medium',
-    badgeColor: 'from-amber-400 to-yellow-500'
-  },
-  {
-    id: 'memory-match',
-    title: 'لعبة الذاكرة التفاعلية 🧠',
-    titleEn: 'MEMORY MATCH LIVE',
-    description: 'لعبة الذاكرة الجماعية للبث المباشر: 16 بطاقة و8 أزواج صور. احفظ الأماكن واكتب رقمين في الشات (مثال: 1-3) لكسب النقاط!',
-    icon: 'Brain',
-    category: 'ذاكرة وتفاعل',
-    questionsCount: 1,
-    avgPoints: 200,
-    recommendedDifficulty: 'medium',
-    badgeColor: 'from-violet-600 via-purple-600 to-indigo-600'
-  }
 ];
 
 /**
  * Initial Preset Questions Database
  */
 export const SAMPLE_QUESTIONS: AnyQuestion[] = [
-  // ═══════════════════════════════════════════
-  // 1. المسابقات الثقافية العامة (quiz) - ترفع وتدار يدوياً من المكتبة
-  // ═══════════════════════════════════════════
-
-  // ═══════════════════════════════════════════
-  // 2. ألغاز الصور والتأثيرات (image-puzzle)
-  // ═══════════════════════════════════════════
-  {
-    id: 'img-q1',
-    engineType: 'image-puzzle',
-    title: 'ما هو المعلم العالمي الشهير الظاهر في هذه الصورة؟',
-    category: 'معالم وآثار',
-    difficulty: 'medium',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['برج ايفل', 'برج إيفل', 'إيفل', 'ايفل'],
-    imageUrl: 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=800',
-    transformStyle: 'pixel'
-  },
-  {
-    id: 'img-q2',
-    engineType: 'image-puzzle',
-    title: 'تعرّف على هذا الحيوان الصحراوي العربي الملقب بسفينة الصحراء؟',
-    category: 'طبيعة وحيوانات',
-    difficulty: 'easy',
-    points: 100,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['الجمل', 'جمل', 'الناقة', 'إبل', 'ابل'],
-    imageUrl: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?w=800',
-    transformStyle: 'sketch'
-  },
-  {
-    id: 'img-q3',
-    engineType: 'image-puzzle',
-    title: 'ما اسم المعلم التاريخي الفرعوني الظاهر في الصورة؟',
-    category: 'معالم وآثار',
-    difficulty: 'medium',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['الأهرامات', 'الاهرامات', 'أهرامات مصر', 'الأهرامات المصرية', 'أبو الهول', 'ابو الهول'],
-    imageUrl: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800',
-    transformStyle: 'blur'
-  },
-  {
-    id: 'img-q4',
-    engineType: 'image-puzzle',
-    title: 'ما هي هذه الفاكهة الاستوائية المشهورة بتأثير الظل الأسود؟',
-    category: 'مأكولات وطبيعة',
-    difficulty: 'easy',
-    points: 100,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['الموز', 'موز', 'موزه'],
-    imageUrl: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=800',
-    transformStyle: 'black-shadow'
-  },
-
-  // ═══════════════════════════════════════════
-  // 3. تحديات مقاطع الفيديو (video-challenge)
-  // ═══════════════════════════════════════════
-  {
-    id: 'vid-q1',
-    engineType: 'video-challenge',
-    title: 'شاهد مقطع الفيديو المباشر: ما هو الموضوع الأساسي المعروض؟',
-    category: 'فيديو وطبيعة',
-    difficulty: 'medium',
-    points: 200,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['الفضاء', 'الكون', 'الأرض', 'فضاء', 'نجوم'],
-    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
-  },
-  {
-    id: 'vid-q2',
-    engineType: 'video-challenge',
-    title: 'تحدي الفيديو: ما اسم الشخصية الكرتونية الرئيسية الظاهرة في هذا المقطع؟',
-    category: 'رسوم متحركة',
-    difficulty: 'easy',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['أرنب', 'الارنب', 'ارنب', 'الأرنب'],
-    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-  },
-
-  // ═══════════════════════════════════════════
-  // 4. التحديات الصوتية (audio-challenge)
-  // ═══════════════════════════════════════════
-  {
-    id: 'aud-q1',
-    engineType: 'audio-challenge',
-    title: 'استمع للمقطع الصوتي: ما هي الآلة الموسيقية الرئيسية التي تعزف في هذا المقطع؟',
-    category: 'أصوات وآلات',
-    difficulty: 'medium',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['بيانو', 'البيانو', 'جيتار', 'الكمان'],
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-    audioType: 'instruments'
-  },
-  {
-    id: 'aud-q2',
-    engineType: 'audio-challenge',
-    title: 'استمع للمؤثر الصوتي: ما هو الصوت الظاهر في التسجيل؟',
-    category: 'أصوات وطبيعة',
-    difficulty: 'easy',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['موسيقى', 'نغمات', 'عزف'],
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-    audioType: 'nature'
-  },
 
   // ═══════════════════════════════════════════
   // 5. الكلمات المبعثرة التلقائية (mixed-words)
@@ -486,95 +257,11 @@ export const SAMPLE_QUESTIONS: AnyQuestion[] = [
     originalWord: 'الفهد',
     scrambledLetters: ['ف', 'د', 'هـ', 'ل', 'ا']
   },
-
-  // ═══════════════════════════════════════════
-  // 6. ألغاز الإيموجي والرموز (symbol-puzzle)
-  // ═══════════════════════════════════════════
-  {
-    id: 'sym-q1',
-    engineType: 'symbol-puzzle',
-    title: 'ما اسم الدولة المشار إليها بهذه الرموز؟ 🇸🇦 🌴 🐪',
-    category: 'رموز وإيموجي',
-    difficulty: 'easy',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['السعودية', 'سعودية', 'المملكة العربية السعودية'],
-    emojis: ['🇸🇦', '🌴', '🐪'],
-    iconCategory: 'دول'
-  },
-  {
-    id: 'sym-q2',
-    engineType: 'symbol-puzzle',
-    title: 'ما اسم الفيلم الشهير المشار إليه بهذه الرموز؟ 🦁 👑 🌅',
-    category: 'رموز وإيموجي',
-    difficulty: 'medium',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['الأسد الملك', 'الاسد الملك', 'أسد الملك', 'سيمبا'],
-    emojis: ['🦁', '👑', '🌅'],
-    iconCategory: 'أفلام'
-  },
-  {
-    id: 'sym-q3',
-    engineType: 'symbol-puzzle',
-    title: 'ما اسم الفيلم العالمي المشار إليه بهذه الرموز؟ 🚢 🧊 🌊',
-    category: 'رموز وإيموجي',
-    difficulty: 'medium',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['تايتنيك', 'تايتانيك', 'تيتانيك'],
-    emojis: ['🚢', '🧊', '🌊'],
-    iconCategory: 'أفلام'
-  },
-  {
-    id: 'sym-q4',
-    engineType: 'symbol-puzzle',
-    title: 'ما البطولة الرياضية المشار إليها بهذه الرموز؟ ⚽ 🏆 🇶🇦',
-    category: 'رموز وإيموجي',
-    difficulty: 'easy',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['كأس العالم', 'مونديال قطر', 'كاس العالم', 'كأس العالم قطر'],
-    emojis: ['⚽', '🏆', '🇶🇦'],
-    iconCategory: 'رياضة'
-  },
-  {
-    id: 'sym-q5',
-    engineType: 'symbol-puzzle',
-    title: 'ما هي الدولة المشهورة بهذه المأكولات؟ 🍕 🍝 🇮🇹',
-    category: 'رموز وإيموجي',
-    difficulty: 'easy',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['إيطاليا', 'ايطاليا'],
-    emojis: ['🍕', '🍝', '🇮🇹'],
-    iconCategory: 'دول'
-  }
 ];
 
 export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
   if (engineType === 'viewer-race') {
     return [generateViewerRaceQuestion()];
-  }
-  if (engineType === 'squid-game') {
-    return [generateSquidQuestion()];
-  }
-  if (engineType === 'bus-tayyibin') {
-    return [
-      {
-        id: 'bus-main',
-        engineType: 'bus-tayyibin',
-        title: 'باص الطيبين — ولد، بنت، حيوان، نبات، جماد، بلاد',
-        category: 'كلمات وتحدي',
-        difficulty: 'easy',
-        points: 60,
-        timeLimitSeconds: 30,
-        acceptableAnswers: []
-      } as AnyQuestion
-    ];
-  }
-  if (engineType === 'react') {
-    return [generateReactQuestion() as AnyQuestion];
   }
   if (engineType === 'bomb-pass') {
     return [generateBombPassQuestion() as AnyQuestion];
@@ -639,9 +326,6 @@ export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
   }
   if (engineType === 'what-do-they-say') {
     return [...WHAT_DO_THEY_SAY_BANK].reverse() as AnyQuestion[];
-  }
-  if (engineType === 'memory-match') {
-    return [generateMemoryMatchQuestion()];
   }
   if (engineType === 'capitals') {
     return generateCapitalsRoundQuestions(30);

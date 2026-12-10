@@ -1,11 +1,11 @@
 export type EngineType =
   | 'quiz'
   | 'alphabet'
-  | 'image-puzzle'
-  | 'video-challenge'
-  | 'audio-challenge'
+  
+  
+  
   | 'mixed-words'
-  | 'symbol-puzzle'
+  
   | 'character'
   | 'what-do-they-say'
   | 'hunter-roulette'
@@ -13,11 +13,11 @@ export type EngineType =
   | 'musical-chairs'
   | 'the-vault'
   | 'bomb-pass'
-  | 'react'
-  | 'memory-match'
+  
+  
   | 'capitals'
-  | 'bus-tayyibin'
-  | 'squid-game'
+  
+  
   | 'viewer-race';
 
 export type ImageTransformStyle =
@@ -111,35 +111,10 @@ export interface AlphabetTile {
   answeredBy?: string;
 }
 
-export interface ImagePuzzleQuestion extends BaseQuestion {
-  engineType: 'image-puzzle';
-  imageUrl: string;
-  transformStyle: ImageTransformStyle;
-}
-
-export interface VideoChallengeQuestion extends BaseQuestion {
-  engineType: 'video-challenge';
-  videoUrl: string;
-  startOffsetSeconds?: number;
-  pauseAtSeconds?: number;
-}
-
-export interface AudioChallengeQuestion extends BaseQuestion {
-  engineType: 'audio-challenge';
-  audioUrl: string;
-  audioType: 'animals' | 'celebrities' | 'instruments' | 'countries' | 'nature' | 'custom';
-}
-
 export interface MixedWordsQuestion extends BaseQuestion {
   engineType: 'mixed-words';
   originalWord: string;
   scrambledLetters: string[];
-}
-
-export interface SymbolPuzzleQuestion extends BaseQuestion {
-  engineType: 'symbol-puzzle';
-  emojis: string[];
-  iconCategory: string;
 }
 
 export interface CharacterQuestion extends BaseQuestion {
@@ -508,107 +483,6 @@ export interface BombPassQuestion extends BaseQuestion {
 }
 
 // ════════════════════════════════════════════════════════════════════
-// ⚡ REACT ENGINE INTERFACES (تحدي التركيز والاستجابة)
-// ════════════════════════════════════════════════════════════════════
-
-export type ReactStageMode =
-  | 'TUTORIAL'
-  | 'FOCUS'
-  | 'SPEED'
-  | 'CHAIN'
-  | 'MEMORY'
-  | 'DECEPTION'
-  | 'SILENCE'
-  | 'FINAL';
-
-export type NumberDigitType = 'SINGLE' | 'DOUBLE' | 'TRIPLE' | 'QUADRUPLE';
-
-export interface NumberGuessPrompt {
-  id: string;
-  questionNumber: number; // 1 to 5
-  title: string;          // "خمن الرقم"
-  digitType: NumberDigitType;
-  digitsCount: number;    // 1, 2, 3, or 4
-  minNumber: number;      // e.g. 10
-  maxNumber: number;      // e.g. 99
-  secretNumber: number;   // The secret target number to guess
-  secretNumberString: string;
-  points: number;         // e.g. 150
-  timeLimitSec: number;   // e.g. 30
-  hintRange?: string;     // e.g. "بين 10 و 99"
-  descriptionHint?: string; // "رقم ثنائي مكون من خانتين"
-}
-
-export interface ReactPrompt {
-  id: string;
-  roundNumber: number;
-  stageMode: ReactStageMode;
-  stageTitle: string;
-  symbols: string[];
-  expectedWords: string[];
-  displayedDistractorWord?: string;
-  timeLimitSec: number;
-  isSilenceRule?: boolean;
-  memoryConcealAfterSec?: number;
-  descriptionHint?: string;
-  // Number Guessing support
-  digitType?: NumberDigitType;
-  digitsCount?: number;
-  minNumber?: number;
-  maxNumber?: number;
-  points?: number;
-  secretNumber?: number;
-  secretNumberString?: string;
-}
-
-export interface ReactPlayer {
-  id: string;
-  tiktokUserId: string;
-  tiktokUsername: string;
-  displayName: string;
-  avatarUrl: string;
-  score: number;
-  hearts: number; // Max 10
-  isEliminated: boolean;
-  combo: number;
-  maxCombo: number;
-  totalCorrect: number;
-  totalWrong: number;
-  fastestReactionMs: number;
-  lastAnswerStatus?: 'CORRECT' | 'WRONG' | 'LATE' | 'SILENCE_BROKEN' | 'OUT_OF_HEARTS';
-  lastGuess?: number;
-  lastGuessDiff?: 'HIGHER' | 'LOWER';
-}
-
-export type ReactGamePhase =
-  | 'INSTRUCTIONS'
-  | 'COUNTDOWN'
-  | 'ROUND_ACTIVE'
-  | 'ROUND_RECAP'
-  | 'GAME_OVER';
-
-export interface ReactConfig {
-  maxHearts: number; // Defaults to 10
-  difficultySpeed: 'SLOW' | 'NORMAL' | 'FAST';
-  enableMemoryStage: boolean;
-  enableDeceptionStage: boolean;
-  enableSilenceStage: boolean;
-  totalRounds: number;
-}
-
-export interface ReactQuestion extends BaseQuestion {
-  engineType: 'react';
-  phase: ReactGamePhase;
-  currentRoundNumber: number;
-  totalRounds: number; // Defaults to 5
-  players: ReactPlayer[];
-  currentPrompt: ReactPrompt | null;
-  config: ReactConfig;
-  winner?: ReactPlayer;
-  usedSecretNumbers?: number[];
-}
-
-// ════════════════════════════════════════════════════════════════════
 // 🧠 وش يقولون؟ — WHAT DO THEY SAY? INTERFACES
 // ════════════════════════════════════════════════════════════════════
 
@@ -644,98 +518,6 @@ export interface WhatDoTheySayQuestion extends BaseQuestion {
   blueTeamScore?: number;
 }
 
-// ══════════════════════════════════════════════════════════════
-// 🧠 MEMORY MATCH LIVE — GAME TYPES
-// ══════════════════════════════════════════════════════════════
-
-export type MemoryCategory = 'animals' | 'flags' | 'landmarks' | 'food' | 'drinks' | 'random';
-
-export type MemoryMatchPhase =
-  | 'IDLE'
-  | 'ROUND_SETUP'
-  | 'MEMORIZE'
-  | 'HIDE'
-  | 'ACTIVE_GAME'
-  | 'ROUND_COMPLETE'
-  | 'RESULTS'
-  | 'GAME_OVER'
-  | 'PAUSED';
-
-export interface MemoryImageAsset {
-  id: string;
-  name: string;
-  category: MemoryCategory;
-  image: string;
-  thumbnail?: string;
-  status: 'DRAFT' | 'REVIEW' | 'APPROVED' | 'DISABLED';
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface MemoryCard {
-  id: string;
-  roundId: string;
-  position: number;        // 1 to 16
-  imageId: string;
-  pairId: number;          // 1 to 8 (each pair shares the same pairId)
-  title: string;
-  imageUrl: string;
-  category: MemoryCategory;
-  isRevealed: boolean;
-  isMatched: boolean;
-  matchedBy?: {
-    playerId: string;
-    displayName: string;
-    avatarUrl: string;
-  };
-  matchedAt?: number;
-}
-
-export interface MemoryPlayer {
-  playerId: string;
-  tiktokUserId?: string;
-  displayName: string;
-  avatarUrl: string;
-  roundScore: number;
-  totalScore: number;
-  pairsFound: number;
-  lastAttemptAt?: number;
-}
-
-export interface MemoryAttempt {
-  id: string;
-  roundId: string;
-  playerId: string;
-  displayName: string;
-  avatarUrl: string;
-  positionA: number;
-  positionB: number;
-  rawComment: string;
-  normalizedComment: string;
-  timestamp: number;
-  result: 'MATCH' | 'MISS' | 'INVALID' | 'IGNORED' | 'CLAIMED';
-}
-
-export interface MemoryMatchConfig {
-  memorizeDurationSec: 5 | 10 | 15 | 20;
-  category: MemoryCategory;
-  pointsPerPair: number;
-  resultsDurationSec: number;
-  totalCards: number;
-  totalPairs: number;
-}
-
-export interface MemoryMatchQuestion extends BaseQuestion {
-  engineType: 'memory-match';
-  phase: MemoryMatchPhase;
-  currentRoundNumber: number;
-  config: MemoryMatchConfig;
-  cards: MemoryCard[];
-  players: MemoryPlayer[];
-  activeAttempts: MemoryAttempt[];
-  winner?: MemoryPlayer;
-}
-
 export interface CapitalsQuestion extends BaseQuestion {
   engineType: 'capitals';
   countryName: string;
@@ -748,22 +530,22 @@ export interface CapitalsQuestion extends BaseQuestion {
 export type AnyQuestion =
   | QuizQuestion
   | AlphabetQuestion
-  | ImagePuzzleQuestion
-  | VideoChallengeQuestion
-  | AudioChallengeQuestion
+  
+  
+  
   | MixedWordsQuestion
-  | SymbolPuzzleQuestion
+  
   | CharacterQuestion
   | WhatDoTheySayQuestion
   | HunterRouletteQuestion
   | MysteryRouletteQuestion
   | VaultQuestion
   | BombPassQuestion
-  | ReactQuestion
-  | MemoryMatchQuestion
+  
+  
   | CapitalsQuestion
-  | BusQuestion
-  | SquidGameQuestion
+  
+  
   | ViewerRaceQuestion;
 
 
@@ -856,107 +638,6 @@ export interface ImportReport {
   importTimestamp: string;
 }
 
-// ══════════════════════════════════════════════════════════════
-// 🇸🇦 SAUDI NATIONAL DAY 96 — TYPES & DATA MODELS
-// ══════════════════════════════════════════════════════════════
-
-export type NationalDay96ActivityId =
-  | 'saudi-great'         // 🏆 السعودية العظمى (ثقافية عامة)
-  | 'saudi-numbers'       // 🔢 أرقام الوطن (أرقام وتواريخ)
-  | 'national-dedications'// 💚 إهداءات وطنية (رسائل الجمهور)
-  | 'landscapes'          // 📸 صور ربوع بلادي (تحدي الصور والمعالم)
-  | 'national-map'        // 🗺️ خريطة الوطن (خمن المنطقة والمدينة)
-  | 'memory-archive'      // 🏛️ ذاكرة وطن (تاريخ وأرشيف)
-  | 'saudi-screen'        // 🎬 السعودية على الشاشة (فن وسينما)
-  | 'challenge-96'        // 🗣️ تحدي اللهجات (مفردات ولهجات مناطق المملكة)
-  | 'saudi-heritage'      // 🐎 تراثنا (خيل، إبل، قهوة، أزياء)
-  | 'national-voice';     // 🎤 صوت الوطن (أصوات ومعالم صوتية)
-
-export interface NationalDayQuestion {
-  id: string;
-  activityId: NationalDay96ActivityId;
-  category: string;
-  question: string;
-  correctAnswer: string;
-  acceptableAnswers: string[];
-  difficulty: 'easy' | 'medium' | 'hard';
-  points: number;
-  timeLimitSeconds: number;
-  explanation?: string;
-  mediaUrl?: string;
-  mediaType?: 'image' | 'audio' | 'map-province' | 'none';
-  targetProvince?: string;
-  numberAnswer?: number;
-  source?: string;
-  status: 'ACTIVE' | 'REVIEW' | 'ARCHIVED';
-  usedCount: number;
-  createdAt: number;
-}
-
-export interface NationalDayDedication {
-  id: string;
-  userId: string;
-  username: string;
-  displayName: string;
-  avatarUrl: string;
-  message: string;
-  selectedNumber: number;
-  timestamp: number;
-  status: 'PENDING' | 'APPROVED' | 'BROADCASTED' | 'REJECTED';
-}
-
-export interface NationalDayLeaderboardEntry {
-  userId: string;
-  username: string;
-  displayName: string;
-  avatarUrl: string;
-  nationalPoints: number;
-  correctAnswersCount: number;
-  winsCount: number;
-  rank: number;
-  favoriteActivity?: string;
-}
-
-export interface NationalDaySettings {
-  currentActivity: NationalDay96ActivityId;
-  questionTimeSeconds: number;
-  roundTimeSeconds: number;
-  autoNext: boolean;
-  soundFxEnabled: boolean;
-  theme: 'deep-emerald' | 'sovereign-gold' | 'desert-sand';
-}
-
-// ══════════════════════════════════════════════════════════════
-// 🚌 باص الطيبين (BUS AL-TAYYIBIN) — TIKTOK LIVE WORD BATTLE TYPES
-// ══════════════════════════════════════════════════════════════
-
-export type BusPhase =
-  | 'IDLE'            // انتظار بدء الجولة
-  | 'REGISTRATION'    // فترة تسجيل اللاعبين بكلمة «العب» (3-5 ثوانٍ)
-  | 'LETTER_REVEAL'   // كشف الحرف بطريقة سينمائية
-  | 'ACTIVE'          // الجولة نشطة واستقبال الإجابات
-  | 'LOCKED'          // إغلاق الجولة فور وصول أول «تم» صالحة أو انتهاء الوقت
-  | 'VALIDATING'      // مرحلة التحقق الترفيهية تصنيفاً تلو الآخر
-  | 'RESULTS'         // عرض نتائج وتصنيفات الجولة
-  | 'LEADERBOARD';    // لوحة الصدارة التراكمية
-
-export type BusGameMode =
-  | 'CLASSIC'         // 30 ثانية - فريد 10 / مكرر 5 / خاطئ 0
-  | 'SPEED'           // 10-15 ثانية خاطفة دون اشتراط «تم»
-  | 'LAST_BUS'        // تصفيات إقصائية (80 -> 50 -> 25 -> 10 -> 3)
-  | 'GOLDEN_BUS';     // باص ذهبي: فريد 20 / مكرر 0
-
-export type BusLetterDifficulty = 'EASY' | 'NORMAL' | 'HARD' | 'EXTREME';
-
-export interface BusCategory {
-  id: string;
-  name: string;
-  icon: string;
-  order: number;
-  enabled: boolean;
-  validationSet?: string[];
-}
-
 export interface PlayerAnswer {
   categoryId: string;
   categoryName: string;
@@ -966,148 +647,6 @@ export interface PlayerAnswer {
   status: 'pending' | 'valid' | 'duplicate' | 'invalid' | 'unknown';
   score: number;
   duplicateCount?: number;
-}
-
-export interface BusPlayer {
-  userId: string;
-  username: string;
-  displayName: string;
-  avatarUrl: string;
-  joinedAt: number;
-  answers: Record<string, PlayerAnswer>;
-  roundScore: number;
-  totalScore: number;
-  validAnswers: number;
-  uniqueAnswers: number;
-  duplicateAnswers: number;
-  finishedAt?: number;
-  isFinisher?: boolean;
-  hasIncompleteFinishPenalty?: boolean;
-  eliminated?: boolean;
-}
-
-export interface BusLetterInfo {
-  letter: string;
-  weight: number;
-  difficulty: BusLetterDifficulty;
-  enabled: boolean;
-}
-
-export interface BusRoundState {
-  roundId: string;
-  roundNumber: number;
-  phase: BusPhase;
-  mode: BusGameMode;
-  requiredLetter: string;
-  categories: BusCategory[];
-  players: BusPlayer[];
-  startedAt: number;
-  durationSeconds: number;
-  endsAt: number;
-  finishCaller?: {
-    userId: string;
-    username: string;
-    displayName: string;
-    avatarUrl: string;
-    calledAt: number;
-    validCount: number;
-    totalCategories: number;
-    success: boolean;
-  };
-  currentValidatingCategoryIndex: number;
-  totalParticipants: number;
-  roundSeed?: string;
-}
-
-export interface BusGameConfig {
-  mode: BusGameMode;
-  durationSeconds: number;
-  difficulty: BusLetterDifficulty;
-  joinKeyword: string;
-  finishKeyword: string;
-  uniquePoints: number;
-  duplicatePoints: number;
-  wrongPoints: number;
-  incompleteFinishPenalty: number;
-  minPlayers: number;
-  maxPlayers: number;
-  categories: BusCategory[];
-  soundEnabled: boolean;
-}
-
-export interface BusQuestion extends BaseQuestion {
-  engineType: 'bus-tayyibin';
-  config: BusGameConfig;
-}
-
-// ══════════════════════════════════════════════════════════════
-// 🦑 لعبة «الحبار» (SQUID SURVIVAL) — LIVE BROADCAST GAME TYPES
-// ══════════════════════════════════════════════════════════════
-
-export type SquidGamePhase =
-  | 'IDLE'               // قبل البداية
-  | 'LOBBY'              // تسجيل اللاعبين عبر كلمة "العب" في الشات
-  | 'ROUND_START'        // إعلان بداية الجولة
-  | 'CHOOSING'           // عد تنازلي للاختيار (1-5) في الشات
-  | 'LOCKING'            // إغلاق الاختيارات وجاري التحليل
-  | 'DOLL_MOVEMENT'      // حركة والتفات الدمية
-  | 'DANGER_REVEAL'      // كشف رقم الخطر
-  | 'RESULT_REVEAL'      // ظهور نتائج اللاعبين (إقصاء أو تقدم)
-  | 'ROUND_END'          // ملخص الجولة واستعداد للجولة التالية
-  | 'GAME_OVER';         // شاشة تتويج الفائز النهائي
-
-export type SquidPlayerStatus =
-  | 'ACTIVE'             // نشط داخل اللعبة
-  | 'CHOOSING'           // بانتظار إرسال رقمه
-  | 'LOCKED'             // تم اعتماد اختياره
-  | 'SAFE'               // آمن في هذه الجولة
-  | 'ADVANCED'           // تقدم بخطوات إضافية
-  | 'DANGER'             // سقط في رقم الخطر
-  | 'ELIMINATED'         // تم إقصاؤه نهائياً
-  | 'FINISHED';          // وصل لخط النهاية وفاز
-
-export interface SquidPlayer {
-  id: string;
-  userId: string;
-  username: string;
-  displayName: string;
-  avatarUrl: string;
-  currentStep: number;
-  targetSteps: number;
-  lastChoice: number | null; // 1 to 5
-  status: SquidPlayerStatus;
-  isAlive: boolean;
-  eliminatedAtRound?: number;
-  joinedAt: number;
-  roundsSurvived: number;
-}
-
-export type SquidRiskLevel = 'easy' | 'normal' | 'hard' | 'extreme';
-export type SquidWinMode = 'first_to_finish' | 'last_survivor';
-
-export interface SquidGameConfig {
-  winningSteps: number;            // 5, 8, 10, 15, 20
-  choiceDurationSeconds: number;   // 5, 10, 15, 20, 30
-  riskLevel: SquidRiskLevel;
-  winMode: SquidWinMode;
-  allowJoinMidGame: boolean;
-  resultDisplayDurationSeconds: number;
-  soundEnabled: boolean;
-}
-
-export interface SquidRoundInfo {
-  roundNumber: number;
-  dangerNumber: number | null;
-  startedAt: number;
-  choiceDeadline: number;
-  resolvedAt?: number;
-  eliminatedCount: number;
-  advancedCount: number;
-}
-
-export interface SquidGameQuestion extends BaseQuestion {
-  engineType: 'squid-game';
-  config: SquidGameConfig;
 }
 
 // ══════════════════════════════════════════════════════════════

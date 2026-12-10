@@ -4,19 +4,12 @@ import React from 'react';
 import { AnyQuestion, GameRound } from '@aep/types';
 import { QuizEngineView } from '../engines/QuizEngineView';
 import { AlphabetEngineView } from '../engines/AlphabetEngineView';
-import { ImagePuzzleView } from '../engines/ImagePuzzleView';
-import { VideoChallengeView } from '../engines/VideoChallengeView';
-import { AudioChallengeView } from '../engines/AudioChallengeView';
 import { MixedWordsView } from '../engines/MixedWordsView';
-import { SymbolPuzzleView } from '../engines/SymbolPuzzleView';
 import { CharacterEngineView } from '../engines/CharacterEngineView';
 import { HunterRouletteView } from '../engines/HunterRouletteView';
 import { MusicalChairsView } from '../engines/MusicalChairsView';
 import { WhatDoTheySayView } from '../engines/WhatDoTheySayView';
-import { MemoryMatchView } from '../engines/MemoryMatchView';
 import { CapitalsEngineView } from '../engines/CapitalsEngineView';
-import { BusTayyibinView } from '../engines/BusTayyibinView';
-import { SquidGameView } from '../engines/SquidGameView';
 import { ViewerRaceView } from '../engines/ViewerRaceView';
 import { getImageStyleCSS } from '@aep/game-engines';
 import { Clock, HelpCircle, Flame, Eye, Radio, ArrowLeft, Sparkles } from 'lucide-react';
@@ -44,33 +37,19 @@ export function StageArena({
     switch (currentQuestion.engineType) {
       case 'capitals':
         return <CapitalsEngineView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
-      case 'bus-tayyibin':
-        return <BusTayyibinView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'quiz':
         return <QuizEngineView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'musical-chairs':
       case 'the-vault':
         return <MusicalChairsView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
-      case 'memory-match':
-        return <MemoryMatchView />;
       case 'what-do-they-say':
         return <WhatDoTheySayView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'alphabet':
         return <AlphabetEngineView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
-      case 'image-puzzle':
-        return <ImagePuzzleView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
-      case 'video-challenge':
-        return <VideoChallengeView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
-      case 'audio-challenge':
-        return <AudioChallengeView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'mixed-words':
         return <MixedWordsView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
-      case 'symbol-puzzle':
-        return <SymbolPuzzleView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'character':
         return <CharacterEngineView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
-      case 'squid-game':
-        return <SquidGameView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'viewer-race':
         return <ViewerRaceView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'hunter-roulette':
@@ -82,30 +61,12 @@ export function StageArena({
 
   const formattedTime = String(timeRemainingSeconds).padStart(2, '0');
   const uploadedImg = (currentQuestion as any).imageUrl;
-  const uploadedVid = (currentQuestion as any).videoUrl;
-  const uploadedAud = (currentQuestion as any).audioUrl;
 
-  // 🏇 Viewer Race, 🦑 Squid Survival & 🚌 Bus Al-Tayyibin have their own standalone TV Game Show stages
+  // 🏇 Viewer Race has its own standalone TV Game Show stage
   if (currentQuestion.engineType === 'viewer-race') {
     return (
       <div className="w-full">
         <ViewerRaceView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />
-      </div>
-    );
-  }
-
-  if (currentQuestion.engineType === 'squid-game') {
-    return (
-      <div className="w-full">
-        <SquidGameView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />
-      </div>
-    );
-  }
-
-  if (currentQuestion.engineType === 'bus-tayyibin') {
-    return (
-      <div className="w-full">
-        <BusTayyibinView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />
       </div>
     );
   }
@@ -136,12 +97,10 @@ export function StageArena({
 
       {/* Center Stage Box - Full Width */}
       <div className="w-full flex-1 flex flex-col items-center justify-center my-4 z-10 gap-4">
-        {/* For Full-Stage Engines (Bus Tayyibin, Alphabet, What Do They Say, Hunter Roulette, Memory Match), render engine view directly */}
-        {currentQuestion.engineType === 'bus-tayyibin' ||
-        currentQuestion.engineType === 'alphabet' || 
+        {/* For Full-Stage Engines (Alphabet, What Do They Say, Hunter Roulette), render engine view directly */}
+        {currentQuestion.engineType === 'alphabet' || 
         currentQuestion.engineType === 'what-do-they-say' || 
-        currentQuestion.engineType === 'hunter-roulette' || 
-        currentQuestion.engineType === 'memory-match' ? (
+        currentQuestion.engineType === 'hunter-roulette' ? (
           <div className="w-full max-w-full flex justify-center">
             {renderEngineView()}
           </div>
@@ -173,29 +132,7 @@ export function StageArena({
                 />
               </div>
             )}
-
-            {uploadedVid && currentQuestion.engineType === 'video-challenge' && (
-              <div className="relative w-full max-w-xl max-h-[420px] rounded-3xl overflow-hidden glass-arena-card border border-rose-500/40 shadow-[0_20px_50px_rgba(0,0,0,0.9)] mx-auto flex items-center justify-center p-1 bg-black/90">
-                <video src={uploadedVid} controls autoPlay className="w-full h-auto max-h-[400px] object-contain rounded-2xl" />
-              </div>
-            )}
-
-            {(uploadedAud || (currentQuestion as any).audioUrl) && currentQuestion.engineType === 'audio-challenge' && (
-              <div className="w-full max-w-md p-4 rounded-3xl bg-slate-900/90 border border-white/15 shadow-xl backdrop-blur-md">
-                <audio src={uploadedAud || (currentQuestion as any).audioUrl} controls autoPlay className="w-full" />
-              </div>
-            )}
-
-            {/* Symbol / Emoji Puzzle Display */}
-            {currentQuestion.engineType === 'symbol-puzzle' && (
-              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 p-6 sm:p-10 rounded-3xl glass-arena-card border border-pink-500/40 shadow-[0_20px_50px_rgba(0,0,0,0.8)] my-2">
-                {((currentQuestion as any).emojis || ['🦁', '👑']).map((emoji: string, idx: number) => (
-                  <span key={idx} className="text-6xl sm:text-8xl hover:scale-110 transition-transform duration-300 drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]">
-                    {emoji}
-                  </span>
-                ))}
-              </div>
-            )}
+            
 
             {/* 👑 Prime-Time TV Game Show Action Controls & Gold Circular Countdown Timer */}
             <div className="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-5 my-4">

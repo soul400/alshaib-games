@@ -54,9 +54,7 @@ export default function ShowsBuilderPage() {
   // Quick Multi-Game Selector State
   const [selectedQuickEngines, setSelectedQuickEngines] = useState<Record<string, { enabled: boolean; questionsCount: number; points: number }>>({
     'viewer-race': { enabled: true, questionsCount: 1, points: 500 },
-    'squid-game': { enabled: true, questionsCount: 1, points: 500 },
     'capitals': { enabled: true, questionsCount: 5, points: 100 },
-    'memory-match': { enabled: true, questionsCount: 3, points: 200 },
     'bomb-pass': { enabled: true, questionsCount: 3, points: 500 },
     'quiz': { enabled: true, questionsCount: 5, points: 100 },
     'what-do-they-say': { enabled: true, questionsCount: 4, points: 200 }
@@ -558,7 +556,6 @@ export default function ShowsBuilderPage() {
             <div className="flex flex-col gap-3">
               {[
                 { id: 'capitals', label: '🏛️ تحدي عواصم العالم', defaultQuestions: 5, defaultPoints: 100 },
-                { id: 'memory-match', label: '🧠 لعبة الذاكرة', defaultQuestions: 3, defaultPoints: 200 },
                 { id: 'bomb-pass', label: '🧨 القنبلة الموقوتة', defaultQuestions: 3, defaultPoints: 500 },
                 { id: 'quiz', label: '🎓 المسابقات الثقافية', defaultQuestions: 5, defaultPoints: 100 },
                 { id: 'what-do-they-say', label: '💬 وش يقولون؟', defaultQuestions: 4, defaultPoints: 200 },
@@ -716,7 +713,7 @@ export default function ShowsBuilderPage() {
 
                 <div>
                   <label className="text-slate-400 block mb-1 font-bold">الوقت لكل سؤال:</label>
-                  {newRoundEngine === 'memory-match' || newRoundEngine === 'what-do-they-say' ? (
+                  {newRoundEngine === 'what-do-they-say' ? (
                     <div className="w-full p-2.5 rounded-xl bg-[#08090C] border border-[#282E40] text-amber-400 font-bold text-xs flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" />
                       <span>بدون مؤقت (ينتهي باكتمال الحل)</span>
@@ -770,7 +767,7 @@ export default function ShowsBuilderPage() {
               const qCount = round.questionsCount || round.questions.length || 5;
               const timeLimit = round.timeLimitPerQuestionSeconds || 30;
               const points = round.pointsPerQuestion || 100;
-              const isUntimed = round.engineType === 'memory-match' || round.engineType === 'what-do-they-say';
+              const isUntimed = round.engineType === 'what-do-they-say';
 
               return (
                 <div 

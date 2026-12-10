@@ -12,12 +12,12 @@ export function AppSidebar() {
   const pathname = usePathname();
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
 
-  const navigationSections = [
+  type NavItem = { href: string; label: string; icon: React.ElementType; exact?: boolean; badge?: string };
+  const navigationSections: { title: string; items: NavItem[] }[] = [
     {
       title: 'STUDIO',
       items: [
         { href: '/', label: 'الرئيسية (Command Center)', icon: Tv, exact: true },
-        { href: '/national-day-96', label: 'فعاليات اليوم الوطني 96 🇸🇦', icon: Flag, badge: '96' },
         { href: '/play', label: 'الألعاب والمسابقات', icon: Gamepad2 },
         { href: '/shows', label: 'إدارة العروض', icon: Layers },
         { href: '/library', label: 'بنك الأسئلة والمحتوى', icon: Database },

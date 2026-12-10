@@ -38,40 +38,6 @@ export default function CategorizedGamesCommandCenter() {
       disabled: false
     },
     {
-      id: 'squid-game',
-      category: 'action',
-      categoryName: 'أكشن وتحدي جماهيري',
-      categoryBadge: 'قريباً ⏳',
-      title: 'SQUID SURVIVAL',
-      arabicTitle: 'لعبة الحبار 🦑',
-      tagline: 'تحدي خطوات وبقاء حي للمشاهدين — اختر 1-5 في الشات وتفادَ رقم الخطر مع الدمية',
-      badge: 'SOON • قريباً',
-      badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
-      accentColor: '#FF2E54',
-      icon: Skull,
-      image: '/games/art/squid-game.jpg',
-      playerCount: 'جمهور مفتوح',
-      speed: 'إقصاء فوري',
-      disabled: true
-    },
-    {
-      id: 'bus-tayyibin',
-      category: 'action',
-      categoryName: 'أكشن وتحدي جماهيري',
-      categoryBadge: 'قريباً ⏳',
-      title: 'BUS AL-TAYYIBIN',
-      arabicTitle: 'باص الطيبين 🚌',
-      tagline: 'ولد • بنت • حيوان • نبات • جماد • بلاد — التعليقات هي ورقة الإجابة المباشرة',
-      badge: 'SOON • قريباً',
-      badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
-      accentColor: '#10B981',
-      icon: Bus,
-      image: '/games/art/bus-tayyibin.jpg',
-      playerCount: 'شات تفاعلي',
-      speed: 'سرعة البديهة',
-      disabled: true
-    },
-    {
       id: 'bomb-pass',
       category: 'action',
       categoryName: 'أكشن وتحدي جماهيري',
@@ -137,23 +103,6 @@ export default function CategorizedGamesCommandCenter() {
       image: '/games/art/musical-chairs.jpg',
       playerCount: '4-20 لاعب',
       speed: 'استجابة سريعة',
-      disabled: false
-    },
-    {
-      id: 'react',
-      category: 'action',
-      categoryName: 'أكشن وتحدي جماهيري',
-      categoryBadge: 'تخمين وأرقام 🔢',
-      title: 'GUESS THE NUMBER',
-      arabicTitle: 'تخمين الأرقام 🔢',
-      tagline: 'سباق الذكاء لكشف الخانات والأرقام السرية المشفرة قبل المنافسين',
-      badge: 'ذكاء وتخمين',
-      badgeColor: 'bg-[#06B6D4]/20 text-[#06B6D4] border-[#06B6D4]/40',
-      accentColor: '#06B6D4',
-      icon: Binary,
-      image: '/games/art/react.jpg',
-      playerCount: 'شات مفتوح',
-      speed: 'محاولات فورية',
       disabled: false
     },
 
@@ -227,25 +176,6 @@ export default function CategorizedGamesCommandCenter() {
       speed: 'مؤقت 30 ثانية',
       disabled: false
     },
-
-    // 3. الألغاز والذكاء واللغة
-    {
-      id: 'memory-match',
-      category: 'puzzles',
-      categoryName: 'الألغاز والذكاء واللغة',
-      categoryBadge: 'ذاكرة بصرية 🧠',
-      title: 'MEMORY MATCH LIVE',
-      arabicTitle: 'لعبة الذاكرة التفاعلية 🧠',
-      tagline: '16 بطاقة هولوغرافية • 8 أزواج متطابقة • تفاعل صوتي ورقمي من الشات لكشف الأزواج',
-      badge: 'تفاعل جماعي',
-      badgeColor: 'bg-[#8B5CF6]/20 text-[#8B5CF6] border-[#8B5CF6]/40',
-      accentColor: '#8B5CF6',
-      icon: Brain,
-      image: '/games/art/memory-match.jpg',
-      playerCount: 'شات حي (1-16)',
-      speed: 'تركيز فائق',
-      disabled: false
-    },
     {
       id: 'mixed-words',
       category: 'puzzles',
@@ -280,76 +210,6 @@ export default function CategorizedGamesCommandCenter() {
       speed: 'اختيار الحرف',
       disabled: false
     },
-    {
-      id: 'symbol-puzzle',
-      category: 'puzzles',
-      categoryName: 'الألغاز والذكاء واللغة',
-      categoryBadge: 'قريباً ⏳',
-      title: 'EMOJI & SYMBOL PUZZLE',
-      arabicTitle: 'ألغاز الرموز والإيموجي 😀',
-      tagline: 'تراكيب إيموجي مبتكرة ترمز لأسماء أفلام ومسلسلات وأمثال عربية شهيرة',
-      badge: 'SOON • قريباً',
-      badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
-      accentColor: '#8B5CF6',
-      icon: Smile,
-      image: '/games/art/symbol-puzzle.jpg',
-      playerCount: 'شات تفاعلي',
-      speed: 'ذكاء وترابط',
-      disabled: true
-    },
-    {
-      id: 'image-puzzle',
-      category: 'puzzles',
-      categoryName: 'الألغاز والذكاء واللغة',
-      categoryBadge: 'قريباً ⏳',
-      title: 'VISUAL IMAGE PUZZLE',
-      arabicTitle: 'ألغاز الصور والتأثيرات 🖼️',
-      tagline: 'كشف تدريجي لصورة مخفية عبر إزالة تأثيرات البكسل والضبابية ثانية بثانية',
-      badge: 'SOON • قريباً',
-      badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
-      accentColor: '#10B981',
-      icon: ImageIcon,
-      image: '/games/art/image-puzzle.jpg',
-      playerCount: 'جمهور البث',
-      speed: 'كشف تدريجي',
-      disabled: true
-    },
-
-    // 4. الوسائط والصوت والفيديو
-    {
-      id: 'video-challenge',
-      category: 'media',
-      categoryName: 'الوسائط والصوت والفيديو',
-      categoryBadge: 'قريباً ⏳',
-      title: 'LIVE VIDEO CHALLENGES',
-      arabicTitle: 'تحديات مقاطع الفيديو 🎬',
-      tagline: 'بث مقاطع فيديو ومواقف كوميدية مع إيقاف مفاجئ لطرح السؤال على الشات',
-      badge: 'SOON • قريباً',
-      badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
-      accentColor: '#FF2E54',
-      icon: Video,
-      image: '/games/art/video-challenge.jpg',
-      playerCount: 'كل المتابعين',
-      speed: 'ملاحظة دقيقة',
-      disabled: true
-    },
-    {
-      id: 'audio-challenge',
-      category: 'media',
-      categoryName: 'الوسائط والصوت والفيديو',
-      categoryBadge: 'قريباً ⏳',
-      title: 'AUDIO WAVES CHALLENGES',
-      arabicTitle: 'التحديات والموجات الصوتية 🔊',
-      tagline: 'التعرف على أصوات المشاهير، الطيور، المؤثرات والآلات عبر موجات تفاعلية',
-      badge: 'SOON • قريباً',
-      badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/50',
-      accentColor: '#06B6D4',
-      icon: Volume2,
-      image: '/games/art/audio-challenge.jpg',
-      playerCount: 'شات البث',
-      speed: 'أذن موسيقية',
-      disabled: true
-    }
   ], []);
 
   // Filtered games based on active category tab
@@ -366,7 +226,6 @@ export default function CategorizedGamesCommandCenter() {
     { id: 'action', label: 'ألعاب البث والأكشن', icon: Flame, count: allGames.filter(g => g.category === 'action').length },
     { id: 'tv-quiz', label: 'المسابقات والبرامج', icon: Trophy, count: allGames.filter(g => g.category === 'tv-quiz').length },
     { id: 'puzzles', label: 'الألغاز والذكاء', icon: Brain, count: allGames.filter(g => g.category === 'puzzles').length },
-    { id: 'media', label: 'الوسائط والصوت', icon: Video, count: allGames.filter(g => g.category === 'media').length },
   ];
 
   return (
@@ -498,47 +357,6 @@ export default function CategorizedGamesCommandCenter() {
             </div>
           </div>
 
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════ */}
-      {/* 🇸🇦 SPECIAL FESTIVAL SHOWCASE: SAUDI NATIONAL DAY 96     */}
-      {/* ═══════════════════════════════════════════════════════ */}
-      <div className="relative w-full rounded-3xl overflow-hidden border-2 border-[#00A859]/70 bg-gradient-to-r from-[#03150A] via-[#072B17] to-[#04190D] shadow-[0_20px_60px_rgba(0,168,89,0.35)] p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-        {/* Ambient Glow */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#00A859]/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#C69214]/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex items-center gap-5">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-[#004D25] via-[#006C35] to-[#00A859] border-2 border-[#FFE79A] shadow-[0_0_30px_rgba(0,168,89,0.6)] flex items-center justify-center text-3xl sm:text-4xl shrink-0">
-            🇸🇦
-          </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-3 py-0.5 rounded-full bg-[#FFE79A]/20 text-[#FFE79A] border border-[#FFE79A]/40 text-xs font-black font-mono">
-                موسم اليوم الوطني 96
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#004D25] text-[#00A859] border border-[#00A859]/40 text-xs font-mono font-bold">
-                8 فعاليات وطنية كبرى 🏆
-              </span>
-            </div>
-            <h2 className="font-cairo font-black text-2xl sm:text-3xl text-white">
-              قسم فعاليات اليوم الوطني السعودي 96
-            </h2>
-            <p className="text-xs sm:text-sm text-[#E2D4B7] font-bold leading-relaxed max-w-xl">
-              السعودية العظمى (78) • أرقام الوطن (37) • صور ربوع بلادي (38) • تراثنا الأصيل (80) • باقة الإهداءات التلفزيونية والتحديات المباشرة.
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-10 flex items-center gap-3 shrink-0 flex-wrap">
-          <Link
-            href="/national-day-96"
-            className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#006C35] via-[#00A859] to-[#006C35] text-white font-black text-sm flex items-center gap-2 shadow-[0_0_25px_rgba(0,168,89,0.5)] hover:scale-105 transition-all border border-[#FFE79A]/30 cursor-pointer"
-          >
-            <span>دخول قسم الفعاليات</span>
-            <ArrowLeft className="w-4 h-4 text-[#FFE79A]" />
-          </Link>
         </div>
       </div>
 
