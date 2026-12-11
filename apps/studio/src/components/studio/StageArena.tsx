@@ -12,7 +12,7 @@ import { WhatDoTheySayView } from '../engines/WhatDoTheySayView';
 import { CapitalsEngineView } from '../engines/CapitalsEngineView';
 import { ViewerRaceView } from '../engines/ViewerRaceView';
 import { getImageStyleCSS } from '@aep/game-engines';
-import { Clock, HelpCircle, Flame, Eye, Radio, ArrowLeft, Sparkles } from 'lucide-react';
+import { Clock, Flame, Eye, ArrowLeft, Sparkles } from 'lucide-react';
 
 interface Props {
   currentRound: GameRound;
@@ -73,28 +73,6 @@ export function StageArena({
 
   return (
     <div className="w-full flex flex-col items-center justify-between p-5 sm:p-7 rounded-3xl bg-[#161B26] border border-[#262C3A] rounded-3xl relative overflow-hidden shadow-2xl h-full min-h-[520px]">
-      {/* Top Bar Header Badge Area with Broadcast Ticker Accent */}
-      <div className="w-full flex items-center justify-between border-b border-white/10 pb-3 z-10 flex-wrap gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#161922] border border-[#D6A84F]/40 text-[#06B6D4] font-black text-[11px] font-mono shadow-sm">
-            <Clock className="w-3.5 h-3.5 text-[#06B6D4]" />
-            <span>ROUND 1</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#161922] border border-white/15 text-slate-200 font-bold text-[11px]">
-            <HelpCircle className="w-3.5 h-3.5 text-[#06B6D4]" />
-            <span>{currentRound?.title || 'مسابقة البث المباشر التفاعلية'}</span>
-          </div>
-        </div>
-
-        {/* Live Broadcast Indicator with Pulsing TV Dot */}
-        <div className="flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#EF4444] text-[11px] font-black font-mono shadow-[0_0_15px_rgba(239,68,68,0.2)]">
-          <span className="w-2 h-2 rounded-full bg-[#EF4444] animate-ping" />
-          <Radio className="w-3.5 h-3.5" />
-          <span>● LIVE BROADCAST</span>
-        </div>
-      </div>
-
       {/* Center Stage Box - Full Width */}
       <div className="w-full flex-1 flex flex-col items-center justify-center my-4 z-10 gap-4">
         {/* For Full-Stage Engines (Alphabet, What Do They Say, Hunter Roulette), render engine view directly */}
@@ -109,9 +87,6 @@ export function StageArena({
             {/* 🌟 Luxury Prime-Time TV Game Show Question Centerpiece */}
             <div className="w-full max-w-4xl p-7 sm:p-10 rounded-3xl tv-show-question-banner text-center relative overflow-hidden shadow-2xl">
               <div className="flex items-center justify-center gap-2.5 mb-4">
-                <span className="px-3.5 py-1 rounded-full text-[11px] font-black bg-[#06B6D4]/15 text-[#06B6D4] border border-[#06B6D4]/40 font-mono tracking-wider uppercase shadow-sm">
-                  السؤال رقم #{currentQuestion.id || '1'}
-                </span>
                 <span className="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-500/15 text-[#10B981] border border-[#10B981]/30 font-mono shadow-sm">
                   +{currentQuestion.points || 100} نقطة
                 </span>

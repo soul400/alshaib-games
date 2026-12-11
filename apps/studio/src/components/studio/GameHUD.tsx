@@ -97,7 +97,8 @@ export function PhaseTransitionBanner({
   phase: HUDPhase; 
   customMessage?: string; 
 }) {
-  if (phase === 'ACTIVE') return null;
+  // The idle/running states need no banner; only moments that change play do.
+  if (phase === 'ACTIVE' || phase === 'WAITING') return null;
 
   switch (phase) {
     case 'COUNTDOWN':
@@ -117,16 +118,6 @@ export function PhaseTransitionBanner({
           <Flame className="w-5 h-5 text-[#FF2E54]" />
           <span className="font-display font-black text-sm tracking-wide">
             {customMessage || '🚨 مرحلة الحسم القصوى! التحدي مشتعل الآن!'}
-          </span>
-        </div>
-      );
-
-    case 'WAITING':
-      return (
-        <div className="w-full py-2.5 px-6 rounded-2xl bg-[#06B6D4]/15 border border-[#06B6D4]/30 text-[#06B6D4] flex items-center justify-center gap-3 shadow-sm">
-          <Radio className="w-4 h-4 text-[#06B6D4] animate-pulse" />
-          <span className="font-display font-extrabold text-sm">
-            {customMessage || '💬 باب الانضمام مفتوح عبر تعليقات البث المباشر'}
           </span>
         </div>
       );

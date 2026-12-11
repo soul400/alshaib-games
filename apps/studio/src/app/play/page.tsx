@@ -53,27 +53,15 @@ function PlayArenaContent() {
     }
   }, [explicitEngineParam, loadEngineQuestions]);
 
-  // Hide sidebar when on play page
-  useEffect(() => {
-    const sidebar = document.querySelector('aside');
-    const footer = document.querySelector('footer');
-    if (sidebar) sidebar.style.display = 'none';
-    if (footer) footer.style.display = 'none';
-    return () => {
-      if (sidebar) sidebar.style.display = '';
-      if (footer) footer.style.display = '';
-    };
-  }, []);
-
 
   // DEDICATED LIVE ACTION ENGINE: 🏇 VIEWER RACE GRAND PRIX (سباق المشاهدين)
   // Renders as a dedicated 100vw/100vh standalone AAA live broadcast experience!
   // ══════════════════════════════════════════════════════════════
   if (explicitEngineParam === 'viewer-race' || (!explicitEngineParam && (activeEngineType === 'viewer-race' || currentQuestion?.engineType === 'viewer-race'))) {
     return (
-      <div className="w-full min-h-screen bg-[#07080C] flex flex-col select-none">
+      <div className="w-full flex-1 bg-[#07080C] flex flex-col select-none">
         {/* Fullscreen Dedicated Viewer Race View */}
-        <div className="flex-1 w-full">
+        <div className="flex-1 w-full flex flex-col">
           <ViewerRaceView question={currentQuestion as any} />
         </div>
       </div>
@@ -86,22 +74,7 @@ function PlayArenaContent() {
   // ══════════════════════════════════════════════════════════════
   if (activeEngineType === 'bomb-pass' || currentQuestion?.engineType === 'bomb-pass') {
     return (
-      <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
-        {/* Top Minimal Broadcast Command Header */}
-        <div className="w-full px-5 py-2.5 flex items-center justify-between border-b border-[#1F2433] bg-[#08090C]/90 backdrop-blur-md z-30 shrink-0">
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-xl bg-[#0F1117] border border-[#232736] text-[#10B981] font-bold text-xs flex items-center gap-1.5 hover:bg-[#161922] transition-all"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>العودة للرئيسية</span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#DC2626] animate-ping" />
-            <h1 className="text-xs sm:text-sm font-display font-black text-white">BOMB PASS — القنبلة الموقوتة</h1>
-          </div>
-        </div>
+      <div className="w-full flex-1 bg-[#08090C] flex flex-col select-none">
 
         {/* Fullscreen Dedicated Bomb Pass View */}
         <div className="flex-1 w-full flex items-center justify-center">
@@ -114,22 +87,7 @@ function PlayArenaContent() {
   // 🔴 SPECIAL FULL SCREEN ENGINE: Hunter's Roulette (روليت الصياد)
   if (activeEngineType === 'hunter-roulette' || currentQuestion?.engineType === 'hunter-roulette') {
     return (
-      <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
-        {/* Top Minimal Broadcast Command Header */}
-        <div className="w-full px-5 py-2.5 flex items-center justify-between border-b border-[#1F2433] bg-[#08090C]/90 backdrop-blur-md z-30 shrink-0">
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-xl bg-[#0F1117] border border-[#232736] text-[#10B981] font-bold text-xs flex items-center gap-1.5 hover:bg-[#161922] transition-all"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>العودة للرئيسية</span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#059669] animate-ping" />
-            <h1 className="text-xs sm:text-sm font-display font-black text-white">HUNTER ROULETTE — روليت الصياد</h1>
-          </div>
-        </div>
+      <div className="w-full flex-1 bg-[#08090C] flex flex-col select-none">
 
         {/* Fullscreen Dedicated Hunter Roulette View */}
         <div className="flex-1 w-full flex items-center justify-center p-2 sm:p-4">
@@ -142,22 +100,7 @@ function PlayArenaContent() {
   // 🔴 SPECIAL FULL SCREEN ENGINE: MYSTERY ROULETTE (الروليت الغامض 🔮)
   if (activeEngineType === 'mystery-roulette' || currentQuestion?.engineType === 'mystery-roulette') {
     return (
-      <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
-        {/* Top Minimal Broadcast Command Header */}
-        <div className="w-full px-5 py-2.5 flex items-center justify-between border-b border-[#1F2433] bg-[#08090C]/90 backdrop-blur-md z-30 shrink-0">
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-xl bg-[#0F1117] border border-[#232736] text-[#10B981] font-bold text-xs flex items-center gap-1.5 hover:bg-[#161922] transition-all"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>العودة للرئيسية</span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#D6A84F] animate-ping" />
-            <h1 className="text-xs sm:text-sm font-display font-black text-white">MYSTERY ROULETTE — الروليت الغامض</h1>
-          </div>
-        </div>
+      <div className="w-full flex-1 bg-[#08090C] flex flex-col select-none">
 
         {/* Fullscreen Dedicated Mystery Roulette View */}
         <div className="flex-1 w-full flex items-center justify-center p-2 sm:p-4">
@@ -170,22 +113,7 @@ function PlayArenaContent() {
   // 🔴 SPECIAL FULL SCREEN ENGINE: MUSICAL CHAIRS (الكراسي الموسيقية 🪑)
   if (activeEngineType === 'musical-chairs' || activeEngineType === 'the-vault' || currentQuestion?.engineType === 'musical-chairs' || currentQuestion?.engineType === 'the-vault') {
     return (
-      <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
-        {/* Top Minimal Broadcast Command Header */}
-        <div className="w-full px-5 py-2.5 flex items-center justify-between border-b border-[#1F2433] bg-[#08090C]/90 backdrop-blur-md z-30 shrink-0">
-          <Link
-            href="/"
-            className="px-3 py-1.5 rounded-xl bg-[#0F1117] border border-[#232736] text-[#10B981] font-bold text-xs flex items-center gap-1.5 hover:bg-[#161922] transition-all"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span>العودة للرئيسية</span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#2563EB] animate-ping" />
-            <h1 className="text-xs sm:text-sm font-display font-black text-white">MUSICAL CHAIRS — الكراسي الموسيقية</h1>
-          </div>
-        </div>
+      <div className="w-full flex-1 bg-[#08090C] flex flex-col select-none">
 
         {/* Fullscreen Dedicated Musical Chairs View */}
         <div className="flex-1 w-full flex items-center justify-center p-2 sm:p-4">
@@ -224,7 +152,7 @@ function PlayArenaContent() {
   }
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-[1600px] mx-auto pb-8 select-none">
+    <div className="flex flex-col gap-6 w-full max-w-[1600px] mx-auto p-3 sm:p-5 select-none">
       {/* 👑 UNIVERSAL BROADCAST GAME HUD STRIP */}
       {/* 👑 UNIVERSAL BROADCAST GAME HUD WITH UNIFIED CONTROLS (SINGLE SOVEREIGN HEADER) */}
       <GameHUD
@@ -236,7 +164,7 @@ function PlayArenaContent() {
         totalTimeSeconds={currentQuestion?.timeLimitSeconds || 30}
         activePlayersCount={leaderboard.length}
         liveStatusText={controlState.isPlaying ? '● الجولة المباشرة نشطة' : 'في انتظار بدء الجولة'}
-        showHomeButton={true}
+        showHomeButton={false}
         controls={
           <>
             {!controlState.isPlaying ? (
