@@ -17,6 +17,13 @@ export async function GET(request: NextRequest) {
   if (!isAuthorizedForChannel(user, username)) return new Response(JSON.stringify({ error: 'لا تملك صلاحية مشاهدة أحداث هذه القناة' }), { status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
   const manager = TikTokConnectionManager.getInstance();
+  const activeChannel = manager.getHealth().broadcasterUsername;
+  if (activeChannel && activeChannel.toLowerCase() !== username.toLowerCase() && !isAuthorizedForChannel(user, activeChannel)) {
+    return new Response(JSON.stringify({ error: 'يوجد اتصال نشط لقناة أخرى. اطلب من الإدارة تحرير الاتصال قبل التبديل.' }), {
+      status: 409,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    });
+  }
   manager.connect(username).catch(err => console.warn('[SSE Route] Background connect error:', err?.message || err));
 
   const encoder = new TextEncoder();
