@@ -1174,24 +1174,25 @@ export const BombPassView: React.FC<BombPassViewProps> = ({
               />
             </div>
 
-            {/* Mock Players Generator */}
-            <div className="space-y-2 pt-2 border-t border-white/10">
-              <label className="text-xs font-mono text-slate-400 font-bold uppercase">توليد مشاركين تجريبيين</label>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleAddMockPlayers(5)}
-                  className="flex-1 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold text-xs hover:bg-cyan-500/25 transition"
-                >
-                  +5 مشاركين
-                </button>
-                <button
-                  onClick={() => handleAddMockPlayers(10)}
-                  className="flex-1 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold text-xs hover:bg-cyan-500/25 transition"
-                >
-                  +10 مشاركين
-                </button>
+            {IS_SIMULATION_MODE && (
+              <div className="space-y-2 pt-2 border-t border-white/10">
+                <label className="text-xs font-mono text-slate-400 font-bold uppercase">توليد مشاركين تجريبيين</label>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleAddMockPlayers(5)}
+                    className="flex-1 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold text-xs hover:bg-cyan-500/25 transition"
+                  >
+                    +5 مشاركين
+                  </button>
+                  <button
+                    onClick={() => handleAddMockPlayers(10)}
+                    className="flex-1 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold text-xs hover:bg-cyan-500/25 transition"
+                  >
+                    +10 مشاركين
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div className="pt-4 border-t border-white/10 text-center">
