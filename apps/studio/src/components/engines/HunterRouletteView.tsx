@@ -11,6 +11,10 @@ import {
   Activity, BarChart3
 } from 'lucide-react';
 
+const IS_SIMULATION_MODE = process.env.NEXT_PUBLIC_AEP_SIMULATION_MODE === 'true';
+
+
+
 interface Props {
   question: HunterRouletteQuestion;
   isAnswerRevealed?: boolean;
@@ -295,6 +299,7 @@ export function HunterRouletteView({ question }: Props) {
 
       // 🎯 SENDER CHECK:
       // If shooter is a real participant (not mock), ONLY their comments can choose the target!
+      if (currentShooter?.userId.startsWith('mock-') && !IS_SIMULATION_MODE) return;
       const isRealShooter = currentShooter && !currentShooter.userId.startsWith('mock-');
       const commentUid = String(c.userId || c.username || '').toLowerCase().replace('@', '');
       const shooterUid = String(currentShooter.userId || currentShooter.username || '').toLowerCase().replace('@', '');
@@ -501,21 +506,24 @@ export function HunterRouletteView({ question }: Props) {
               </div>
             )}
 
-            {/* Quick Test Participant Join Buttons */}
-            <button
-              onClick={() => handleAddMockParticipant(1)}
-              className="px-4 py-2.5 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-extrabold flex items-center gap-1.5 hover:bg-purple-500/30 transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4 text-purple-400" />
-              <span>+ مشارك تجريبي</span>
-            </button>
-            <button
-              onClick={() => handleAddMockParticipant(10)}
-              className="px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold flex items-center gap-1.5 hover:bg-amber-500/30 transition-all cursor-pointer"
-            >
-              <UserPlus className="w-4 h-4 text-amber-400" />
-              <span>+ 10 مشاركين</span>
-            </button>
+            {IS_SIMULATION_MODE && (
+              <>
+                <button
+                  onClick={() => handleAddMockParticipant(1)}
+                  className="px-4 py-2.5 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-extrabold flex items-center gap-1.5 hover:bg-purple-500/30 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4 text-purple-400" />
+                  <span>+ مشارك تجريبي</span>
+                </button>
+                <button
+                  onClick={() => handleAddMockParticipant(10)}
+                  className="px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-extrabold flex items-center gap-1.5 hover:bg-amber-500/30 transition-all cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4 text-amber-400" />
+                  <span>+ 10 مشاركين</span>
+                </button>
+              </>
+            )}
           </div>
 
           {/* Participants Counter & Grid Container (Supports 100+ players) */}
