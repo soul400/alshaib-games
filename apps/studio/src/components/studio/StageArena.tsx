@@ -7,6 +7,9 @@ import { AlphabetEngineView } from '../engines/AlphabetEngineView';
 import { MixedWordsView } from '../engines/MixedWordsView';
 import { CharacterEngineView } from '../engines/CharacterEngineView';
 import { HunterRouletteView } from '../engines/HunterRouletteView';
+import { MysteryRouletteView } from '../engines/MysteryRouletteView';
+import { VaultGameView } from '../engines/VaultGameView';
+import { BombPassView } from '../engines/BombPassView';
 import { MusicalChairsView } from '../engines/MusicalChairsView';
 import { WhatDoTheySayView } from '../engines/WhatDoTheySayView';
 import { CapitalsEngineView } from '../engines/CapitalsEngineView';
@@ -40,8 +43,13 @@ export function StageArena({
       case 'quiz':
         return <QuizEngineView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'musical-chairs':
-      case 'the-vault':
         return <MusicalChairsView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
+      case 'the-vault':
+        return <VaultGameView question={currentQuestion as any} />;
+      case 'bomb-pass':
+        return <BombPassView question={currentQuestion as any} isHost={false} />;
+      case 'mystery-roulette':
+        return <MysteryRouletteView question={currentQuestion as any} />;
       case 'what-do-they-say':
         return <WhatDoTheySayView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />;
       case 'alphabet':
@@ -63,7 +71,7 @@ export function StageArena({
   const uploadedImg = (currentQuestion as any).imageUrl;
 
   // 🏇 Viewer Race has its own standalone TV Game Show stage
-  if (currentQuestion.engineType === 'viewer-race') {
+  if (currentQuestion.engineType === 'viewer-race' || currentQuestion.engineType === 'bomb-pass' || currentQuestion.engineType === 'mystery-roulette' || currentQuestion.engineType === 'the-vault') {
     return (
       <div className="w-full">
         <ViewerRaceView question={currentQuestion as any} isAnswerRevealed={isAnswerRevealed} />
