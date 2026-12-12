@@ -56,6 +56,12 @@ export function checkLoginRateLimit(username: string): { allowed: boolean; retry
   const now = Date.now();
   const current = loginAttempts.get(key);
   if (!current || current.resetAt <= now) {
+    if (loginAttempts.size >= 10000) {
+      for (const [entry, value] of loginAttempts) {
+        if (value.resetAt <= now || loginAttempts.size >= 9000) loginAttempts.delete(entry);
+        if (loginAttempts.size < 9000) break;
+      }
+    }
     loginAttempts.set(key, { count: 0, resetAt: now + LOGIN_WINDOW_MS });
     return { allowed: true, retryAfterSeconds: 0 };
   }
@@ -105,10 +111,12 @@ export function readSession(request: NextRequest): AuthUser | null {
   try {
     const token = request.cookies.get(COOKIE_NAME)?.value;
     if (!token) return null;
-    const [encoded, signature] = token.split('.');
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [encoded, signature] = parts;
     if (!encoded || !signature || !safeEqual(sign(encoded), signature)) return null;
     const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionPayload;
-    if (!payload.sub || !['host', 'admin'].includes(payload.role) || payload.exp <= Math.floor(Date.now() / 1000)) return null;
+    if (typeof payload.sub !== 'string' || !['host', 'admin'].includes(payload.role) || !Number.isFinite(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) return null;
     const profile = PROFILES[payload.sub];
     if (!profile) return null;
     return { username: payload.sub, role: payload.role, ...profile };
@@ -135,6 +143,16 @@ export function clearSessionCookie(response: NextResponse): void {
     path: '/',
     maxAge: 0,
   });
+}
+
+export function hasTrustedRequestOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).origin === request.nextUrl.origin;
+  } catch {
+    return false;
+  }
 }
 
 export function isAuthorizedForChannel(user: AuthUser, username: string): boolean {
