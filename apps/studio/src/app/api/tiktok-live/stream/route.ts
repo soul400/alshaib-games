@@ -1,31 +1,23 @@
 import { NextRequest } from 'next/server';
 import { TikTokConnectionManager } from '@/server/tiktok-gateway';
 import type { AEPRealtimeEvent } from '@/server/tiktok-gateway';
+import { readSession, isAuthorizedForChannel } from '@/server/auth';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const rawUsername = searchParams.get('username') || 'soul80813';
-  
-  // Clean username / channel ID
-  let username = rawUsername.trim().replace(/^@/, '');
-  if (username === 'sou180813') username = 'soul80813'; // Fix common typo
+  const user = readSession(request);
+  if (!user) return new Response(JSON.stringify({ error: 'يلزم تسجيل الدخول' }), { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
-  if (!username) {
-    return new Response(JSON.stringify({ error: 'اسم المستخدم مطلوب' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  const { searchParams } = new URL(request.url);
+  const requested = (searchParams.get('username') || user.tiktokChannel).trim().replace(/^@/, '');
+  const username = requested === 'sou180813' ? 'soul80813' : requested;
+  if (!username) return new Response(JSON.stringify({ error: 'اسم المستخدم مطلوب' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+  if (!isAuthorizedForChannel(user, username)) return new Response(JSON.stringify({ error: 'لا تملك صلاحية مشاهدة أحداث هذه القناة' }), { status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
   const manager = TikTokConnectionManager.getInstance();
-
-  // Trigger background connect if not already connected
-  manager.connect(username).catch((err) => {
-    console.warn('[SSE Route] Background connect error:', err.message);
-  });
+  manager.connect(username).catch(err => console.warn('[SSE Route] Background connect error:', err?.message || err));
 
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | null = null;
@@ -34,159 +26,53 @@ export async function GET(request: NextRequest) {
 
   const stream = new ReadableStream({
     start(controller) {
-      // Periodic HTTP keep-alive ping to prevent Vercel/proxy idle timeout
+      const close = () => {
+        if (isStreamClosed) return;
+        isStreamClosed = true;
+        if (keepAliveTimer) { clearInterval(keepAliveTimer); keepAliveTimer = null; }
+        if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+        try { controller.close(); } catch {}
+      };
       keepAliveTimer = setInterval(() => {
         if (isStreamClosed) return;
-        try {
-          controller.enqueue(encoder.encode(`: keepalive ${Date.now()}\n\n`));
-        } catch (_) {
-          isStreamClosed = true;
-          if (keepAliveTimer) clearInterval(keepAliveTimer);
-          if (unsubscribe) unsubscribe();
-        }
-      }, 4000);
-
-      // Helper to enqueue SSE formatted message
-      const sendRaw = (eventName: string, data: any) => {
+        try { controller.enqueue(encoder.encode(`: keepalive ${Date.now()}\n\n`)); } catch { close(); }
+      }, 15000);
+      const sendRaw = (eventName: string, data: unknown) => {
         if (isStreamClosed) return;
-        try {
-          controller.enqueue(
-            encoder.encode(`event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`)
-          );
-        } catch (_) {
-          isStreamClosed = true;
-          if (keepAliveTimer) clearInterval(keepAliveTimer);
-          if (unsubscribe) unsubscribe();
-        }
+        try { controller.enqueue(encoder.encode(`event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`)); } catch { close(); }
       };
-
-      // Helper to map normalized events to both unified and legacy events
       const handleEvent = (event: AEPRealtimeEvent) => {
-        if (isStreamClosed) return;
-
-        // 1. Send the unified normalized event
+        if (isStreamClosed || event.broadcasterUsername?.toLowerCase() !== username.toLowerCase()) return;
         sendRaw('aep_event', event);
-
-        // 2. Send legacy event format for backward compatibility with existing components
         switch (event.type) {
           case 'chat':
-            sendRaw('comment', {
-              id: event.id,
-              userId: event.payload.userId,
-              username: event.payload.uniqueId,
-              displayName: event.payload.nickname,
-              avatarUrl: event.payload.avatarUrl,
-              comment: event.payload.comment,
-              timestamp: event.timestamp,
-            });
+            sendRaw('comment', { id:event.id, userId:event.payload.userId, username:event.payload.uniqueId, displayName:event.payload.nickname, avatarUrl:event.payload.avatarUrl, comment:event.payload.comment, timestamp:event.timestamp });
             break;
-
           case 'gift':
-            sendRaw('gift', {
-              id: event.id,
-              userId: event.payload.userId,
-              username: event.payload.uniqueId,
-              displayName: event.payload.nickname,
-              avatarUrl: event.payload.avatarUrl,
-              giftName: event.payload.giftName,
-              diamondCount: event.payload.diamondCount,
-              repeatCount: event.payload.repeatCount,
-              totalDiamonds: event.payload.totalDiamonds,
-              timestamp: event.timestamp,
-            });
+            sendRaw('gift', { id:event.id, userId:event.payload.userId, username:event.payload.uniqueId, displayName:event.payload.nickname, avatarUrl:event.payload.avatarUrl, giftName:event.payload.giftName, diamondCount:event.payload.diamondCount, repeatCount:event.payload.repeatCount, totalDiamonds:event.payload.totalDiamonds, timestamp:event.timestamp });
             break;
-
           case 'viewer_update':
-            sendRaw('roomInfo', {
-              viewerCount: event.payload.viewerCount,
-              timestamp: event.timestamp,
-            });
+            sendRaw('roomInfo', { viewerCount:event.payload.viewerCount, timestamp:event.timestamp });
             break;
-
           case 'connection_state':
-            sendRaw('status', {
-              type: event.payload.currentState.toLowerCase(),
-              username: event.payload.broadcasterUsername,
-              roomId: event.payload.roomId,
-              isOnline:
-                event.payload.currentState === 'CONNECTED' ||
-                event.payload.currentState === 'STREAMING',
-              message: event.payload.message,
-              timestamp: event.timestamp,
-            });
+            sendRaw('status', { type:event.payload.currentState.toLowerCase(), username:event.payload.broadcasterUsername, roomId:event.payload.roomId, isOnline:event.payload.currentState==='CONNECTED'||event.payload.currentState==='STREAMING', message:event.payload.message, timestamp:event.timestamp });
             break;
-
           case 'room_update':
-            sendRaw('roomInfo', {
-              roomId: event.payload.roomId,
-              viewerCount: event.payload.viewerCount,
-              totalLikes: event.payload.totalLikes,
-              isLive: event.payload.isLive,
-              timestamp: event.timestamp,
-            });
+            sendRaw('roomInfo', { roomId:event.payload.roomId, viewerCount:event.payload.viewerCount, totalLikes:event.payload.totalLikes, isLive:event.payload.isLive, timestamp:event.timestamp });
             break;
         }
       };
-
-      // Subscribe to event dispatcher (Fanout)
       unsubscribe = manager.subscribe('*', handleEvent);
-
-      // Send initial status immediately so client knows current state
       const health = manager.getHealth();
-      sendRaw('status', {
-        type: health.status.toLowerCase(),
-        username: health.broadcasterUsername || username,
-        roomId: health.roomId,
-        isOnline: health.isOnline,
-        message: health.isOnline
-          ? `🟢 متصل ببث @${health.broadcasterUsername}`
-          : `⏳ حالة الاتصال: ${health.status}`,
-        timestamp: Date.now(),
-      });
-
-      // Hydrate with recent 25 events from buffer
-      const recent = manager.getRecentEvents(25);
-      for (const ev of recent) {
-        handleEvent(ev);
-      }
-
-      // Handle client disconnect (abort signal)
-      // IMPORTANT: Does NOT disconnect the upstream TikTok session! Only removes this tab's subscriber.
-      request.signal.addEventListener('abort', () => {
-        isStreamClosed = true;
-        if (keepAliveTimer) {
-          clearInterval(keepAliveTimer);
-          keepAliveTimer = null;
-        }
-        if (unsubscribe) {
-          unsubscribe();
-          unsubscribe = null;
-        }
-        try {
-          controller.close();
-        } catch (_) {}
-      });
+      sendRaw('status', { type:health.status.toLowerCase(), username, roomId:health.broadcasterUsername?.toLowerCase()===username.toLowerCase()?health.roomId:null, isOnline:health.broadcasterUsername?.toLowerCase()===username.toLowerCase()&&health.isOnline, message:health.broadcasterUsername?.toLowerCase()===username.toLowerCase()&&health.isOnline?`🟢 متصل ببث @${username}`:`⏳ حالة الاتصال: ${health.status}`, timestamp:Date.now() });
+      for (const event of manager.getRecentEvents(25)) handleEvent(event);
+      request.signal.addEventListener('abort', close, { once:true });
     },
-
     cancel() {
       isStreamClosed = true;
-      if (keepAliveTimer) {
-        clearInterval(keepAliveTimer);
-        keepAliveTimer = null;
-      }
-      if (unsubscribe) {
-        unsubscribe();
-        unsubscribe = null;
-      }
-    },
+      if (keepAliveTimer) clearInterval(keepAliveTimer);
+      if (unsubscribe) unsubscribe();
+    }
   });
-
-  return new Response(stream, {
-    headers: {
-      'Content-Type': 'text/event-stream',
-      'Cache-Control': 'no-cache, no-transform, no-store',
-      Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no',
-    },
-  });
+  return new Response(stream, { headers: { 'Content-Type':'text/event-stream', 'Cache-Control':'no-cache, no-transform, no-store', Connection:'keep-alive', 'X-Accel-Buffering':'no' } });
 }
