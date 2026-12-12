@@ -21,6 +21,8 @@ import { soundFX, triggerVisualEffect } from '@aep/audio-visual-fx';
 import { tiktokEngine } from '@aep/tiktok-live';
 import { useStudioStore } from '../../store/useStudioStore';
 import { Bomb3DScene } from './Bomb3DScene';
+
+const IS_SIMULATION_MODE = process.env.NEXT_PUBLIC_AEP_SIMULATION_MODE === 'true';
 import { 
   Flame, 
   Shield, 
@@ -605,13 +607,16 @@ export const BombPassView: React.FC<BombPassViewProps> = ({
   // ─────────────────────────────────────────────────────────────
   const handleStartGame = () => {
     if (players.length < 2) {
-      // Add mock players automatically if less than 2
-      const mocks = generateMockBombPlayers(8);
-      setPlayers(mocks);
-      startCountdownSequence(mocks);
-    } else {
-      startCountdownSequence(players);
+      if (IS_SIMULATION_MODE) {
+        const mocks = generateMockBombPlayers(8);
+        setPlayers(mocks);
+        startCountdownSequence(mocks);
+        return;
+      }
+      setCommandFeedback({ text: 'يلزم انضمام لاعبين حقيقيين على الأقل قبل بدء الجولة.', isError: true });
+      return;
     }
+    startCountdownSequence(players);
   };
 
   const startCountdownSequence = (startingPlayers: BombPlayer[]) => {
@@ -784,13 +789,15 @@ export const BombPassView: React.FC<BombPassViewProps> = ({
                 <span>بدء الجولة الحماسية 🔥</span>
               </button>
 
-              <button
-                onClick={() => handleAddMockPlayers(5)}
-                className="flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-white/10 border border-white/15 text-slate-200 font-bold hover:bg-white/15 transition text-sm"
-              >
-                <UserPlus className="w-4 h-4 text-cyan-400" />
-                <span>+5 لاعبين تجريبيين</span>
-              </button>
+              {IS_SIMULATION_MODE && (
+                <button
+                  onClick={() => handleAddMockPlayers(5)}
+                  className="flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-white/10 border border-white/15 text-slate-200 font-bold hover:bg-white/15 transition text-sm"
+                >
+                  <UserPlus className="w-4 h-4 text-cyan-400" />
+                  <span>+5 لاعبين تجريبيين</span>
+                </button>
+              )}
             </div>
           </div>
         )}
