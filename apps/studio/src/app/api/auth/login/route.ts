@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authenticateCredentials, createSessionToken, setSessionCookie, checkLoginRateLimit, recordLoginFailure, clearLoginFailures } from '@/server/auth';
+import { authenticateCredentials, createSessionToken, setSessionCookie, checkLoginRateLimit, recordLoginFailure, clearLoginFailures, hasTrustedRequestOrigin } from '@/server/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  if (!hasTrustedRequestOrigin(request)) {
+    return NextResponse.json({ success: false, error: 'مصدر الطلب غير موثوق' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+  }
   try {
     const body = await request.json();
     const username = typeof body?.username === 'string' ? body.username : '';
