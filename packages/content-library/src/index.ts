@@ -152,6 +152,18 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     badgeColor: 'from-amber-500 via-yellow-400 to-amber-600'
   },
   {
+    id: 'the-vault',
+    title: 'الخزنة — THE VAULT 🔐',
+    titleEn: 'THE VAULT Puzzle Challenge',
+    description: 'تحدي فتح الخزنة عبر حل الألغاز واكتشاف الأرقام ثم إدخال الرمز النهائي.',
+    icon: 'LockKeyhole',
+    category: 'ألغاز وتحدي',
+    questionsCount: 1,
+    avgPoints: 1000,
+    recommendedDifficulty: 'hard',
+    badgeColor: 'from-amber-500 via-yellow-400 to-amber-600'
+  },
+  {
     id: 'musical-chairs',
     title: 'الكراسي الموسيقية 🪑',
     titleEn: 'MUSICAL CHAIRS Live Action',
@@ -266,8 +278,11 @@ export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
   if (engineType === 'bomb-pass') {
     return [generateBombPassQuestion() as AnyQuestion];
   }
-  if (engineType === 'musical-chairs' || engineType === 'the-vault') {
+  if (engineType === 'musical-chairs') {
     return [generateMusicalChairsQuestion() as AnyQuestion];
+  }
+  if (engineType === 'the-vault') {
+    return [generateVaultQuestion() as AnyQuestion];
   }
   if (engineType === 'hunter-roulette') {
     return [
