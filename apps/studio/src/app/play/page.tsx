@@ -66,6 +66,21 @@ function PlayArenaContent() {
   }, []);
 
 
+  // OBS overlay must take precedence over dedicated full-screen game routes.
+  if (isOverlayMode) {
+    return (
+      <div className="w-full min-h-screen bg-transparent p-4 flex flex-col items-center justify-center">
+        <StageArena
+          currentRound={currentRound}
+          currentQuestion={currentQuestion}
+          timeRemainingSeconds={controlState.timeRemainingSeconds}
+          isAnswerRevealed={controlState.isAnswerRevealed}
+          isTimerRunning={controlState.isTimerRunning}
+        />
+      </div>
+    );
+  }
+
   // DEDICATED LIVE ACTION ENGINE: 🏇 VIEWER RACE GRAND PRIX (سباق المشاهدين)
   // Renders as a dedicated 100vw/100vh standalone AAA live broadcast experience!
   // ══════════════════════════════════════════════════════════════
@@ -168,7 +183,7 @@ function PlayArenaContent() {
   }
 
   // 🔴 SPECIAL FULL SCREEN ENGINE: MUSICAL CHAIRS (الكراسي الموسيقية 🪑)
-  if (activeEngineType === 'musical-chairs' || activeEngineType === 'the-vault' || currentQuestion?.engineType === 'musical-chairs' || currentQuestion?.engineType === 'the-vault') {
+  if (activeEngineType === 'musical-chairs' || currentQuestion?.engineType === 'musical-chairs') {
     return (
       <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
         {/* Top Minimal Broadcast Command Header */}
@@ -191,6 +206,18 @@ function PlayArenaContent() {
         <div className="flex-1 w-full flex items-center justify-center p-2 sm:p-4">
           <MusicalChairsView question={currentQuestion as any} />
         </div>
+      </div>
+    );
+  }
+
+  if (activeEngineType === 'the-vault' || currentQuestion?.engineType === 'the-vault') {
+    return (
+      <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
+        <div className="w-full px-5 py-2.5 flex items-center justify-between border-b border-[#1F2433] bg-[#08090C]/90 backdrop-blur-md z-30 shrink-0">
+          <Link href="/" className="px-3 py-1.5 rounded-xl bg-[#0F1117] border border-[#232736] text-[#10B981] font-bold text-xs flex items-center gap-1.5"><Home className="w-3.5 h-3.5"/><span>العودة للرئيسية</span></Link>
+          <div className="flex items-center gap-2.5"><span className="w-2 h-2 rounded-full bg-[#D6A84F] animate-ping"/><h1 className="text-xs sm:text-sm font-display font-black text-white">THE VAULT — الخزنة</h1></div>
+        </div>
+        <div className="flex-1 w-full flex items-center justify-center p-2 sm:p-4"><VaultGameView question={currentQuestion as any}/></div>
       </div>
     );
   }
