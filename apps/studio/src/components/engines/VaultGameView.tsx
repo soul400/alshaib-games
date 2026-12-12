@@ -25,6 +25,10 @@ import {
   Eye, Cpu, ChevronRight, UserPlus
 } from 'lucide-react';
 
+const IS_SIMULATION_MODE = process.env.NEXT_PUBLIC_AEP_SIMULATION_MODE === 'true';
+
+
+
 interface Props {
   question?: VaultQuestion;
 }
@@ -672,9 +676,8 @@ export function VaultGameView({ question }: Props) {
               ) : (
                 <button
                   onClick={() => {
-                    if (participants.length === 0) {
-                      handleAddMockParticipants(5);
-                    }
+                    if (participants.length === 0 && !IS_SIMULATION_MODE) return;
+                    if (participants.length === 0 && IS_SIMULATION_MODE) handleAddMockParticipants(5);
                     setPhase('INTRO');
                     soundFX.play('security_warning');
                     setTimeout(() => {
@@ -682,22 +685,24 @@ export function VaultGameView({ question }: Props) {
                       soundFX.play('gear_rotate');
                     }, 3000);
                   }}
-                  className="px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black font-black text-base shadow-[0_10px_30px_rgba(16,185,129,0.4)] hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
+                  disabled={participants.length === 0 && !IS_SIMULATION_MODE}
+                  className="px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black font-black text-base shadow-[0_10px_30px_rgba(16,185,129,0.4)] hover:scale-105 active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
                 >
                   <Lock className="w-5 h-5 fill-current" />
-                  <span>إغلاق التسجيل وبدء اللعبة 🔐</span>
+                  <span>{participants.length === 0 && !IS_SIMULATION_MODE ? 'بانتظار المشاركين الحقيقيين' : 'إغلاق التسجيل وبدء اللعبة 🔐'}</span>
                 </button>
               )}
 
-              {/* Add Mock Participant Test Button */}
-              <button
-                onClick={() => handleAddMockParticipants(5)}
-                className="px-4 py-3.5 rounded-2xl bg-white/10 border border-white/15 text-slate-300 text-xs font-bold hover:bg-white/15 transition-all cursor-pointer flex items-center gap-2"
-                title="إضافة 5 مشاركين تجريبيين للتجربة بدون لايف"
-              >
-                <UserPlus className="w-4 h-4 text-amber-400" />
-                <span>+ 5 مشاركين تجريبيين</span>
-              </button>
+              {IS_SIMULATION_MODE && (
+                <button
+                  onClick={() => handleAddMockParticipants(5)}
+                  className="px-4 py-3.5 rounded-2xl bg-white/10 border border-white/15 text-slate-300 text-xs font-bold hover:bg-white/15 transition-all cursor-pointer flex items-center gap-2"
+                  title="إضافة 5 مشاركين تجريبيين للتجربة بدون لايف"
+                >
+                  <UserPlus className="w-4 h-4 text-amber-400" />
+                  <span>+ 5 مشاركين تجريبيين</span>
+                </button>
+              )}
             </div>
           </div>
         )}
