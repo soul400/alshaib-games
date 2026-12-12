@@ -73,7 +73,7 @@ function PlayArenaContent() {
     return (
       <div className="w-full min-h-screen bg-[#07080C] flex flex-col select-none">
         {/* Fullscreen Dedicated Viewer Race View */}
-        <div className="flex-1 w-full">
+        <div className="flex-1 w-full flex flex-col">
           <ViewerRaceView question={currentQuestion as any} />
         </div>
       </div>
