@@ -480,11 +480,12 @@ export class TikTokConnectionManager {
   /**
    * Force reconnect now
    */
-  public async forceReconnect(): Promise<void> {
+  public async forceReconnect(username?: string): Promise<void> {
+    const targetUsername = (username || this.currentUsername).trim().replace(/^@/, '');
     this.disconnect();
     this.currentAttempt = 0;
     this.health.resetReconnectAttempts();
-    await this.connect(this.currentUsername);
+    await this.connect(targetUsername);
   }
 
   /**
