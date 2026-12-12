@@ -77,7 +77,7 @@ function PlayArenaContent() {
       <div className="w-full flex-1 bg-[#08090C] flex flex-col select-none">
 
         {/* Fullscreen Dedicated Bomb Pass View */}
-        <div className="flex-1 w-full flex items-center justify-center">
+        <div className="flex-1 w-full flex flex-col">
           <BombPassView question={currentQuestion as any} />
         </div>
       </div>

@@ -20,7 +20,7 @@ import {
 import { soundFX, triggerVisualEffect } from '@aep/audio-visual-fx';
 import { tiktokEngine } from '@aep/tiktok-live';
 import { useStudioStore } from '../../store/useStudioStore';
-import { Bomb3DScene } from './Bomb3DScene';
+import { BombArena3D, ArenaPlayer } from './BombArena3D';
 import { 
   Flame, 
   Shield, 
@@ -107,6 +107,7 @@ export const BombPassView: React.FC<BombPassViewProps> = ({
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [showHostPanel, setShowHostPanel] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
+  const [transferCount, setTransferCount] = useState(0);
 
   // Dynamic Profile Number Mapping State & Shuffle Trigger
   const [playerNumberMapping, setPlayerNumberMapping] = useState<Record<string, number>>({});
@@ -454,6 +455,7 @@ export const BombPassView: React.FC<BombPassViewProps> = ({
     setTimeRemainingMs(newVisibleSec * 1000);
 
     // Visual & Sound Feedback
+    setTransferCount(c => c + 1);
     setTransferringNotice({ from: fromPlayer.displayName, to: toPlayer.displayName });
     if (!isMuted) {
       soundFX.play('bomb_transfer', 0.7);
@@ -678,407 +680,126 @@ export const BombPassView: React.FC<BombPassViewProps> = ({
 
   const isDangerTime = timeRemainingMs > 0 && timeRemainingMs <= 3000;
 
+  const arenaPlayers: ArenaPlayer[] = (players || []).filter(Boolean).map(p => {
+    const isOut = p.status === 'ELIMINATED';
+    const idx = !isOut ? alivePlayers.findIndex(ap => ap.id === p.id) + 1 : 0;
+    return {
+      id: p.id,
+      name: p.displayName,
+      avatarUrl: p.avatarUrl,
+      number: !isOut ? (playerNumberMapping[p.id] || (idx > 0 ? idx : null)) : null,
+      eliminated: isOut,
+      shield: Array.isArray(p.powerUps) && p.powerUps.some(x => x.type === 'SHIELD' && x.charges > 0),
+    };
+  });
+  const inRound = phase === 'ROUND_ACTIVE' || phase === 'BOMB_TRANSFERRING' || phase === 'SURVIVAL';
+  const panel = 'rounded-2xl bg-black/65 backdrop-blur-md border border-white/15';
+
   return (
-    <div className={`relative w-full h-full min-h-[90vh] bg-[#070913] text-white flex flex-col justify-between overflow-hidden select-none font-sans ${
-      phase === 'EXPLOSION' ? 'animate-screen-shake' : ''
-    }`}>
-      
-      {/* ── BACKGROUND CYBERNETIC MESH & GLOWS ── */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-red-600/10 blur-[130px] rounded-full" />
-        <div className="absolute bottom-0 left-1/4 w-[500px] h-[300px] bg-amber-600/10 blur-[100px] rounded-full" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:28px_28px] opacity-40" />
+    <div className="relative w-full flex-1 min-h-[480px] bg-[#080a16] text-white overflow-hidden select-none font-cairo" dir="rtl">
+      <BombArena3D
+        state={{
+          phase,
+          players: arenaPlayers,
+          holderId: inRound || phase === 'STARTING' ? (currentHolder?.id ?? null) : null,
+          explodedId: lastEliminatedPlayer?.id ?? null,
+          timeLeftMs: timeRemainingMs,
+          throwKey: transferCount,
+        }}
+      />
+      {isDangerTime && inRound && <div className="absolute inset-0 pointer-events-none animate-pulse shadow-[inset_0_0_140px_rgba(239,68,68,0.55)]" />}
+
+      {/* counters and host buttons */}
+      <div className="absolute top-3 inset-x-3 flex items-start justify-between gap-2 pointer-events-none">
+        <div className="flex gap-2 pointer-events-auto">
+          <button onClick={() => setIsMuted(!isMuted)} className={`${panel} h-10 w-10 grid place-items-center hover:bg-white/10`} title="الصوت">
+            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
+          {isHost && (
+            <button onClick={() => setShowHostPanel(!showHostPanel)} className={`${panel} h-10 px-3 flex items-center gap-1.5 text-amber-300 text-xs font-black hover:bg-white/10`}>
+              <Settings className="w-4 h-4" /> تحكم
+            </button>
+          )}
+        </div>
+        <div className={`${panel} h-10 px-4 flex items-center gap-4 text-sm font-black`}>
+          <span className="flex items-center gap-1.5 text-cyan-300"><Users className="w-4 h-4" />{alivePlayers.length} أحياء</span>
+          <span className="flex items-center gap-1.5 text-rose-400"><Skull className="w-4 h-4" />{eliminatedPlayers.length}</span>
+          <span className="text-slate-300">الجولة {currentRound}</span>
+        </div>
       </div>
 
-      {/* ── 1. TOP HEADER & HUD BAR ── */}
-      <header className="relative z-20 w-full px-4 sm:px-8 py-4 flex items-center justify-between border-b border-white/10 bg-black/40 backdrop-blur-xl">
-        {/* Game Logo & Round Badge */}
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 to-amber-500 flex items-center justify-center shadow-[0_0_20px_rgba(239,68,68,0.5)] border border-white/20 animate-pulse">
-            <Flame className="w-6 h-6 text-yellow-200" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-amber-300 to-yellow-200">
-                BOMB PASS
-              </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-500/20 text-red-300 border border-red-500/30 uppercase">
-                Live Action
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 font-mono">القنبلة الموقوتة • الجولة {currentRound}</p>
+      {phase === 'LOBBY' && (
+        <div className="absolute top-16 inset-x-4 flex flex-col items-center gap-2 text-center pointer-events-none">
+          <h2 className="text-2xl sm:text-4xl font-black drop-shadow-[0_3px_12px_rgba(0,0,0,0.9)]">
+            اكتب <span className="px-3 rounded-xl bg-amber-400 text-slate-950">العب</span> وادخل المعركة
+          </h2>
+          <p className={`${panel} px-4 py-1 text-xs sm:text-sm font-bold text-slate-200`}>
+            حامل القنبلة يمررها بكتابة رقم لاعب · {(players || []).length} مشارك
+          </p>
+        </div>
+      )}
+
+      {phase === 'STARTING' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+          <span key={countdownStartSec} className="text-[9rem] font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-red-500 drop-shadow-[0_0_40px_rgba(239,68,68,0.9)] animate-in zoom-in-50 duration-300">{countdownStartSec}</span>
+        </div>
+      )}
+
+      {inRound && currentHolder && (
+        <div className="absolute bottom-4 inset-x-3 flex flex-col items-center gap-2 pointer-events-none">
+          {transferringNotice && (
+            <div className={`${panel} px-4 py-1.5 text-sm font-black text-amber-200 animate-in slide-in-from-bottom-2`}>🚀 {transferringNotice.from} ← {transferringNotice.to}</div>
+          )}
+          {fakeSurviveNotice && (
+            <div className="px-5 py-2 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200 font-black animate-in zoom-in-95">😏 قنبلة وهمية! نجا {fakeSurviveNotice.displayName}</div>
+          )}
+          {commandFeedback && !transferringNotice && (
+            <div className={`${panel} px-4 py-1 text-xs font-bold ${commandFeedback.isError ? 'text-rose-300' : 'text-cyan-300'}`}>{commandFeedback.text}</div>
+          )}
+          <div className={`flex items-center gap-4 px-6 py-2 rounded-3xl border-2 ${isDangerTime ? 'bg-red-600/85 border-red-300 animate-pulse' : 'bg-black/70 border-red-500/60'}`}>
+            <span className="font-mono font-black text-4xl sm:text-5xl tracking-wider tabular-nums">{formattedTime}</span>
+            <span className="text-sm font-black text-slate-200 leading-tight">القنبلة مع<br /><b className="text-yellow-300 text-lg">{currentHolder.displayName}</b></span>
           </div>
         </div>
+      )}
 
-        {/* Live Status Counters */}
-        <div className="flex items-center gap-3 sm:gap-6 font-mono text-xs sm:text-sm">
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10">
-            <Users className="w-4 h-4 text-cyan-400" />
-            <span className="text-slate-400">الأحياء:</span>
-            <span className="font-bold text-cyan-300 text-base">{alivePlayers.length}</span>
-          </div>
+      {phase === 'EXPLOSION' && lastEliminatedPlayer && (
+        <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-1 text-center pointer-events-none animate-in zoom-in-90 duration-200">
+          <h2 className="text-4xl sm:text-6xl font-black text-rose-500 drop-shadow-[0_0_35px_rgba(244,63,94,0.9)]">💥 انفجرت!</h2>
+          <p className={`${panel} px-5 py-1.5 text-xl font-black text-yellow-300`}>خرج {lastEliminatedPlayer.displayName} · باقي {alivePlayers.length}</p>
+        </div>
+      )}
 
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10">
-            <Skull className="w-4 h-4 text-rose-400" />
-            <span className="text-slate-400">المقصيون:</span>
-            <span className="font-bold text-rose-400 text-base">{eliminatedPlayers.length}</span>
-          </div>
-
-          {/* Quick Host Panel Toggle & Audio */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsMuted(!isMuted)}
-              className="p-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-slate-300 transition"
-              title={isMuted ? 'تشغيل الصوت' : 'كتم الصوت'}
-            >
-              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            </button>
-
-            {isHost && (
-              <button
-                onClick={() => setShowHostPanel(!showHostPanel)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/30 transition shadow"
-              >
-                <Settings className="w-4 h-4" />
-                <span>لوحة التحكم</span>
-              </button>
-            )}
+      {phase === 'GAME_OVER' && winner && (
+        <div className="absolute inset-0 flex items-center justify-center p-4">
+          <div className="w-full max-w-md flex flex-col items-center text-center gap-4 p-7 rounded-3xl bg-[#0c0e1f]/90 border-2 border-amber-400 shadow-[0_0_80px_rgba(245,158,11,0.35)] animate-in zoom-in-95">
+            <div className="relative w-28 h-28 rounded-full border-4 border-amber-400 overflow-hidden bg-slate-800 grid place-items-center text-4xl font-black">
+              {winner.displayName.charAt(0)}
+              <img src={winner.avatarUrl} alt="" className="absolute inset-0 w-full h-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />
+            </div>
+            <span className="text-3xl absolute -mt-2">👑</span>
+            <p className="text-amber-300 text-xs font-black tracking-widest mt-3">آخر الناجين</p>
+            <h2 className="text-4xl font-black text-white truncate max-w-full">{winner.displayName}</h2>
+            <div className="grid grid-cols-3 gap-2 w-full text-xs font-bold">
+              {[['الجولات', winner.statistics.roundsSurvived], ['التمريرات', winner.statistics.bombTransfers], ['الاستلام', winner.statistics.bombsReceived]].map(([k, v]) => (
+                <div key={k as string} className="p-2 rounded-xl bg-white/5 border border-white/10"><div className="text-slate-400">{k}</div><div className="text-xl font-black text-amber-300">{v}</div></div>
+              ))}
+            </div>
+            <button onClick={handleResetGame} className="px-8 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black hover:scale-105 transition">لعبة جديدة 🔄</button>
           </div>
         </div>
-      </header>
+      )}
 
-      {/* ── 2. CENTER STAGE / ACTIVE BOMB SPOTLIGHT ── */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-3 max-w-7xl mx-auto w-full">
-        
-        {/* LOBBY VIEW */}
-        {phase === 'LOBBY' && (
-          <div className="flex flex-col items-center text-center gap-5 max-w-xl animate-in zoom-in-95">
-            {/* 3D Idle Bomb with Glowing Embers & Sparks */}
-            <div className="relative w-72 h-56 -mb-6 flex items-center justify-center">
-              <Bomb3DScene
-                phase="LOBBY"
-                timeRemainingMs={0}
-                currentHolder={null}
-                transferringNotice={null}
-              />
-              <div className="absolute top-2 right-4 px-3 py-1 rounded-full bg-red-600 text-white font-mono font-black text-xs shadow-lg border border-red-400/50 animate-pulse">
-                جاهز للإطلاق 💣
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <h2 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-300 via-yellow-200 to-amber-400">
-                بانتظار انضمام المشاركين
-              </h2>
-              <p className="text-slate-300 text-sm max-w-md leading-relaxed">
-                اكتب <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-bold font-mono">العب</span> أو <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-bold font-mono">انضم</span> في تعليقات البث المباشر للدخول فوراً!
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={handleStartGame}
-                className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-amber-500 text-white font-black text-lg shadow-[0_0_30px_rgba(239,68,68,0.5)] hover:scale-105 transition-all"
-              >
-                <Play className="w-5 h-5 fill-current" />
-                <span>بدء الجولة الحماسية 🔥</span>
-              </button>
-
-              <button
-                onClick={() => handleAddMockPlayers(5)}
-                className="flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-white/10 border border-white/15 text-slate-200 font-bold hover:bg-white/15 transition text-sm"
-              >
-                <UserPlus className="w-4 h-4 text-cyan-400" />
-                <span>+5 لاعبين تجريبيين</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* 3-2-1 COUNTDOWN */}
-        {phase === 'STARTING' && (
-          <div className="flex flex-col items-center gap-4 animate-in zoom-in-50">
-            <span className="text-xs font-mono font-bold text-red-400 uppercase tracking-widest animate-pulse">
-              THE BOMB IS ABOUT TO DROP
-            </span>
-            <div className="text-8xl sm:text-9xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-red-500 shadow-2xl animate-ping">
-              {countdownStartSec}
-            </div>
-            <p className="text-slate-400 text-sm font-bold">استعد لتمرير القنبلة بالمنشن عبر الشات!</p>
-          </div>
-        )}
-
-        {/* ACTIVE ROUND: SPOTLIGHT CARD + DANGER TIMER */}
-        {(phase === 'ROUND_ACTIVE' || phase === 'BOMB_TRANSFERRING' || phase === 'SURVIVAL') && currentHolder && (
-          <div className="w-full flex flex-col items-center gap-2 my-auto">
-            
-            {/* 3D Dynamic Bomb Centerpiece with Burning Fuse & Parabolic Flight */}
-            <div className="relative w-full max-w-md h-48 -mb-6 flex items-center justify-center pointer-events-none">
-              <Bomb3DScene
-                phase={phase}
-                timeRemainingMs={timeRemainingMs}
-                currentHolder={currentHolder}
-                transferringNotice={transferringNotice}
-                cameraShake={isDangerTime}
-              />
-            </div>
-
-            {/* Spotlight Card */}
-            <div className={`relative flex flex-col items-center p-6 sm:p-7 rounded-3xl transition-all duration-300 max-w-md w-full border-2 ${
-              isDangerTime 
-                ? 'bg-red-950/60 border-red-500 animate-bomb-danger bomb-card-danger-glow' 
-                : 'bg-gradient-to-b from-[#181B2E] to-[#0E101D] border-red-500/50 bomb-card-holder-glow'
-            }`}>
-              
-              {/* Flame / Siren Tag */}
-              <div className="absolute -top-3.5 px-4 py-1 rounded-full bg-red-600 text-white font-mono font-black text-xs shadow-lg flex items-center gap-1.5 uppercase tracking-wider">
-                <Flame className="w-4 h-4 text-yellow-300 animate-fuse-spark" />
-                <span>حامل القنبلة الحالي 💣</span>
-              </div>
-
-              {/* Avatar */}
-              <div className="relative my-1">
-                <img
-                  src={currentHolder.avatarUrl}
-                  alt={currentHolder.displayName}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-4 border-red-500 shadow-2xl"
-                />
-              </div>
-
-              {/* Player Display Name (NEVER USERNAME) */}
-              <div className="text-center w-full mt-2">
-                <h3 className={`text-yellow-200 tracking-wide text-center ${getNameTypographyClass(currentHolder.displayName, true)}`}>
-                  {currentHolder.displayName}
-                </h3>
-              </div>
-
-              {/* Server-Authoritative Timer Display */}
-              <div className={`mt-3 px-6 py-2 rounded-2xl font-mono font-black text-3xl sm:text-4xl tracking-wider border shadow-inner transition-colors ${
-                isDangerTime
-                  ? 'bg-red-600 text-white border-red-300 animate-pulse'
-                  : 'bg-black/60 text-red-400 border-red-500/30'
-              }`}>
-                {formattedTime}
-              </div>
-
-              {/* Live Instructions for Current Bomb Holder */}
-              <div className="mt-3 text-center">
-                <p className="text-xs sm:text-sm font-bold text-slate-300">
-                  مرر القنبلة بكتابة <span className="text-amber-300 font-mono font-black text-sm sm:text-base">رقم اللاعب (1، 2، 3)</span> أو <span className="text-yellow-300 font-mono font-black">@الاسم</span> في الشات فوراً!
-                </p>
-              </div>
-
-              {/* Active Power-Ups Badges on Holder */}
-              {currentHolder.powerUps.length > 0 && (
-                <div className="flex items-center gap-2 mt-3">
-                  {currentHolder.powerUps.map((p, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2.5 py-1 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold flex items-center gap-1 shadow"
-                      title={p.description}
-                    >
-                      <span>{p.icon}</span>
-                      <span>{p.name}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Transfer Notification Banner */}
-            {transferringNotice && (
-              <div className="px-5 py-2 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-2 animate-in slide-in-from-bottom-2 shadow-lg">
-                <ArrowRightLeft className="w-4 h-4 text-amber-400 animate-spin" />
-                <span>انتقلت القنبلة من <b>{transferringNotice.from}</b> إلى <b>{transferringNotice.to}</b>! 🚀</span>
-              </div>
-            )}
-
-            {/* Fake Bomb Survival Reveal */}
-            {fakeSurviveNotice && (
-              <div className="px-6 py-3 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 text-sm sm:text-base font-black flex items-center gap-2 animate-in zoom-in-95 shadow-2xl">
-                <span>😏 كانت قنبلة وهمية (Fake Bomb)! نجا <b>{fakeSurviveNotice.displayName}</b> من الانفجار!</span>
-              </div>
-            )}
-
-            {/* Command Feedback Notice */}
-            {commandFeedback && (
-              <div className={`px-4 py-1.5 rounded-xl text-xs font-bold animate-in fade-in ${
-                commandFeedback.isError
-                  ? 'bg-rose-500/20 border border-rose-500/40 text-rose-300'
-                  : 'bg-cyan-500/20 border border-cyan-500/40 text-cyan-300'
-              }`}>
-                {commandFeedback.text}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* EXPLOSION & ELIMINATION OVERLAY */}
-        {phase === 'EXPLOSION' && lastEliminatedPlayer && (
-          <div className="flex flex-col items-center text-center gap-4 animate-in zoom-in-90 duration-200 relative w-full max-w-xl">
-            {/* 3D Catastrophic Fireball, Shockwave & Debris Scene */}
-            <div className="w-full h-72 relative flex items-center justify-center -mb-8 pointer-events-none">
-              <Bomb3DScene
-                phase="EXPLOSION"
-                timeRemainingMs={0}
-                currentHolder={lastEliminatedPlayer}
-                transferringNotice={null}
-                cameraShake={true}
-              />
-            </div>
-
-            <div className="space-y-1 z-10">
-              <h2 className="text-4xl sm:text-5xl font-black text-rose-500 tracking-tight drop-shadow-[0_0_35px_rgba(244,63,94,0.8)]">
-                انفجرت القنبلة! 💣💥
-              </h2>
-              <p className="text-2xl font-bold text-yellow-300">
-                تم إقصاء {lastEliminatedPlayer.displayName} من اللعبة!
-              </p>
-            </div>
-            <div className="px-4 py-1.5 rounded-full bg-black/60 border border-white/10 text-xs font-mono text-slate-400 z-10">
-              يتبقى {alivePlayers.length} مشاركين في المنافسة...
-            </div>
-          </div>
-        )}
-
-        {/* WINNER CORONATION SCREEN */}
-        {phase === 'GAME_OVER' && winner && (
-          <div className="flex flex-col items-center text-center gap-5 max-w-lg p-8 rounded-3xl bg-gradient-to-b from-[#1E1B4B]/80 to-[#0F172A]/90 border-2 border-amber-400 shadow-[0_0_80px_rgba(245,158,11,0.3)] animate-in zoom-in-95">
-            <div className="relative">
-              <div className="w-28 h-28 rounded-full border-4 border-amber-400 overflow-hidden shadow-2xl">
-                <img src={winner.avatarUrl} alt={winner.displayName} className="w-full h-full object-cover" />
-              </div>
-              <div className="absolute -top-4 -right-2 text-4xl animate-bounce">👑</div>
-            </div>
-
-            <div className="space-y-1">
-              <span className="text-xs font-mono font-bold text-amber-400 uppercase tracking-widest">
-                LAST SURVIVOR • بطل القنبلة الموقوتة
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-500">
-                {winner.displayName}
-              </h2>
-            </div>
-
-            {/* Survivor Statistics Breakdown */}
-            <div className="grid grid-cols-3 gap-2.5 w-full font-mono text-xs mt-2">
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center">
-                <span className="text-slate-400">الجولات</span>
-                <span className="text-lg font-black text-amber-300">{winner.statistics.roundsSurvived}</span>
-              </div>
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center">
-                <span className="text-slate-400">التمريرات</span>
-                <span className="text-lg font-black text-cyan-300">{winner.statistics.bombTransfers}</span>
-              </div>
-              <div className="p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col items-center">
-                <span className="text-slate-400">استلام القنبلة</span>
-                <span className="text-lg font-black text-rose-300">{winner.statistics.bombsReceived}</span>
-              </div>
-            </div>
-
-            <button
-              onClick={handleResetGame}
-              className="mt-2 px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black text-base shadow-lg hover:scale-105 transition"
-            >
-              بدء لعبة جديدة 🔄
-            </button>
-          </div>
-        )}
-      </main>
-
-      {/* ── 3. PARTICIPANTS GRID (CLEAR CARDS WITH PROMINENT NUMBERS WITHOUT #) ── */}
-      <section className="relative z-10 w-full px-4 sm:px-8 py-4 border-t border-white/15 bg-gradient-to-t from-black via-black/80 to-transparent backdrop-blur-2xl">
-        <div className="max-w-7xl mx-auto flex flex-col gap-3">
-          
-          <div className="flex items-center justify-between text-xs font-mono text-slate-300">
-            <span className="flex items-center gap-2 font-bold">
-              <Users className="w-4 h-4 text-cyan-400" />
-              <span>المشاركون في اللعبة ({(players || []).length}) • الأحياء: <b className="text-emerald-400">{alivePlayers.length}</b></span>
-              {alivePlayers.length <= 4 && alivePlayers.length >= 2 && phase === 'ROUND_ACTIVE' && (
-                <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-red-600/30 to-amber-600/30 border border-amber-400/50 text-amber-300 font-bold text-[10px] animate-pulse flex items-center gap-1 shadow-sm">
-                  <Sparkles className="w-3 h-3 text-yellow-300 animate-spin" />
-                  <span>حماس الذروة: الأرقام تتغير كل 5 ثوانٍ! 🔀</span>
-                </span>
-              )}
-            </span>
-            <span className="text-[11px] text-amber-300 font-bold bg-amber-500/10 px-3 py-1 rounded-full border border-amber-400/20">
-              💡 اكتب رقم المتسابق في الشات لتمرير القنبلة فوراً
-            </span>
-          </div>
-
-          {/* Responsive High-Contrast Cards Grid with Top Padding so badges are never clipped */}
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3.5 max-h-60 overflow-y-auto pt-4 pb-3 px-2">
-            {(players || []).map((player) => {
-              if (!player) return null;
-              const isHolder = currentHolder?.id === player.id;
-              const isEliminated = player.status === 'ELIMINATED';
-              const hasShield = Array.isArray(player.powerUps) && player.powerUps.some(p => p.type === 'SHIELD' && p.charges > 0);
-              const aliveIndex = !isEliminated ? alivePlayers.findIndex(ap => ap.id === player.id) + 1 : -1;
-              const displayNumber = !isEliminated ? (playerNumberMapping[player.id] || (aliveIndex > 0 ? aliveIndex : null)) : null;
-
-              return (
-                <div
-                  key={player.id}
-                  onClick={() => isHost && phase === 'ROUND_ACTIVE' && !isEliminated && !isHolder && handleForceBombTransfer(player)}
-                  className={`relative flex flex-col items-center p-2.5 rounded-2xl border-2 transition-all duration-200 text-center ${
-                    isHolder
-                      ? 'bg-red-950/80 border-red-500 shadow-[0_0_25px_rgba(239,68,68,0.7)] scale-105 z-10'
-                      : isEliminated
-                      ? 'bg-black/50 border-white/5 opacity-30 grayscale'
-                      : hasShield
-                      ? 'bg-cyan-950/60 border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.3)]'
-                      : 'bg-white/[0.07] border-white/15 hover:bg-white/15 hover:border-amber-400/50 cursor-pointer shadow-lg'
-                  }`}
-                >
-                  {/* Dynamic High-Contrast Number Badge (Shuffles every 5s when <= 4 alive) */}
-                  {displayNumber && !isEliminated && (
-                    <div className={`absolute -top-2.5 -left-2 min-w-[28px] h-7 px-1.5 rounded-xl text-slate-950 font-mono font-black text-xs sm:text-sm flex items-center justify-center border-2 border-yellow-100 z-20 transition-all duration-300 ${
-                      alivePlayers.length <= 4
-                        ? (isNumberShuffling 
-                            ? 'bg-gradient-to-tr from-rose-500 to-amber-300 scale-125 shadow-[0_0_20px_rgba(239,68,68,1)] ring-2 ring-white animate-spin' 
-                            : 'bg-gradient-to-tr from-amber-400 to-yellow-200 shadow-[0_0_15px_rgba(245,158,11,0.9)] scale-110')
-                        : 'bg-gradient-to-tr from-amber-500 to-yellow-300 shadow-[0_0_12px_rgba(245,158,11,0.8)] scale-105'
-                    }`}>
-                      {displayNumber}
-                    </div>
-                  )}
-
-                  {/* Status Indicator Icon */}
-                  {isHolder && (
-                    <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center text-xs shadow-lg animate-bounce border border-yellow-300">
-                      💣
-                    </span>
-                  )}
-                  {hasShield && !isHolder && !isEliminated && (
-                    <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs shadow border border-cyan-200">
-                      🛡️
-                    </span>
-                  )}
-                  {isEliminated && (
-                    <span className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-zinc-800 text-rose-400 flex items-center justify-center text-xs shadow border border-white/10">
-                      ☠️
-                    </span>
-                  )}
-
-                  {/* Avatar */}
-                  <img
-                    src={player.avatarUrl}
-                    alt={player.displayName}
-                    className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 shadow-md ${
-                      isHolder ? 'border-red-400' : 'border-white/20'
-                    }`}
-                  />
-
-                  {/* Display Name Clear & High Contrast */}
-                  <span className={`w-full mt-1.5 font-black text-xs sm:text-sm truncate text-white drop-shadow`}>
-                    {player.displayName}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+      {phase === 'LOBBY' && (
+        <div className="absolute bottom-4 inset-x-3 flex justify-center gap-2">
+          <button onClick={handleStartGame} className="h-12 px-7 rounded-2xl bg-gradient-to-r from-red-600 to-amber-500 text-white font-black text-lg shadow-[0_0_30px_rgba(239,68,68,0.5)] flex items-center gap-2 hover:scale-105 transition">
+            <Play className="w-5 h-5 fill-current" /> ابدأ
+          </button>
+          <button onClick={() => handleAddMockPlayers(5)} className={`${panel} h-12 px-4 text-sm font-black flex items-center gap-2 hover:bg-white/10`}>
+            <UserPlus className="w-4 h-4 text-cyan-400" /> تجربة
+          </button>
         </div>
-      </section>
+      )}
 
       {/* ── 4. HOST CONTROL DRAWER ── */}
       {showHostPanel && (
