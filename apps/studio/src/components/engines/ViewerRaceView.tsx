@@ -25,6 +25,10 @@ import {
   Eye, RefreshCw, Flag, Award, ChevronRight, Gauge, Radio
 } from 'lucide-react';
 
+const IS_SIMULATION_MODE = process.env.NEXT_PUBLIC_AEP_SIMULATION_MODE === 'true';
+
+
+
 interface Props {
   question?: ViewerRaceQuestion;
   isAnswerRevealed?: boolean;
@@ -207,13 +211,14 @@ export function ViewerRaceView({ question: propQuestion }: Props) {
   // 5. START RACE WORKFLOW
   const startCountdown = useCallback(() => {
     if (racers.length < 2) {
-      addDemoRacers(8);
+      addRaceEvent('لا يمكن بدء السباق قبل انضمام متسابقين حقيقيين على الأقل.', '⚠️');
+      return;
     }
     setPhase('COUNTDOWN');
     setTimeRemainingSeconds(config.countdownDurationSeconds);
     playSound('countdown_tick', 0.7);
     addRaceEvent('انتبهوا.. العد التنازلي للسباق بدأ!', '⏱️');
-  }, [racers.length, addDemoRacers, config.countdownDurationSeconds, playSound, addRaceEvent]);
+  }, [racers.length, config.countdownDurationSeconds, playSound, addRaceEvent]);
 
   // Reset Race to Lobby
   const resetRace = useCallback(() => {
@@ -244,8 +249,8 @@ export function ViewerRaceView({ question: propQuestion }: Props) {
             if (racers.length >= 2) {
               startCountdown();
             } else {
-              addDemoRacers(6);
-              startCountdown();
+              addRaceEvent('انتهى وقت التسجيل. لم يبدأ السباق لعدم اكتمال الحد الأدنى من المشاركين الحقيقيين.', '⚠️');
+              setPhase('LOBBY');
             }
             return 0;
           }
@@ -726,13 +731,15 @@ export function ViewerRaceView({ question: propQuestion }: Props) {
 
               {/* Quick Host Actions: Big Manual Start Button */}
               <div className="flex items-center gap-2.5 mt-4 pt-3 border-t border-white/10">
-                <button
-                  onClick={() => addDemoRacers(6)}
-                  className="py-3 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <UserPlus className="w-4 h-4 text-cyan-400" />
-                  <span>متسابقين تجريبيين (+6)</span>
-                </button>
+                {IS_SIMULATION_MODE && (
+                  <button
+                    onClick={() => addDemoRacers(6)}
+                    className="py-3 px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <UserPlus className="w-4 h-4 text-cyan-400" />
+                    <span>متسابقين تجريبيين (+6)</span>
+                  </button>
+                )}
                 <button
                   onClick={startCountdown}
                   className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#D6A84F] via-[#F59E0B] to-[#D97706] hover:brightness-110 text-slate-950 text-sm font-black flex items-center justify-center gap-2 shadow-[0_4px_25px_rgba(214,168,79,0.4)] transition-all cursor-pointer scale-100 hover:scale-[1.02] active:scale-95"
@@ -873,14 +880,16 @@ export function ViewerRaceView({ question: propQuestion }: Props) {
               <span>بدء السباق</span>
             </button>
 
-            <button
-              onClick={() => addDemoRacers(6)}
-              disabled={phase !== 'LOBBY'}
-              className="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-xs disabled:opacity-40 flex items-center gap-1.5"
-            >
-              <UserPlus className="w-3.5 h-3.5 text-cyan-400" />
-              <span>إضافة بوتات (+6)</span>
-            </button>
+            {IS_SIMULATION_MODE && (
+              <button
+                onClick={() => addDemoRacers(6)}
+                disabled={phase !== 'LOBBY'}
+                className="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-xs disabled:opacity-40 flex items-center gap-1.5"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-cyan-400" />
+                <span>إضافة بوتات (+6)</span>
+              </button>
+            )}
 
             <button
               onClick={resetRace}
