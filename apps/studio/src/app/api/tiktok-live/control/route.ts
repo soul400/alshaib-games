@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { TikTokConnectionManager } from '@/server/tiktok-gateway';
-import { readSession, isAuthorizedForChannel } from '@/server/auth';
+import { readSession, isAuthorizedForChannel, hasTrustedRequestOrigin } from '@/server/auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  if (!hasTrustedRequestOrigin(request)) return NextResponse.json({ success: false, error: 'مصدر الطلب غير موثوق' }, { status: 403 });
   const user = readSession(request);
   if (!user) return NextResponse.json({ success: false, error: 'يلزم تسجيل الدخول' }, { status: 401 });
 
