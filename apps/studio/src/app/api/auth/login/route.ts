@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { authenticateCredentials, createSessionToken, setSessionCookie } from '@/server/auth';
+import { authenticateCredentials, createSessionToken, setSessionCookie, checkLoginRateLimit, recordLoginFailure, clearLoginFailures } from '@/server/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,8 +12,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'بيانات الدخول غير صحيحة' }, { status: 400 });
     }
 
+    const rateLimit = checkLoginRateLimit(username);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'تم تجاوز عدد محاولات الدخول. حاول لاحقاً.' },
+        { status: 429, headers: { 'Retry-After': String(rateLimit.retryAfterSeconds), 'Cache-Control': 'no-store' } }
+      );
+    }
+
     const user = authenticateCredentials(username, password);
-    if (!user) return NextResponse.json({ success: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة' }, { status: 401 });
+    if (!user) {
+      recordLoginFailure(username);
+      return NextResponse.json({ success: false, error: 'اسم المستخدم أو كلمة المرور غير صحيحة' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+    }
+    clearLoginFailures(username);
 
     const response = NextResponse.json({ success: true, user });
     setSessionCookie(response, createSessionToken(user));
