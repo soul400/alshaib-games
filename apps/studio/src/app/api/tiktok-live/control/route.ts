@@ -20,9 +20,13 @@ export async function POST(request: NextRequest) {
     }
 
     const manager = TikTokConnectionManager.getInstance();
+    const activeChannel = manager.getHealth().broadcasterUsername;
+    if ((action === 'disconnect' || action === 'reconnect') && activeChannel && !isAuthorizedForChannel(user, activeChannel)) {
+      return NextResponse.json({ success: false, error: 'لا تملك صلاحية التحكم بالاتصال الحالي' }, { status: 403 });
+    }
     switch (action) {
       case 'reconnect':
-        await manager.forceReconnect();
+        await manager.forceReconnect(requestedUsername);
         return NextResponse.json({ success: true, message: 'جاري إعادة الاتصال...', health: manager.getHealth() });
       case 'disconnect':
         manager.disconnect();
