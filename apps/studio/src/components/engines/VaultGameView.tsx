@@ -44,7 +44,8 @@ export function VaultGameView({ question }: Props) {
   const [pinLength, setPinLength] = useState<number>(6);
   
   // Authoritative Secret Session Data (kept secure)
-  const secretPinRef = useRef<string>('739214');
+  // Generated for each fresh session; do not ship a fixed fallback PIN in client code.
+  const secretPinRef = useRef<string>('');
   const [puzzles, setPuzzles] = useState<VaultPuzzle[]>([]);
   const [revealedDigits, setRevealedDigits] = useState<(string | null)[]>([null, null, null, null, null, null]);
   const [currentStageIndex, setCurrentStageIndex] = useState<number>(0);
