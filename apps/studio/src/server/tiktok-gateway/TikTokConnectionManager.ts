@@ -112,9 +112,19 @@ export class TikTokConnectionManager {
       return;
     }
 
-    // Mutex lock to serialize concurrent calls
+    // Serialize connection attempts, but never silently discard a request
+    // for a different broadcaster while another connection is in progress.
     if (this.connectLock) {
-      return this.connectLock;
+      return this.connectLock.then(async () => {
+        if (
+          (this.state === 'CONNECTED' || this.state === 'STREAMING') &&
+          this.currentUsername === cleanUsername &&
+          this.tiktokLiveClient
+        ) {
+          return;
+        }
+        return this.connect(cleanUsername);
+      });
     }
 
     this.connectLock = this.executeConnect(cleanUsername);
