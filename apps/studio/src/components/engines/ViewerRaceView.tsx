@@ -7,7 +7,7 @@ import { isRaceBoostComment, isRaceJoinComment } from '@aep/game-engines';
 import { soundFX } from '@aep/audio-visual-fx';
 import { useStudioStore } from '../../store/useStudioStore';
 import * as sim from './race/sim';
-import { createScene, draw } from './race/render';
+import { RaceScene } from './race/scene3d';
 
 const SOUNDS: Record<sim.RaceSound, SoundEffectType> = {
   join: 'lock_click',
@@ -23,8 +23,8 @@ const BOT_NAMES = ['سعود', 'محمد', 'أحمد', 'خالد', 'عبدالل
 export function ViewerRaceView(_props: { question?: unknown; isAnswerRevealed?: boolean }) {
   const { liveComments, tiktokEngine } = useStudioStore();
   const raceRef = useRef(sim.createRace());
-  const sceneRef = useRef(createScene());
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<RaceScene | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const seen = useRef<Set<string> | null>(null);
   const muted = useRef(false);
   const autoRef = useRef(true);
@@ -48,8 +48,8 @@ export function ViewerRaceView(_props: { question?: unknown; isAnswerRevealed?: 
 
   // animation loop: simulation and drawing live outside React, the HUD refreshes ~8x a second
   useEffect(() => {
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext('2d')!;
+    const scene = new RaceScene(stageRef.current!);
+    sceneRef.current = scene;
     let frame = 0;
     let last = performance.now();
     let hudAt = 0;
@@ -65,17 +65,10 @@ export function ViewerRaceView(_props: { question?: unknown; isAnswerRevealed?: 
       });
       if (race.phase === 'PODIUM' && autoRef.current && race.clock > sim.PODIUM_SECONDS) {
         raceRef.current = sim.createRace();
-        sceneRef.current.particles = [];
+        scene.clearEffects();
       }
 
-      const ratio = window.devicePixelRatio || 1;
-      const { clientWidth: w, clientHeight: h } = canvas;
-      if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
-        canvas.width = Math.round(w * ratio);
-        canvas.height = Math.round(h * ratio);
-      }
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      draw(ctx, w, h, raceRef.current, sceneRef.current, dt, now / 1000);
+      scene.update(raceRef.current, dt, now / 1000);
 
       if (now - hudAt > 120) {
         hudAt = now;
@@ -84,7 +77,11 @@ export function ViewerRaceView(_props: { question?: unknown; isAnswerRevealed?: 
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      scene.dispose();
+      sceneRef.current = null;
+    };
   }, [play, award, refresh]);
 
   // chat: join in the lobby, sprint / cheer during the race
@@ -134,7 +131,7 @@ export function ViewerRaceView(_props: { question?: unknown; isAnswerRevealed?: 
   };
   const reset = () => {
     raceRef.current = sim.createRace();
-    sceneRef.current.particles = [];
+    sceneRef.current?.clearEffects();
     refresh();
   };
   const addBots = () => {
@@ -149,7 +146,7 @@ export function ViewerRaceView(_props: { question?: unknown; isAnswerRevealed?: 
 
   return (
     <div className="relative w-full flex-1 min-h-[420px] overflow-hidden bg-[#070b1f] font-cairo select-none" dir="rtl">
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+      <div ref={stageRef} className="absolute inset-0" />
 
       {/* progress bar and top three */}
       {(race.phase === 'RACING' || race.phase === 'PODIUM') && (
