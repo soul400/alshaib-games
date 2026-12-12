@@ -47,6 +47,39 @@ function getCredentials(): Record<string, { password: string; role: AuthRole }> 
   return parsed;
 }
 
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 5;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+export function checkLoginRateLimit(username: string): { allowed: boolean; retryAfterSeconds: number } {
+  const key = username.trim().toLowerCase();
+  const now = Date.now();
+  const current = loginAttempts.get(key);
+  if (!current || current.resetAt <= now) {
+    loginAttempts.set(key, { count: 0, resetAt: now + LOGIN_WINDOW_MS });
+    return { allowed: true, retryAfterSeconds: 0 };
+  }
+  if (current.count >= LOGIN_MAX_ATTEMPTS) {
+    return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((current.resetAt - now) / 1000)) };
+  }
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+export function recordLoginFailure(username: string): void {
+  const key = username.trim().toLowerCase();
+  const now = Date.now();
+  const current = loginAttempts.get(key);
+  if (!current || current.resetAt <= now) {
+    loginAttempts.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    current.count += 1;
+  }
+}
+
+export function clearLoginFailures(username: string): void {
+  loginAttempts.delete(username.trim().toLowerCase());
+}
+
 export function authenticateCredentials(username: string, password: string): AuthUser | null {
   const clean = username.trim().toLowerCase();
   const credentials = getCredentials();
