@@ -1,12 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   serverExternalPackages: ['tiktok-live-connector', 'ws', 'bufferutil', 'utf-8-validate'],
   transpilePackages: [
     '@aep/types',
