@@ -464,7 +464,7 @@ export function HunterRouletteView({ question }: Props) {
 
   const panel = 'rounded-2xl bg-black/65 backdrop-blur-md border border-white/15';
   const [spinStartedAt, setSpinStartedAt] = useState(0);
-  const SPIN_SECONDS = 5;
+  const SPIN_SECONDS = 7;
 
   useEffect(() => {
     if (phase !== 'SPINNING' || !selectedShooterTarget) return;
@@ -521,14 +521,14 @@ export function HunterRouletteView({ question }: Props) {
             {phase === 'IDLE' ? 'روليت الصياد 🎯' : <>اكتب <span className="px-3 rounded-xl bg-amber-400 text-slate-950">العب</span> وادخل اللعبة</>}
           </h2>
           <p className={`${panel} px-4 py-1 text-xs sm:text-sm font-bold text-slate-200`}>
-            الكشاف يختار صياداً، والصياد يكتب رقم ضحيته · {participants.length} مشارك
+            العجلة تختار صياداً، والصياد يكتب رقم ضحيته · {participants.length} مشارك
           </p>
         </div>
       )}
 
       {phase === 'SPINNING' && (
         <div className="absolute top-16 inset-x-0 flex justify-center pointer-events-none">
-          <span className={`${panel} px-5 py-2 text-xl font-black text-amber-300 animate-pulse`}>🔦 الكشاف يختار الصياد...</span>
+          <span className={`${panel} px-5 py-2 text-xl font-black text-amber-300 animate-pulse`}>🎡 العجلة تختار الصياد...</span>
         </div>
       )}
 
@@ -612,7 +612,7 @@ export function HunterRouletteView({ question }: Props) {
               <button onClick={() => handleAddMockParticipant(10)} className={`${panel} h-12 px-4 text-sm font-black hover:bg-white/10`}>+10 تجربة</button>
             </>
           )}
-          {phase === 'LOCKED' && <button onClick={handleSpinRoulette} className="h-12 px-8 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-black text-lg flex items-center gap-2 hover:scale-105 transition"><RefreshCw className="w-5 h-5" /> اختر الصياد 🔦</button>}
+          {phase === 'LOCKED' && <button onClick={handleSpinRoulette} className="h-12 px-8 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-black text-lg flex items-center gap-2 hover:scale-105 transition"><RefreshCw className="w-5 h-5" /> لفّ العجلة 🎡</button>}
           {phase === 'TARGET_SELECTION' && <button onClick={handleRandomQuickPick} className={`${panel} h-10 px-4 text-sm font-black text-amber-300 hover:bg-white/10`}>🎲 ضحية عشوائية</button>}
         </div>
       </div>

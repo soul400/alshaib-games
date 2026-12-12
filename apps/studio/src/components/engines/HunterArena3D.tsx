@@ -101,6 +101,98 @@ export function HunterArena3D({ state }: { state: HunterArenaState }) {
     pool.position.y = 0.04;
     scene.add(pool);
 
+    // fortune wheel: standing disc with a lit golden rim, hub and pointer
+    const WR = 5.2;
+    const wheel = new THREE.Group();
+    wheel.position.set(0, 6, 0);
+    scene.add(wheel);
+    const wheelCanvas = document.createElement('canvas');
+    wheelCanvas.width = wheelCanvas.height = 1024;
+    const wheelTex = new THREE.CanvasTexture(wheelCanvas);
+    wheelTex.colorSpace = THREE.SRGBColorSpace;
+    wheelTex.anisotropy = 8;
+    const spinner = new THREE.Group();
+    spinner.add(new THREE.Mesh(new THREE.CircleGeometry(WR, 96), new THREE.MeshBasicMaterial({ map: wheelTex, toneMapped: false })));
+    wheel.add(spinner);
+    const gold = new THREE.MeshStandardMaterial({ color: '#f0c050', metalness: 0.9, roughness: 0.22, emissive: '#7a5208', emissiveIntensity: 0.6 });
+    const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(WR + 0.2, 0.3, 16, 96), gold);
+    rimMesh.position.z = 0.1;
+    wheel.add(rimMesh);
+    const bulbs: THREE.MeshBasicMaterial[] = [];
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      const m = new THREE.MeshBasicMaterial({ color: '#ffe9a8', toneMapped: false });
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), m);
+      b.position.set(Math.cos(a) * (WR + 0.2), Math.sin(a) * (WR + 0.2), 0.42);
+      bulbs.push(m);
+      wheel.add(b);
+    }
+    const wheelHub = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.5, 40), gold);
+    wheelHub.rotation.x = Math.PI / 2;
+    wheelHub.position.z = 0.3;
+    const hubCap = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), new THREE.MeshBasicMaterial({ color: '#ff3d5a', toneMapped: false }));
+    hubCap.position.z = 0.58;
+    const pointer = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.5, 4), new THREE.MeshStandardMaterial({ color: '#ff2a3a', emissive: '#ff0a1a', emissiveIntensity: 1.2, metalness: 0.3, roughness: 0.3 }));
+    pointer.rotation.z = Math.PI;
+    pointer.position.set(0, WR + 0.55, 0.6);
+    wheel.add(wheelHub, hubCap, pointer);
+    const stand = new THREE.MeshStandardMaterial({ color: '#2a2446', metalness: 0.7, roughness: 0.4 });
+    for (const x of [-2.6, 2.6]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.4, 7, 10), stand);
+      leg.position.set(x, -3.6, -0.5);
+      leg.rotation.z = x > 0 ? 0.28 : -0.28;
+      wheel.add(leg);
+    }
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(WR * 1.7, 48), new THREE.MeshBasicMaterial({ color: '#7c3aed', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    halo.position.z = -1;
+    wheel.add(halo);
+    const SLICES = ['#7c3aed', '#f59e0b', '#06b6d4', '#ef4444', '#10b981', '#ec4899', '#6366f1', '#f97316', '#0ea5e9', '#e11d48', '#22c55e', '#d946ef'];
+    let wheelSig = '';
+    let wheelAngle = 0;
+    let spinFrom = 0;
+    let spinEnd = 0;
+    const drawWheel = (names: string[]) => {
+      const g = wheelCanvas.getContext('2d')!;
+      const R = 512;
+      const list = names.length ? names : ['؟', '؟', '؟', '؟', '؟', '؟', '؟', '؟'];
+      const n = list.length;
+      const step = (Math.PI * 2) / n;
+      g.clearRect(0, 0, 1024, 1024);
+      g.save();
+      g.translate(R, R);
+      list.forEach((name, i) => {
+        const a0 = i * step - Math.PI / 2;
+        let color = SLICES[i % SLICES.length];
+        if (n % SLICES.length === 1 && i === n - 1) color = '#334155';
+        if (!names.length) color = i % 2 ? '#1e1b3a' : '#2b2552';
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.arc(0, 0, R, a0, a0 + step);
+        g.closePath();
+        const grad = g.createRadialGradient(0, 0, 40, 0, 0, R);
+        grad.addColorStop(0, color);
+        grad.addColorStop(1, color + 'cc');
+        g.fillStyle = grad;
+        g.fill();
+        g.lineWidth = 5;
+        g.strokeStyle = 'rgba(255,255,255,0.85)';
+        g.stroke();
+        g.save();
+        g.rotate(a0 + step / 2);
+        g.fillStyle = '#fff';
+        g.shadowColor = 'rgba(0,0,0,.7)';
+        g.shadowBlur = 8;
+        g.font = `900 ${Math.max(18, Math.min(58, ((Math.PI * 2 * R * 0.7) / n) * 0.55))}px Cairo, system-ui, sans-serif`;
+        g.textAlign = 'right';
+        g.textBaseline = 'middle';
+        g.direction = 'rtl';
+        g.fillText(name.length > 12 ? name.slice(0, 11) + '…' : name, R - 38, 0);
+        g.restore();
+      });
+      g.restore();
+      wheelTex.needsUpdate = true;
+    };
+
     // laser from shooter to target
     const laserGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, 1)]);
     const laser = new THREE.Line(laserGeo, new THREE.LineBasicMaterial({ color: '#ff2a3a', toneMapped: false }));
@@ -141,7 +233,9 @@ export function HunterArena3D({ state }: { state: HunterArenaState }) {
     let last = performance.now();
     let slow = 0;
     let ratio = 1.5;
-    let camAz = Math.PI / 2;
+    const camPos = new THREE.Vector3();
+    const camLook = new THREE.Vector3();
+    let camReady = false;
 
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
@@ -208,13 +302,39 @@ export function HunterArena3D({ state }: { state: HunterArenaState }) {
       const shooterPawn = s.shooterId ? pawns.get(s.shooterId) : undefined;
       const targetPawn = s.targetId ? pawns.get(s.targetId) : undefined;
 
+      const wheelMode = ['IDLE', 'REGISTERING', 'LOCKED', 'SPINNING', 'WINNER_REVEALED'].includes(s.phase);
+      wheel.visible = wheelMode;
+      halo.visible = wheelMode;
+      for (const p of pawns.values()) p.group.visible = !wheelMode;
+      if (wheelMode) {
+        const sig = s.players.map(p => p.id + p.name).join('|');
+        if (sig !== wheelSig) {
+          wheelSig = sig;
+          drawWheel(s.players.map(p => p.name));
+        }
+        const count = Math.max(s.players.length, 1);
+        const wedge = (Math.PI * 2) / count;
+        const wIdx = find(s.spinTargetId);
+        if (s.phase === 'SPINNING' && wIdx >= 0) {
+          if (spotKey !== s.spinStartedAt) {
+            spotKey = s.spinStartedAt;
+            spinFrom = wheelAngle;
+            spinEnd = (wIdx + 0.5 + (Math.random() - 0.5) * 0.6) * wedge;
+            while (spinEnd < spinFrom + Math.PI * 2 * 7) spinEnd += Math.PI * 2;
+          }
+          const k = Math.min(1, (Date.now() - s.spinStartedAt) / (s.spinSeconds * 1000));
+          wheelAngle = spinFrom + (spinEnd - spinFrom) * (1 - Math.pow(1 - k, 4));
+        } else if (s.phase !== 'WINNER_REVEALED') wheelAngle += dt * 0.25;
+        spinner.rotation.z = wheelAngle;
+        const fast = s.phase === 'SPINNING' ? 14 : 4;
+        bulbs.forEach((b, i) => b.color.set((Math.floor(t * fast) + i) % 3 === 0 ? '#fff6c8' : '#6b5420'));
+        wheel.position.y = 6 + Math.sin(t * 1.5) * 0.05;
+      }
+
       // spotlight: roams while spinning, otherwise rests on the shooter (or the target in the duel)
       const spinIdx = find(s.spinTargetId);
-      if (s.phase === 'SPINNING' && spinIdx >= 0) {
-        if (spotKey !== s.spinStartedAt) {
-          spotKey = s.spinStartedAt;
-          spotFrom = spotAngle;
-        }
+      if (false && s.phase === 'SPINNING' && spinIdx >= 0) {
+        spotFrom = spotAngle;
         const k = Math.min(1, (Date.now() - s.spinStartedAt) / (s.spinSeconds * 1000));
         const ease = 1 - Math.pow(1 - k, 3);
         let end = angleOf(spinIdx);
@@ -238,6 +358,7 @@ export function HunterArena3D({ state }: { state: HunterArenaState }) {
       beam.lookAt(sx, 0, sz);
       beam.rotateX(Math.PI / 2);
       (beam.material as THREE.MeshBasicMaterial).opacity = 0.14 * lit;
+      beam.visible = pool.visible = !wheelMode;
       pool.position.set(sx, 0.04, sz);
       (pool.material as THREE.MeshBasicMaterial).opacity = 0.35 * lit;
 
@@ -272,7 +393,7 @@ export function HunterArena3D({ state }: { state: HunterArenaState }) {
           for (let i = 0; i < 200; i++) {
             const v = new THREE.Vector3().randomDirection().multiplyScalar(3 + Math.random() * 6);
             v.y = Math.abs(v.y) + 3;
-            sparks.emit(sx, 1, sz, v.x, v.y, v.z, 1.4, 0.3, new THREE.Color().setHSL(Math.random(), 1, 0.6), { gravity: 6 });
+            sparks.emit(wheelMode ? 0 : sx, wheelMode ? 6.5 : 1, wheelMode ? 2 : sz, v.x, v.y, v.z, 1.4, 0.3, new THREE.Color().setHSL(Math.random(), 1, 0.6), { gravity: 6 });
           }
         }
       }
@@ -303,17 +424,35 @@ export function HunterArena3D({ state }: { state: HunterArenaState }) {
       // camera
       const portrait = camera.aspect < 0.9;
       const R = ringRadius(Math.max(n, 2));
-      const fit = (R + 2.6) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect));
-      const base = Math.max(portrait ? fit : R * 3.2, 16);
-      const closeUp = dueling ? 0.82 : 1;
-      const orbit = s.phase === 'IDLE' || s.phase === 'REGISTERING' || s.phase === 'GAME_OVER' ? t * 0.1 : 0;
-      camAz += (Math.PI / 2 + orbit - camAz) * Math.min(1, dt * 2);
-      const elev = portrait ? 0.95 : 0.62;
-      const dist = base * closeUp;
-      camera.position.set(Math.cos(camAz) * dist * Math.cos(elev), dist * Math.sin(elev) + 1, Math.sin(camAz) * dist * Math.cos(elev));
+      const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const tp = new THREE.Vector3();
+      const tl = new THREE.Vector3();
+      if (wheelMode) {
+        const d = portrait ? (WR + 1.6) / (tanHalf * camera.aspect) : 22;
+        tp.set(0, 7.2, d);
+        tl.set(0, portrait ? 6.2 : 7, 0);
+      } else {
+        const fit = (R + 2.6) / (tanHalf * Math.min(1, camera.aspect));
+        const base = Math.max(portrait ? fit : R * 3.2, 16);
+        const closeUp = dueling ? 0.82 : 1;
+        const orbit = s.phase === 'GAME_OVER' ? t * 0.1 : 0;
+        const elev = portrait ? 0.95 : 0.62;
+        const dist = base * closeUp;
+        const az = Math.PI / 2 + orbit;
+        tp.set(Math.cos(az) * dist * Math.cos(elev), dist * Math.sin(elev) + 1, Math.sin(az) * dist * Math.cos(elev));
+        tl.set(0, portrait ? 0.2 : 1.4, 0);
+      }
+      if (!camReady) {
+        camPos.copy(tp);
+        camLook.copy(tl);
+        camReady = true;
+      }
+      camPos.lerp(tp, Math.min(1, dt * 2.5));
+      camLook.lerp(tl, Math.min(1, dt * 2.5));
+      camera.position.copy(camPos);
       camera.position.x += (Math.random() - 0.5) * shake * 0.6;
       camera.position.y += (Math.random() - 0.5) * shake * 0.6;
-      camera.lookAt(0, portrait ? 0.2 : 1.4, 0);
+      camera.lookAt(camLook);
       camera.updateProjectionMatrix();
 
       outer.scale.setScalar(radius + 1.1);
@@ -361,7 +500,7 @@ export function HunterArena3D({ state }: { state: HunterArenaState }) {
             pawn.tag.append(num);
           }
         }
-        pawn.tag.style.display = v.z < 1 ? 'flex' : 'none';
+        pawn.tag.style.display = v.z < 1 && !wheelMode ? 'flex' : 'none';
         pawn.tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
         pawn.tag.style.zIndex = String(shooter || target ? 5 : 1);
       }
