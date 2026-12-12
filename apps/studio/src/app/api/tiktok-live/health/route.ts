@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { TikTokConnectionManager } from '@/server/tiktok-gateway';
+import { readSession } from '@/server/auth';
+import { NextRequest } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const user = readSession(request);
+  if (!user) return NextResponse.json({ success: false, error: 'يلزم تسجيل الدخول' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
   try {
     const manager = TikTokConnectionManager.getInstance();
     const metrics = manager.getHealth();
@@ -12,7 +16,7 @@ export async function GET() {
       success: true,
       data: metrics,
       timestamp: Date.now(),
-    });
+    }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error: any) {
     return NextResponse.json(
       {
