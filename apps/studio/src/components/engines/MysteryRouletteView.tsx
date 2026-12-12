@@ -16,6 +16,10 @@ import {
   Disc3, UserPlus, HelpCircle, Target, Zap, Crown, Check
 } from 'lucide-react';
 
+const IS_SIMULATION_MODE = process.env.NEXT_PUBLIC_AEP_SIMULATION_MODE === 'true';
+
+
+
 interface Props {
   question?: MysteryRouletteQuestion;
   isAnswerRevealed?: boolean;
@@ -312,10 +316,11 @@ export function MysteryRouletteView({ question }: Props) {
 
     // Check if the comment comes from the current selected Hunter
     if (hunter) {
+      if (hunter.userId.startsWith('mock-') && !IS_SIMULATION_MODE) return;
       const hunterUid = String(hunter.userId || '').toLowerCase();
       const hunterUname = String(hunter.username || '').toLowerCase();
 
-      if (uid === hunterUid || uname === hunterUname || (hunterUid.startsWith('mock-') && true)) {
+      if (uid === hunterUid || uname === hunterUname || (IS_SIMULATION_MODE && hunterUid.startsWith('mock-'))) {
         const rawText = (c.comment || c.commentText || '').trim();
         const extractedNumbers = extractAllSeatNumbersFromComment(rawText);
         if (extractedNumbers && extractedNumbers.length > 0) {
@@ -452,13 +457,15 @@ export function MysteryRouletteView({ question }: Props) {
               </button>
             )}
 
-            <button
-              onClick={() => handleAddMockParticipants(6)}
-              className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-extrabold text-xs flex items-center gap-2 transition-all cursor-pointer"
-            >
-              <UserPlus className="w-4 h-4 text-cyan-400" />
-              <span>+ إضافة 6 مشاركين تجريبيين</span>
-            </button>
+            {IS_SIMULATION_MODE && (
+              <button
+                onClick={() => handleAddMockParticipants(6)}
+                className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-extrabold text-xs flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4 text-cyan-400" />
+                <span>+ إضافة 6 مشاركين تجريبيين</span>
+              </button>
+            )}
           </div>
 
           {/* Registered Players Grid */}
