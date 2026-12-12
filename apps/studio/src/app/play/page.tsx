@@ -90,7 +90,7 @@ function PlayArenaContent() {
       <div className="w-full flex-1 bg-[#08090C] flex flex-col select-none">
 
         {/* Fullscreen Dedicated Hunter Roulette View */}
-        <div className="flex-1 w-full flex items-center justify-center p-2 sm:p-4">
+        <div className="flex-1 w-full flex flex-col">
           <HunterRouletteView question={currentQuestion as any} />
         </div>
       </div>
