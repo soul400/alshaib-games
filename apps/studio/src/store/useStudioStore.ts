@@ -223,6 +223,9 @@ function initGlobalEngineOnce() {
     updateGlobalState(prev => ({ ...prev, leaderboard: engine.getLeaderboard() }));
 
     if (winnerDelayRef.current) clearTimeout(winnerDelayRef.current);
+    // scrambled letters celebrates the first correct answer straight away; other games keep their suspense
+    const activeRound = globalState.show.rounds[globalState.controlState.currentRoundIndex];
+    const winnerDelayMs = activeRound?.engineType === 'mixed-words' ? 1200 : 10000;
     winnerDelayRef.current = setTimeout(() => {
       soundFX.play('winner_announcement');
       triggerVisualEffect('confetti');
@@ -234,7 +237,7 @@ function initGlobalEngineOnce() {
         isAnswerRevealed: true
       }));
       updateGlobalState(prev => ({ ...prev, leaderboard: engine.getLeaderboard() }));
-    }, 10000);
+    }, winnerDelayMs);
   });
 
   engine.onCorrectAnswer((data) => {

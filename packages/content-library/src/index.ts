@@ -1,3 +1,4 @@
+import { MIXED_WORDS_BANK } from './mixed-words-bank';
 import { AnyQuestion, BaseQuestion, EngineType, ImportReport } from '@aep/types';
 import { 
   normalizeAnswer, 
@@ -182,81 +183,8 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
  */
 export const SAMPLE_QUESTIONS: AnyQuestion[] = [
 
-  // ═══════════════════════════════════════════
-  // 5. الكلمات المبعثرة التلقائية (mixed-words)
-  // ═══════════════════════════════════════════
-  {
-    id: 'mix-q1',
-    engineType: 'mixed-words',
-    title: 'رتب الحروف التالية لمعرفة اسم العاصمة: [ ض • ا • ل • ي • ر • ا ]',
-    category: 'كلمات ولغة',
-    difficulty: 'easy',
-    points: 120,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['الرياض', 'رياض'],
-    originalWord: 'الرياض',
-    scrambledLetters: ['ض', 'ا', 'ل', 'ي', 'ر', 'ا']
-  },
-  {
-    id: 'mix-q2',
-    engineType: 'mixed-words',
-    title: 'رتب الحروف التالية لمعرفة اسم الدولة: [ د • ي • س • ة • و • ا • ع • ل ]',
-    category: 'كلمات ولغة',
-    difficulty: 'easy',
-    points: 120,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['السعودية', 'سعودية', 'المملكة العربية السعودية'],
-    originalWord: 'السعودية',
-    scrambledLetters: ['د', 'ي', 'س', 'ة', 'و', 'ا', 'ع', 'ل']
-  },
-  {
-    id: 'mix-q3',
-    engineType: 'mixed-words',
-    title: 'رتب الحروف التالية لمعرفة اسم العاصمة: [ هـ • ا • ق • ة • ر • ل • ا ]',
-    category: 'كلمات ولغة',
-    difficulty: 'medium',
-    points: 120,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['القاهرة', 'قاهرة'],
-    originalWord: 'القاهرة',
-    scrambledLetters: ['هـ', 'ا', 'ق', 'ة', 'ر', 'ل', 'ا']
-  },
-  {
-    id: 'mix-q4',
-    engineType: 'mixed-words',
-    title: 'رتب الحروف التالية لمعرفة اسم البحر: [ ح • م • أ • ر • ل • ا ]',
-    category: 'كلمات ولغة',
-    difficulty: 'medium',
-    points: 120,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['الأحمر', 'الاحمر', 'بحر الأحمر', 'البحر الاحمر', 'البحر الأحمر'],
-    originalWord: 'البحر الأحمر',
-    scrambledLetters: ['ح', 'م', 'أ', 'ر', 'ل', 'ا']
-  },
-  {
-    id: 'mix-q5',
-    engineType: 'mixed-words',
-    title: 'رتب الحروف التالية لمعرفة اسم كوكب في المجموعة الشمسية: [ ت • ر • م • ي • ش • ا • ل ]',
-    category: 'علوم وفضاء',
-    difficulty: 'medium',
-    points: 150,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['المشتري', 'المشتري'],
-    originalWord: 'المشتري',
-    scrambledLetters: ['ت', 'ر', 'م', 'ي', 'ش', 'ا', 'ل']
-  },
-  {
-    id: 'mix-q6',
-    engineType: 'mixed-words',
-    title: 'رتب الحروف التالية لمعرفة اسم أسرع حيوان بري: [ ف • د • هـ • ل • ا ]',
-    category: 'حيوانات وطبيعة',
-    difficulty: 'easy',
-    points: 120,
-    timeLimitSeconds: 30,
-    acceptableAnswers: ['الفهد', 'فهد'],
-    originalWord: 'الفهد',
-    scrambledLetters: ['ف', 'د', 'هـ', 'ل', 'ا']
-  },
+  ...MIXED_WORDS_BANK,
+
 ];
 
 export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {

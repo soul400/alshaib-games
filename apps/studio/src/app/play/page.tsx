@@ -10,6 +10,7 @@ import { MusicalChairsView } from '../../components/engines/MusicalChairsView';
 import { VaultGameView } from '../../components/engines/VaultGameView';
 import { BombPassView } from '../../components/engines/BombPassView';
 import { ViewerRaceView } from '../../components/engines/ViewerRaceView';
+import { MixedWordsStage } from '../../components/engines/MixedWordsStage';
 import { LeaderboardOverlay } from '../../components/studio/LeaderboardOverlay';
 import { WinnerAnnouncementModal } from '../../components/studio/WinnerAnnouncementModal';
 import { GameHUD, HUDPhase } from '../../components/studio/GameHUD';
@@ -80,6 +81,15 @@ function PlayArenaContent() {
     );
   }
 
+
+  // Scrambled letters: one clean stage, the whole game happens inside it
+  if (!isOverlayMode && (activeEngineType === 'mixed-words' || currentQuestion?.engineType === 'mixed-words')) {
+    return (
+      <div className="w-full flex flex-col select-none">
+        <MixedWordsStage />
+      </div>
+    );
+  }
 
   // ══════════════════════════════════════════════════════════════
   // DEDICATED LIVE ACTION ENGINE: BOMB PASS (القنبلة الموقوتة 🧨)
