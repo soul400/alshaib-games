@@ -87,7 +87,7 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     description: 'تعرّف على أعلام جميع دول العالم! اكتب اسم الدولة بالعربي في الشات للفوز بالنقاط.',
     icon: 'Flag',
     category: 'أعلام ودول',
-    questionsCount: 195,
+    questionsCount: WORLD_FLAGS_QUESTIONS.length,
     avgPoints: 100,
     recommendedDifficulty: 'medium',
     badgeColor: 'from-indigo-600 to-blue-600'
@@ -256,7 +256,7 @@ export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
     return [...WHAT_DO_THEY_SAY_BANK].reverse() as AnyQuestion[];
   }
   if (engineType === 'capitals') {
-    return generateCapitalsRoundQuestions(30);
+    return generateCapitalsRoundQuestions(CAPITALS_DATA.length);
   }
   if (engineType === 'quiz') {
     const quizQs: AnyQuestion[] = [];

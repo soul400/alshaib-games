@@ -225,7 +225,7 @@ function initGlobalEngineOnce() {
     if (winnerDelayRef.current) clearTimeout(winnerDelayRef.current);
     // scrambled letters celebrates the first correct answer straight away; other games keep their suspense
     const activeRound = globalState.show.rounds[globalState.controlState.currentRoundIndex];
-    const winnerDelayMs = activeRound?.engineType === 'mixed-words' ? 1200 : 10000;
+    const winnerDelayMs = ['mixed-words', 'character', 'capitals'].includes(activeRound?.engineType as string) ? 1200 : 10000;
     winnerDelayRef.current = setTimeout(() => {
       soundFX.play('winner_announcement');
       triggerVisualEffect('confetti');

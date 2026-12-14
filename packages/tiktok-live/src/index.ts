@@ -584,7 +584,7 @@ export class TikTokLiveEngine {
         this.currentAcceptableAnswers.some((ans) => {
           const normAns = normalizeArabic(ans);
           const normComm = normalizeArabic(comment.comment);
-          return normAns === normComm || normComm.includes(normAns);
+          return normAns === normComm || (normAns.length > 0 && (' ' + normComm + ' ').includes(' ' + normAns + ' '));
         });
 
       if (isMatch) {
