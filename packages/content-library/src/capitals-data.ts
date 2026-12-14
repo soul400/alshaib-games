@@ -796,7 +796,7 @@ export function isCapitalAnswerCorrect(userComment: string, acceptableAnswers: s
  */
 export function generateCapitalsQuestion(entry?: CapitalEntry): CapitalsQuestion {
   const selected = entry || CAPITALS_DATA[Math.floor(Math.random() * CAPITALS_DATA.length)];
-  const flagUrl = `https://flagcdn.com/w320/${selected.flagCode}.png`;
+  const flagUrl = `/flags/${selected.flagCode}.svg`;
 
   return {
     id: `cap-${selected.id}-${Date.now()}`,

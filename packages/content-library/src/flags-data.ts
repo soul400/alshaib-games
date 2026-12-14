@@ -3,7 +3,7 @@ import { CharacterQuestion } from '@aep/types';
 /**
  * World Flags Database - أعلام دول العالم
  * All 195+ recognized countries with Arabic name variants
- * Flag images from flagcdn.com (w640 size)
+ * Flag images served locally from /flags/*.svg (flag-icons, MIT)
  */
 
 const f = (id: string, code: string, name: string, answers: string[], diff: 'easy' | 'medium' | 'hard' = 'medium'): CharacterQuestion => ({
@@ -16,7 +16,7 @@ const f = (id: string, code: string, name: string, answers: string[], diff: 'eas
   timeLimitSeconds: 20,
   acceptableAnswers: answers,
   characterName: name,
-  imageUrl: `https://flagcdn.com/w640/${code}.png`,
+  imageUrl: `/flags/${code}.svg`,
   transformStyle: 'normal'
 });
 
@@ -239,7 +239,6 @@ export const WORLD_FLAGS_QUESTIONS: CharacterQuestion[] = [
   // ═══════════════════════════════════════════
   // 🟠 دول إضافية
   // ═══════════════════════════════════════════
-  f('il', 'il', 'إسرائيل', ['إسرائيل', 'اسرائيل', 'دولة إسرائيل'], 'easy'),
   f('ru', 'ru', 'روسيا', ['روسيا', 'الاتحاد الروسي', 'روسيه'], 'easy'),
   f('xk', 'xk', 'كوسوفو', ['كوسوفو', 'جمهورية كوسوفو'], 'hard'),
   f('tl', 'tl', 'تيمور الشرقية', ['تيمور الشرقية', 'تيمور', 'جمهورية تيمور الشرقية'], 'hard'),
