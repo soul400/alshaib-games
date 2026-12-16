@@ -22,6 +22,8 @@ export interface Horse {
   pace: number; // personal cruising speed
   energy: number; // 0..100, filled by likes and cheers
   boost: number; // seconds left
+  giftLeft: number; // seconds of gift speed left
+  giftMult: number; // speed multiplier from the gift, grows with its value
   sprintUsed: boolean;
   step: number; // gallop animation phase
   finishedAt: number | null;
@@ -75,6 +77,8 @@ export function join(race: Race, viewer: Viewer, isBot = false): boolean {
     pace: 16 + Math.random() * 2,
     energy: 0,
     boost: 0,
+    giftLeft: 0,
+    giftMult: 1,
     sprintUsed: false,
     step: Math.random() * Math.PI * 2,
     finishedAt: null,
@@ -131,12 +135,25 @@ export function like(race: Race, userId: string, count: number): RaceSound | nul
   return horse && charge(race, horse, Math.min(count, 50) * 0.8) ? 'turbo' : null;
 }
 
-/** A gift from a rider boosts their own horse. Capped so money cannot teleport anyone. */
+/** Gift value (coins) → how long and how hard the rider's horse sprints. A rose is a light, one-second push. */
+export function giftTier(coins: number): { seconds: number; mult: number } {
+  if (coins >= 5000) return { seconds: 6, mult: 3.2 };
+  if (coins >= 1000) return { seconds: 4.5, mult: 2.7 };
+  if (coins >= 500) return { seconds: 3.5, mult: 2.2 };
+  if (coins >= 100) return { seconds: 2.5, mult: 1.8 };
+  if (coins >= 10) return { seconds: 1.6, mult: 1.5 };
+  return { seconds: 1, mult: 1.25 };
+}
+
+/** A gift from a rider boosts their own horse, stronger the more it is worth. Stacking time is capped. */
 export function gift(race: Race, userId: string, giftName: string, diamonds: number): RaceSound | null {
   const horse = race.horses.find(h => h.id === userId);
   if (!horse || race.phase !== 'RACING' || horse.finishedAt !== null) return null;
-  horse.boost = Math.min(5, horse.boost + 1 + Math.sqrt(Math.max(1, diamonds)) * 0.25);
-  announce(race, `🎁 ${horse.name} أرسل ${giftName} — دفعة قوية!`);
+  const { seconds, mult } = giftTier(Math.max(1, diamonds));
+  horse.giftLeft = Math.min(8, horse.giftLeft + seconds);
+  horse.giftMult = Math.max(horse.giftLeft > seconds ? horse.giftMult : 1, mult);
+  horse.boost = Math.max(horse.boost, Math.min(horse.giftLeft, 2.5));
+  announce(race, `🎁 ${horse.name} أرسل ${giftName} — ${mult >= 2.2 ? 'دفعة قوية!' : mult >= 1.5 ? 'دفعة!' : 'دفعة خفيفة'}`);
   return 'turbo';
 }
 
@@ -174,10 +191,13 @@ export function step(race: Race, dt: number): RaceSound[] {
   const front = Math.max(0, ...race.horses.map(h => h.x));
   for (const h of race.horses) {
     h.boost = Math.max(0, h.boost - dt);
+    h.giftLeft = Math.max(0, h.giftLeft - dt);
+    if (h.giftLeft <= 0) h.giftMult = 1;
+    else h.boost = Math.max(h.boost, 0.2);
     // trailing horses run a little faster so the finish stays close
     const catchUp = Math.min(2.5, (front - h.x) * 0.045);
     const wobble = Math.sin(race.elapsed * 0.9 + h.number * 2.4) * 1.4 + (Math.random() - 0.5) * 2;
-    const target = (h.pace + catchUp + wobble) * (h.boost > 0 ? 1.4 : 1) * (h.finishedAt !== null ? 0.45 : 1);
+    const target = (h.pace + catchUp + wobble) * Math.max(h.giftMult, h.boost > 0 ? 1.4 : 1) * (h.finishedAt !== null ? 0.45 : 1);
     h.speed += (target - h.speed) * Math.min(1, dt * 3);
     h.x = Math.min(TRACK_METERS + 45, h.x + h.speed * dt);
     h.step += dt * (4 + h.speed * 0.55);
