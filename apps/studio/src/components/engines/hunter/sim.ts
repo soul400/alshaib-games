@@ -315,7 +315,11 @@ export function like(g: Game, count: number) {
   if (g.phase === 'CHARGE') g.charge = Math.min(1, g.charge + count / 120);
 }
 
-export function gift(g: Game, userId: string): Fx[] {
+export const GIFT_MIN_COINS = 1000;
+
+/** Only a gift worth more than 1000 coins gives a shield. */
+export function gift(g: Game, userId: string, coins: number): Fx[] {
+  if (!(coins > GIFT_MIN_COINS)) return [];
   if (g.phase === 'REGISTER' || g.phase === 'INTRO' || g.phase === 'WINNER') return [];
   const living = alive(g);
   if (!living.length) return [];

@@ -127,7 +127,7 @@ export function HunterRouletteView(_props: { question?: unknown; isAnswerReveale
       done.add(e.id);
       const p = e.payload;
       if (e.type === 'like') sim.like(gameRef.current, p.likeCount || 1);
-      if (e.type === 'gift') apply(sim.gift(gameRef.current, String(p.userId)));
+      if (e.type === 'gift') apply(sim.gift(gameRef.current, String(p.userId), Number(p.totalDiamonds || p.diamondCount || 0)));
     };
     tiktokEngine.onEvent(onEvent);
     return () => tiktokEngine.offEvent(onEvent);
