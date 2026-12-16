@@ -5,7 +5,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Confetti, Particles } from '../race/effects3d';
-import { Fx, Game, HPlayer, byId } from './sim';
+import { Fx, Game, HPlayer, SHOT_SECONDS, byId } from './sim';
 
 type Quality = 'high' | 'medium' | 'low';
 
@@ -29,6 +29,7 @@ interface Actor {
   seed: number;
   fly: { vel: THREE.Vector3; spin: THREE.Vector3 } | null;
   power: string;
+  keep: number;
   aim: { x: number; z: number; up: number } | null;
 }
 
@@ -58,6 +59,20 @@ export class HunterScene {
   private flash = 0;
   private lag = 0;
   private fireworkAt = 0;
+  private hemi = new THREE.HemisphereLight('#6f8fff', '#1a2a12', 0.75);
+  private spot = new THREE.SpotLight('#fff0d0', 0, 45, 0.3, 0.7, 1.1);
+  private laser!: THREE.Mesh;
+  private bullet!: THREE.Mesh;
+  private chunks!: THREE.InstancedMesh;
+  private chunkData: { p: THREE.Vector3; v: THREE.Vector3; spin: THREE.Vector3; life: number; s: number }[] = [];
+  private flashes: { mesh: THREE.Mesh; age: number; kind: 'fire' | 'ring' }[] = [];
+  private impacts: { t: number; fn: () => void }[] = [];
+  private bulletFrom = new THREE.Vector3();
+  private bulletTo = new THREE.Vector3();
+  private bulletT = -1;
+  private slowT = 0;
+  private impactPos = new THREE.Vector3();
+  private impactAge = 99;
   private lastPhase = '';
   private quality: Quality = 'high';
 
@@ -73,7 +88,7 @@ export class HunterScene {
 
     this.scene.background = new THREE.Color('#050a12');
     this.scene.fog = new THREE.FogExp2('#0a1520', 0.028);
-    this.scene.add(new THREE.HemisphereLight('#6f8fff', '#1a2a12', 0.75));
+    this.scene.add(this.hemi, this.spot, this.spot.target);
     this.moon.position.set(-18, 30, -12);
     this.moon.castShadow = true;
     this.moon.shadow.mapSize.set(2048, 2048);
@@ -86,6 +101,21 @@ export class HunterScene {
     this.muzzle.position.set(0, 2, 0);
     this.scene.add(this.moon, this.fireLight, this.muzzle, this.sparks.points, this.smoke.points, this.confetti.mesh);
     this.buildForest();
+    this.laser = new THREE.Mesh(this.g(new THREE.CylinderGeometry(0.014, 0.014, 1, 6)), this.m(new THREE.MeshBasicMaterial({ color: '#ff2a1a', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })));
+    this.laser.visible = false;
+    this.bullet = new THREE.Mesh(this.g(new THREE.SphereGeometry(0.07, 8, 8)), this.m(new THREE.MeshBasicMaterial({ color: '#fff3b0', toneMapped: false })));
+    this.bullet.scale.set(1, 1, 5);
+    this.bullet.visible = false;
+    this.chunks = new THREE.InstancedMesh(this.g(new THREE.BoxGeometry(0.26, 0.26, 0.26)), this.m(new THREE.MeshStandardMaterial({ roughness: 0.6 })), 90);
+    this.chunks.frustumCulled = false;
+    this.chunks.castShadow = true;
+    const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (let i = 0; i < 90; i++) {
+      this.chunks.setMatrixAt(i, zero);
+      this.chunks.setColorAt(i, new THREE.Color('#fff'));
+      this.chunkData.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), spin: new THREE.Vector3(), life: 0, s: 1 });
+    }
+    this.scene.add(this.laser, this.bullet, this.chunks);
 
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
     this.composer = new EffectComposer(this.renderer, target);
@@ -258,7 +288,7 @@ export class HunterScene {
     const badges = document.createElement('span');
     tag.append(badge, name, num, badges);
     this.tags.append(tag);
-    return { root, bodyMat, armR, gun, bubble, tag, badges, pos: new THREE.Vector3(), yaw: 0, hit: 0, hop: 0, seed: Math.random() * 10, fly: null, power: '', aim: null };
+    return { root, bodyMat, armR, gun, bubble, tag, badges, pos: new THREE.Vector3(), yaw: 0, hit: 0, hop: 0, seed: Math.random() * 10, fly: null, power: '', keep: 0, aim: null };
   }
 
   private setQuality(q: Quality) {
@@ -330,47 +360,102 @@ export class HunterScene {
   private shot(e: Extract<Fx, { kind: 'shot' }>, g: Game) {
     const h = this.actors.get(e.hunter);
     const v = this.actors.get(e.target);
-    const live = e.outcome === 'live' || e.outcome === 'selfLive';
+    const gp = new THREE.Vector3();
+    if (h) h.gun.getWorldPosition(gp);
+    const self = e.target === e.hunter;
+    const vp = v ? new THREE.Vector3(v.pos.x, self ? 2.0 : 1.4, v.pos.z) : gp.clone();
+    this.impactPos.copy(vp);
+    this.impactAge = 0;
+    const real = e.outcome === 'live' || e.outcome === 'selfLive' || e.outcome === 'shield';
     if (h) {
-      const gp = new THREE.Vector3();
-      h.gun.getWorldPosition(gp);
-      if (live || e.outcome === 'shield') {
-        this.flash = Math.max(this.flash, 0.6);
-        this.shake = Math.max(this.shake, 1);
-        this.muzzle.intensity = 160;
-        this.muzzle.position.copy(gp);
-        for (let i = 0; i < 70; i++) {
-          const a = (Math.random() - 0.5) * 0.5;
-          const s = 8 + Math.random() * 14;
-          this.sparks.emit(gp.x, gp.y, gp.z, Math.sin(h.yaw + a) * s, (Math.random() - 0.5) * 3, Math.cos(h.yaw + a) * s, 0.35, 0.22, SPARK[Math.floor(Math.random() * 3)], { gravity: 2 });
-        }
-        for (let i = 0; i < 16; i++) this.smoke.emit(gp.x, gp.y, gp.z, (Math.random() - 0.5) * 2, 0.5 + Math.random(), (Math.random() - 0.5) * 2, 1.8, 0.5, SMOKE, { grow: 1.2, alpha: 0.5 });
-        h.hit = 1;
-      } else {
-        for (let i = 0; i < 8; i++) this.smoke.emit(gp.x, gp.y, gp.z, (Math.random() - 0.5) * 0.8, 0.4, (Math.random() - 0.5) * 0.8, 1.4, 0.3, SMOKE, { grow: 0.9, alpha: 0.4 });
-      }
       h.aim = null;
+      h.hit = 1;
+      if (real) {
+        this.muzzle.intensity = 220;
+        this.muzzle.position.copy(gp);
+        const dir = new THREE.Vector3().subVectors(vp, gp).setY(0).normalize();
+        for (let i = 0; i < 80; i++) {
+          const a = (Math.random() - 0.5) * 0.45;
+          const sp = 9 + Math.random() * 16;
+          const c = Math.cos(a);
+          const sn = Math.sin(a);
+          this.sparks.emit(gp.x, gp.y, gp.z, (dir.x * c - dir.z * sn) * sp, (Math.random() - 0.5) * 3, (dir.x * sn + dir.z * c) * sp, 0.3, 0.14, SPARK[Math.floor(Math.random() * 3)], { gravity: 2 });
+        }
+        for (let i = 0; i < 18; i++) this.smoke.emit(gp.x, gp.y, gp.z, (Math.random() - 0.5) * 2, 0.5 + Math.random(), (Math.random() - 0.5) * 2, 2, 0.45, SMOKE, { grow: 1.1, alpha: 0.45 });
+      } else {
+        for (let i = 0; i < 12; i++) this.sparks.emit(gp.x, gp.y, gp.z, (Math.random() - 0.5) * 2, Math.random() * 2, (Math.random() - 0.5) * 2, 0.35, 0.08, SPARK[0], { gravity: 4 });
+        for (let i = 0; i < 6; i++) this.smoke.emit(gp.x, gp.y, gp.z, (Math.random() - 0.5) * 0.6, 0.4, (Math.random() - 0.5) * 0.6, 1.4, 0.25, SMOKE, { grow: 0.8, alpha: 0.35 });
+      }
     }
-    if (!v) return;
-    if (e.outcome === 'live' || e.outcome === 'selfLive') {
-      const out = new THREE.Vector3(v.pos.x, 0, v.pos.z).normalize();
-      v.fly = { vel: new THREE.Vector3(out.x * 4, 7, out.z * 4), spin: new THREE.Vector3(3, 2, 5) };
-      v.bodyMat.color.set('#2a2a30');
-      v.tag.style.display = 'none';
-      for (let i = 0; i < 50; i++) this.sparks.emit(v.pos.x, 1.4, v.pos.z, (Math.random() - 0.5) * 8, Math.random() * 7, (Math.random() - 0.5) * 8, 0.8, 0.2, SPARK[1], { gravity: 12 });
-      const sc = new THREE.Mesh(this.g(new THREE.CircleGeometry(0.9, 20)), this.m(new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.5, depthWrite: false })));
-      sc.rotation.x = -Math.PI / 2;
-      sc.position.set(v.pos.x, 0.03, v.pos.z);
-      this.scene.add(sc);
-      this.scorches.push(sc);
-    } else if (e.outcome === 'shield') {
-      v.bubble.visible = true;
-      v.hit = 1;
-      for (let i = 0; i < 50; i++) this.sparks.emit(v.pos.x, 1.5, v.pos.z, (Math.random() - 0.5) * 9, Math.random() * 6, (Math.random() - 0.5) * 9, 0.8, 0.28, new THREE.Color('#7dd3fc'), { gravity: 4 });
-    } else {
-      v.hop = 1;
+    if (!real) {
+      if (v) v.hop = 1;
+      this.slowT = 0.8;
+      return;
     }
+    this.flash = 1;
+    this.shake = 1;
+    this.slowT = 1.8;
+    this.bulletFrom.copy(gp);
+    this.bulletTo.copy(vp);
+    this.bulletT = 0;
+    if (v) v.keep = 0.3;
+    this.impacts.push({ t: 0.16, fn: () => this.impact(e, v, vp) });
     void g;
+  }
+
+  private impact(e: Extract<Fx, { kind: 'shot' }>, v: Actor | undefined, at: THREE.Vector3) {
+    this.flash = 1;
+    this.shake = 1.5;
+    if (e.outcome === 'shield') {
+      if (v) {
+        v.bubble.visible = true;
+        v.hit = 1;
+      }
+      for (let i = 0; i < 90; i++) this.sparks.emit(at.x, at.y, at.z, (Math.random() - 0.5) * 12, Math.random() * 8, (Math.random() - 0.5) * 12, 0.9, 0.16, new THREE.Color('#7dd3fc'), { gravity: 5 });
+      const ring = new THREE.Mesh(this.g(new THREE.RingGeometry(0.85, 1, 48)), this.m(new THREE.MeshBasicMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.9, side: THREE.DoubleSide, toneMapped: false, depthWrite: false })));
+      ring.position.copy(at);
+      ring.lookAt(this.camera.position);
+      this.scene.add(ring);
+      this.flashes.push({ mesh: ring, age: 0, kind: 'ring' });
+      return;
+    }
+    // the victim is torn into pieces
+    const colors = [v?.bodyMat.color.clone() ?? new THREE.Color('#888'), new THREE.Color(SKIN), new THREE.Color('#1b1b24')];
+    if (v) {
+      v.root.visible = false;
+      v.tag.style.display = 'none';
+      v.keep = 0;
+    }
+    for (let i = 0; i < 90; i++) {
+      const c = this.chunkData[i];
+      c.p.set(at.x + (Math.random() - 0.5) * 0.8, at.y - 0.5 + Math.random() * 1.6, at.z + (Math.random() - 0.5) * 0.8);
+      c.v.set((Math.random() - 0.5) * 12, 4 + Math.random() * 10, (Math.random() - 0.5) * 12);
+      c.spin.set(Math.random() * 14, Math.random() * 14, Math.random() * 14);
+      c.life = 3.2;
+      c.s = 0.5 + Math.random() * 1.1;
+      this.chunks.setColorAt(i, colors[i % 3]);
+    }
+    if (this.chunks.instanceColor) this.chunks.instanceColor.needsUpdate = true;
+    const fire = new THREE.Mesh(this.g(new THREE.SphereGeometry(1, 28, 20)), this.m(new THREE.MeshBasicMaterial({ color: '#fff4c0', transparent: true, opacity: 1, toneMapped: false })));
+    fire.position.copy(at);
+    const ring = new THREE.Mesh(this.g(new THREE.RingGeometry(0.85, 1, 64)), this.m(new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0.9, side: THREE.DoubleSide, toneMapped: false, depthWrite: false })));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(at.x, 0.08, at.z);
+    this.scene.add(fire, ring);
+    this.flashes.push({ mesh: fire, age: 0, kind: 'fire' }, { mesh: ring, age: 0, kind: 'ring' });
+    for (let i = 0; i < 280; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const u = Math.random() * 2 - 1;
+      const sp = 4 + Math.random() * 13;
+      const r = Math.sqrt(1 - u * u);
+      this.sparks.emit(at.x, at.y, at.z, Math.cos(a) * r * sp, u * sp * 0.9 + 3, Math.sin(a) * r * sp, 0.7 + Math.random() * 1.1, 0.13 + Math.random() * 0.2, SPARK[Math.floor(Math.random() * 3)], { gravity: 9 });
+    }
+    for (let i = 0; i < 80; i++) this.smoke.emit(at.x + (Math.random() - 0.5), at.y, at.z + (Math.random() - 0.5), (Math.random() - 0.5) * 4, 1 + Math.random() * 3.5, (Math.random() - 0.5) * 4, 2.8, 1.1, SMOKE, { grow: 2.2, alpha: 0.8 });
+    const sc = new THREE.Mesh(this.g(new THREE.CircleGeometry(1.3, 24)), this.m(new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.55, depthWrite: false })));
+    sc.rotation.x = -Math.PI / 2;
+    sc.position.set(at.x, 0.03, at.z);
+    this.scene.add(sc);
+    this.scorches.push(sc);
   }
 
   private sync(g: Game) {
@@ -392,7 +477,9 @@ export class HunterScene {
 
   update(g: Game, rawDt: number, time: number) {
     this.resize();
-    const dt = rawDt;
+    const dt = rawDt * (this.slowT > 0 ? 0.2 + 0.8 * (1 - Math.min(1, this.slowT)) : 1);
+    this.slowT = Math.max(0, this.slowT - rawDt);
+    this.impactAge += rawDt;
     this.sync(g);
     const hunter = byId(g, g.hunterId);
     const winner = g.phase === 'WINNER' ? byId(g, g.winnerId) : undefined;
@@ -410,8 +497,11 @@ export class HunterScene {
         continue;
       }
       if (!p.alive) {
-        a.root.visible = false;
-        continue;
+        if (a.keep > 0) a.keep -= rawDt;
+        if (a.keep <= 0) {
+          a.root.visible = false;
+          continue;
+        }
       }
       a.root.visible = true;
       if (winner?.id === p.id) target.set(0, 0, 3.2);
@@ -475,7 +565,8 @@ export class HunterScene {
       }
     }
 
-    this.cameraRig(g, dt, time, hunter, winner);
+    this.cinema(g, rawDt, dt, hunter);
+    this.cameraRig(g, rawDt, time, hunter, winner);
     this.flash = Math.max(0, this.flash - rawDt * 3);
     this.shake = Math.max(0, this.shake - rawDt * 2);
     this.renderer.toneMappingExposure = 1.05 + this.flash * 2.4;
@@ -495,6 +586,94 @@ export class HunterScene {
     this.lastPhase = g.phase;
   }
 
+  /** Cinematic extras: light changes, laser sight, bullet, impacts and flying pieces. */
+  private cinema(g: Game, rawDt: number, dt: number, hunter: HPlayer | undefined) {
+    const shooting = g.phase === 'SHOT';
+    const k = shooting ? Math.min(1, g.clock / 1.0) : 0;
+    const blend = 1 - Math.exp(-4 * rawDt);
+    this.hemi.intensity += ((shooting ? 0.2 : 0.75) - this.hemi.intensity) * blend;
+    this.moon.intensity += ((shooting ? 0.45 : 1.6) - this.moon.intensity) * blend;
+    const ta = g.targetId && g.targetId !== 'self' ? this.actors.get(g.targetId) : undefined;
+    const ha = hunter ? this.actors.get(hunter.id) : undefined;
+    const spotOn = shooting && (ta || ha);
+    const sa = ta || ha;
+    if (spotOn && sa) {
+      this.spot.position.set(sa.pos.x, 10, sa.pos.z);
+      this.spot.target.position.set(sa.pos.x, 1.2, sa.pos.z);
+      this.spot.intensity = 320 * k;
+    } else this.spot.intensity *= Math.pow(0.001, rawDt);
+    // red laser sight from the gun to the victim
+    if (shooting && ta && ha && g.clock < SHOT_SECONDS - 0.05) {
+      const a = new THREE.Vector3();
+      ha.gun.getWorldPosition(a);
+      const b = new THREE.Vector3(ta.pos.x, 1.4, ta.pos.z);
+      const len = a.distanceTo(b);
+      this.laser.visible = true;
+      this.laser.position.copy(a).lerp(b, 0.5);
+      this.laser.scale.set(1 + Math.sin(g.clock * 30) * 0.4, len, 1 + Math.sin(g.clock * 30) * 0.4);
+      this.laser.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.sub(a).normalize());
+    } else this.laser.visible = false;
+    // bullet tracer
+    if (this.bulletT >= 0) {
+      this.bulletT += rawDt / 0.16;
+      const p = Math.min(1, this.bulletT);
+      this.bullet.visible = this.bulletT < 1;
+      this.bullet.position.lerpVectors(this.bulletFrom, this.bulletTo, p);
+      this.bullet.lookAt(this.bulletTo);
+      this.sparks.emit(this.bullet.position.x, this.bullet.position.y, this.bullet.position.z, 0, 0, 0, 0.25, 0.12, SPARK[0], { alpha: 0.9 });
+      if (this.bulletT >= 1) this.bulletT = -1;
+    }
+    for (let i = this.impacts.length - 1; i >= 0; i--) {
+      this.impacts[i].t -= rawDt;
+      if (this.impacts[i].t <= 0) {
+        this.impacts[i].fn();
+        this.impacts.splice(i, 1);
+      }
+    }
+    // fire balls and shock rings
+    for (let i = this.flashes.length - 1; i >= 0; i--) {
+      const f = this.flashes[i];
+      f.age += dt;
+      const mat = f.mesh.material as THREE.MeshBasicMaterial;
+      if (f.kind === 'fire') {
+        const t = Math.min(1, f.age / 0.55);
+        f.mesh.scale.setScalar(0.3 + t * 3.2);
+        mat.opacity = 1 - t;
+        mat.color.set(t < 0.3 ? '#fff4c0' : '#ff7a1a');
+      } else {
+        const t = Math.min(1, f.age / 0.9);
+        f.mesh.scale.setScalar(1 + t * 9);
+        mat.opacity = 0.9 * (1 - t);
+      }
+      if (f.age > 1) {
+        this.scene.remove(f.mesh);
+        this.flashes.splice(i, 1);
+      }
+    }
+    // flying pieces
+    const d = new THREE.Object3D();
+    let any = false;
+    this.chunkData.forEach((c, i) => {
+      if (c.life <= 0) return;
+      any = true;
+      c.life -= dt;
+      c.v.y -= 22 * dt;
+      c.p.addScaledVector(c.v, dt);
+      if (c.p.y < 0.13) {
+        c.p.y = 0.13;
+        c.v.y *= -0.35;
+        c.v.x *= 0.7;
+        c.v.z *= 0.7;
+      }
+      d.position.copy(c.p);
+      d.rotation.set(c.life * c.spin.x, c.life * c.spin.y, c.life * c.spin.z);
+      d.scale.setScalar(c.life > 0.4 ? c.s : Math.max(0, (c.life / 0.4) * c.s));
+      d.updateMatrix();
+      this.chunks.setMatrixAt(i, d.matrix);
+    });
+    if (any) this.chunks.instanceMatrix.needsUpdate = true;
+  }
+
   private cameraRig(g: Game, dt: number, time: number, hunter: HPlayer | undefined, winner: HPlayer | undefined) {
     const want = new THREE.Vector3();
     const look = new THREE.Vector3(0, 1.6, 0);
@@ -507,16 +686,27 @@ export class HunterScene {
       want.set(ha.pos.x * 1.55, 4.6, ha.pos.z * 1.55);
       look.set(ha.pos.x * -0.2, 1.8, ha.pos.z * -0.2);
     } else if (g.phase === 'SHOT' && ha) {
-      const to = ta ? new THREE.Vector3(ta.pos.x, 1.6, ta.pos.z) : new THREE.Vector3(ha.pos.x, 2.1, ha.pos.z);
+      const p = Math.min(1, g.clock / SHOT_SECONDS);
       const from = new THREE.Vector3(ha.pos.x, 1.7, ha.pos.z);
-      const dir = to.clone().sub(from).setY(0);
-      if (dir.lengthSq() < 0.01) dir.set(-ha.pos.x, 0, -ha.pos.z);
-      dir.normalize();
-      const side = new THREE.Vector3(-dir.z, 0, dir.x);
-      want.copy(from).addScaledVector(dir, -1.0).addScaledVector(side, 3.2).setY(3.1);
-      look.copy(ta ? to : from);
-      look.lerp(from, ta ? 0.25 : 0);
-      fov = 34 - Math.min(1, g.clock / 3) * 10;
+      if (ta) {
+        const to = new THREE.Vector3(ta.pos.x, 1.5, ta.pos.z);
+        const dir = to.clone().sub(from).setY(0).normalize();
+        const side = new THREE.Vector3(-dir.z, 0, dir.x);
+        // over the hunter's shoulder, creeping towards the target
+        want.copy(from).addScaledVector(dir, -1.5 + 2.4 * p).addScaledVector(side, 1.0 - 0.45 * p).setY(2.0 - 0.2 * p);
+        look.copy(to);
+        fov = 40 - 14 * p;
+      } else {
+        const front = new THREE.Vector3(-ha.pos.x, 0, -ha.pos.z).normalize();
+        want.set(ha.pos.x + front.x * 3.4, 2.2, ha.pos.z + front.z * 3.4);
+        look.set(ha.pos.x, 2.0, ha.pos.z);
+        fov = 34 - 8 * p;
+      }
+    } else if (g.phase === 'RESULT' && this.impactAge < 3.2) {
+      const ang = 0.6 + this.impactAge * 0.55;
+      want.set(this.impactPos.x + Math.sin(ang) * 5.2, 1.6 + this.impactAge * 0.25, this.impactPos.z + Math.cos(ang) * 5.2);
+      look.copy(this.impactPos).setY(1.3);
+      fov = 40;
     } else if (g.phase === 'RESULT') {
       orbit(17, 8, 0.2);
       fov = 48;
@@ -543,7 +733,10 @@ export class HunterScene {
       v.set(a.root.position.x, a.root.position.y + 3, a.root.position.z).project(this.camera);
       const x = ((v.x + 1) / 2) * this.width;
       const y = ((1 - v.y) / 2) * this.height;
-      const visible = v.z < 1 && x > -60 && x < this.width + 60 && y > -20 && y < this.height + 20 && g.phase !== 'WINNER' && g.phase !== 'CHARGE' && g.phase !== 'SPIN';
+      const visible = v.z < 1 && x > -60 && x < this.width + 60 && y > -20 && y < this.height + 20 && g.phase !== 'WINNER' && g.phase !== 'CHARGE' && g.phase !== 'SPIN' && g.phase !== 'PICK' && g.phase !== 'SHOT';
+      const compact = list.length > 14;
+      (a.tag.children[1] as HTMLElement).style.display = compact ? 'none' : '';
+      (a.tag.children[2] as HTMLElement).style.display = compact ? 'none' : '';
       a.tag.style.display = visible ? 'flex' : 'none';
       if (!visible) return;
       const dist = this.camera.position.distanceTo(a.root.position);
