@@ -1,7 +1,7 @@
 /** Race rules, independent of React and drawing. All timings are in seconds. */
 
 export const MAX_HORSES = 12;
-export const TRACK_METERS = 600;
+export const TRACK_METERS = 1200;
 export const LOBBY_SECONDS = 30;
 export const PODIUM_SECONDS = 12;
 const COUNTDOWN_SECONDS = 3.2;
