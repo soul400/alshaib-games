@@ -1,4 +1,4 @@
-/** Hunter Roulette 3D: a night forest clearing around a campfire, players on a ring, a revolver and a close-up shot. */
+/** Hunter Roulette 3D: a night forest clearing around a campfire, players on a ring, a hunting rifle and a close-up shot. */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -16,9 +16,13 @@ const SMOKE = new THREE.Color('#9aa0a6');
 
 interface Actor {
   root: THREE.Group;
-  bodyMat: THREE.MeshStandardMaterial;
+  bodyMat: THREE.MeshToonMaterial;
+  armL: THREE.Group;
   armR: THREE.Group;
   gun: THREE.Group;
+  muzzle: THREE.Object3D;
+  hat: THREE.Group;
+  kit: THREE.Group;
   bubble: THREE.Mesh;
   tag: HTMLDivElement;
   badges: HTMLSpanElement;
@@ -208,63 +212,128 @@ export class HunterScene {
 
   private makeActor(p: HPlayer): Actor {
     const root = new THREE.Group();
-    const bodyMat = this.m(new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.45, metalness: 0.15 }));
-    const body = new THREE.Mesh(this.g(new THREE.CapsuleGeometry(0.46, 0.7, 6, 18)), bodyMat);
-    body.position.y = 0.95;
-    body.castShadow = true;
-    const head = new THREE.Mesh(this.g(new THREE.SphereGeometry(0.42, 24, 18)), this.m(new THREE.MeshStandardMaterial({ color: SKIN, roughness: 0.6 })));
-    head.position.y = 1.95;
-    head.castShadow = true;
-    const eyeMat = this.m(new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-    const pupMat = this.m(new THREE.MeshBasicMaterial({ color: '#111' }));
-    const eyeGeo = this.g(new THREE.SphereGeometry(0.1, 12, 10));
-    const pupGeo = this.g(new THREE.SphereGeometry(0.05, 10, 8));
+    const toon = (c: string) => this.m(new THREE.MeshToonMaterial({ color: c }));
+    const bodyMat = toon(p.color);
+    const skinTones = ['#ffd9b0', '#f3c58f', '#e0ac69', '#c68642'];
+    const hairTones = ['#3b2415', '#1c1c1c', '#7a4a21', '#c9a227', '#8b2e1a'];
+    const skinMat = toon(skinTones[p.number % skinTones.length]);
+    const ink = this.m(new THREE.MeshBasicMaterial({ color: '#0b0b12', side: THREE.BackSide }));
+    const sphere = this.g(new THREE.SphereGeometry(1, 28, 20));
+    const add = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, sx = 1, sy = sx, sz = sx, shadow = false) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.scale.set(sx, sy, sz);
+      m.castShadow = shadow;
+      parent.add(m);
+      return m;
+    };
+    // body, head and a thick black outline behind each for the cartoon look
+    add(root, sphere, bodyMat, 0, 0.92, 0, 0.58, 0.66, 0.5, true);
+    add(root, sphere, ink, 0, 0.92, 0, 0.62, 0.7, 0.54);
+    add(root, sphere, skinMat, 0, 1.98, 0, 0.66, 0.62, 0.64, true);
+    add(root, sphere, ink, 0, 1.98, 0, 0.7, 0.66, 0.68);
     [-1, 1].forEach(s => {
-      const e = new THREE.Mesh(eyeGeo, eyeMat);
-      e.position.set(s * 0.16, 2.0, 0.36);
-      const pu = new THREE.Mesh(pupGeo, pupMat);
-      pu.position.set(s * 0.16, 2.0, 0.44);
-      root.add(e, pu);
+      add(root, sphere, skinMat, s * 0.64, 1.95, 0, 0.12, 0.15, 0.1);
+      add(root, sphere, this.m(new THREE.MeshToonMaterial({ color: '#16161d' })), s * 0.22, 0.14, 0.1, 0.2, 0.13, 0.28, true);
+      // legs
+      add(root, sphere, bodyMat, s * 0.2, 0.36, 0, 0.14, 0.24, 0.14);
+      // eyes
+      add(root, sphere, this.m(new THREE.MeshBasicMaterial({ color: '#ffffff' })), s * 0.24, 2.04, 0.53, 0.17, 0.21, 0.12);
+      add(root, sphere, this.m(new THREE.MeshBasicMaterial({ color: '#111' })), s * 0.24, 2.03, 0.62, 0.085, 0.11, 0.06);
+      add(root, sphere, this.m(new THREE.MeshBasicMaterial({ color: '#fff' })), s * 0.27, 2.08, 0.67, 0.03, 0.03, 0.02);
+      // cheeks
+      add(root, sphere, this.m(new THREE.MeshBasicMaterial({ color: '#ff8fa3', transparent: true, opacity: 0.7 })), s * 0.4, 1.84, 0.5, 0.1, 0.07, 0.03);
     });
-    const armGeo = this.g(new THREE.CapsuleGeometry(0.12, 0.55, 4, 10));
+    add(root, sphere, skinMat, 0, 1.9, 0.65, 0.08, 0.07, 0.07);
+    const smile = new THREE.Mesh(this.g(new THREE.TorusGeometry(0.15, 0.028, 8, 20, Math.PI)), this.m(new THREE.MeshBasicMaterial({ color: '#4a1f1f' })));
+    smile.position.set(0, 1.78, 0.58);
+    smile.rotation.z = Math.PI;
+    root.add(smile);
+    // a different hat / hair for each player
+    const hat = new THREE.Group();
+    const style = p.number % 5;
+    const hairMat = toon(hairTones[p.number % hairTones.length]);
+    const hatMat = toon(p.color === '#ffffff' ? '#e11d48' : '#' + new THREE.Color(p.color).offsetHSL(0.5, 0, -0.1).getHexString());
+    if (style === 0) {
+      add(hat, sphere, hatMat, 0, 2.3, 0, 0.62, 0.38, 0.62);
+      add(hat, sphere, toon('#ffffff'), 0, 2.67, 0, 0.1);
+    } else if (style === 1) {
+      add(hat, sphere, hatMat, 0, 2.3, 0, 0.64, 0.4, 0.64);
+      add(hat, this.g(new THREE.CylinderGeometry(0.5, 0.5, 0.05, 20)), hatMat, 0, 2.2, 0.55, 1, 1, 0.8);
+    } else if (style === 2) {
+      for (let i = -1; i <= 1; i++) add(hat, sphere, hairMat, i * 0.18, 2.58, 0, 0.12, 0.24, 0.12);
+    } else if (style === 3) add(hat, sphere, hairMat, 0, 2.2, -0.05, 0.7, 0.42, 0.68);
+    else add(hat, this.g(new THREE.TorusGeometry(0.64, 0.06, 8, 28)), hatMat, 0, 2.2, 0).rotation.x = Math.PI / 2;
+    root.add(hat);
+    // hunter outfit: ranger hat, camouflage vest and a moustache
+    const kit = new THREE.Group();
+    const olive = toon('#55652f');
+    add(kit, this.g(new THREE.CylinderGeometry(0.95, 0.95, 0.06, 28)), toon('#6b5632'), 0, 2.42, 0);
+    add(kit, this.g(new THREE.CylinderGeometry(0.5, 0.58, 0.42, 24)), toon('#6b5632'), 0, 2.66, 0);
+    add(kit, this.g(new THREE.CylinderGeometry(0.585, 0.585, 0.09, 24)), toon('#2b3a1a'), 0, 2.52, 0);
+    add(kit, sphere, olive, 0, 1.0, 0.04, 0.63, 0.48, 0.54);
+    add(kit, this.g(new THREE.BoxGeometry(0.62, 0.1, 0.06)), toon('#3b2a14'), 0, 1.15, 0.5).rotation.z = 0.7;
+    [-1, 1].forEach(s => add(kit, sphere, hairMat, s * 0.1, 1.72, 0.64, 0.12, 0.06, 0.07));
+    kit.visible = false;
+    root.add(kit);
+    // arms with sleeves and round hands
+    const armGeo = this.g(new THREE.CapsuleGeometry(0.115, 0.5, 4, 10));
     const mkArm = (s: number) => {
       const pivot = new THREE.Group();
-      pivot.position.set(s * 0.58, 1.45, 0);
+      pivot.position.set(s * 0.62, 1.3, 0);
       const arm = new THREE.Mesh(armGeo, bodyMat);
-      arm.position.y = -0.38;
+      arm.position.y = -0.36;
       arm.castShadow = true;
       pivot.add(arm);
+      add(pivot, sphere, skinMat, 0, -0.76, 0, 0.14);
+      root.add(pivot);
       return pivot;
     };
     const armL = mkArm(-1);
     const armR = mkArm(1);
-    // revolver (hidden until this player is the hunter)
+    // hunting rifle: wooden stock and fore-end, long barrel, scope and bolt (hidden until this player is the hunter)
     const gun = new THREE.Group();
-    const metal = this.m(new THREE.MeshStandardMaterial({ color: '#2b2f38', roughness: 0.3, metalness: 0.9 }));
-    const barrel = new THREE.Mesh(this.g(new THREE.CylinderGeometry(0.05, 0.06, 0.62, 12)), metal);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.z = 0.34;
-    const frame = new THREE.Mesh(this.g(new THREE.BoxGeometry(0.1, 0.2, 0.34)), metal);
-    frame.position.set(0, 0, 0.05);
-    const cyl = new THREE.Mesh(this.g(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 12)), this.m(new THREE.MeshStandardMaterial({ color: '#8a8f98', roughness: 0.3, metalness: 0.9 })));
-    cyl.rotation.x = Math.PI / 2;
-    cyl.position.z = 0.1;
-    const grip = new THREE.Mesh(this.g(new THREE.BoxGeometry(0.09, 0.26, 0.12)), this.m(new THREE.MeshStandardMaterial({ color: '#5a3a1f', roughness: 0.8 })));
-    grip.position.set(0, -0.19, -0.08);
-    grip.rotation.x = 0.35;
-    gun.add(barrel, frame, cyl, grip);
-    gun.position.set(0.55, 1.5, 0.45);
+    const metal = this.m(new THREE.MeshStandardMaterial({ color: '#23262d', roughness: 0.3, metalness: 0.9 }));
+    const wood = this.m(new THREE.MeshStandardMaterial({ color: '#7a4a24', roughness: 0.55 }));
+    const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, rx = 0) => {
+      const m = new THREE.Mesh(this.g(new THREE.BoxGeometry(w, h, d)), mat);
+      m.position.set(x, y, z);
+      m.rotation.x = rx;
+      m.castShadow = true;
+      gun.add(m);
+    };
+    const cyl = (r1: number, r2: number, len: number, mat: THREE.Material, x: number, y: number, z: number) => {
+      const m = new THREE.Mesh(this.g(new THREE.CylinderGeometry(r1, r2, len, 14)), mat);
+      m.rotation.x = Math.PI / 2;
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      gun.add(m);
+    };
+    box(0.12, 0.22, 0.62, wood, 0, -0.03, -0.52, -0.08);
+    box(0.13, 0.26, 0.06, this.m(new THREE.MeshStandardMaterial({ color: '#15171c', roughness: 0.8 })), 0, -0.04, -0.84, -0.08);
+    box(0.11, 0.16, 0.46, metal, 0, 0.02, -0.02);
+    box(0.1, 0.1, 0.58, wood, 0, -0.04, 0.46);
+    box(0.04, 0.12, 0.1, metal, 0, -0.12, -0.02);
+    cyl(0.035, 0.032, 1.1, metal, 0, 0.04, 0.8);
+    cyl(0.045, 0.045, 0.06, metal, 0, 0.04, 1.36);
+    cyl(0.045, 0.045, 0.45, metal, 0, 0.2, 0.05);
+    cyl(0.07, 0.05, 0.1, metal, 0, 0.2, 0.3);
+    cyl(0.05, 0.07, 0.1, metal, 0, 0.2, -0.2);
+    box(0.03, 0.08, 0.03, metal, 0, 0.12, 0.12);
+    box(0.03, 0.08, 0.03, metal, 0, 0.12, -0.1);
+    const bolt = new THREE.Mesh(this.g(new THREE.SphereGeometry(0.04, 8, 8)), metal);
+    bolt.position.set(0.12, 0.03, -0.1);
+    gun.add(bolt);
+    const muzzle = new THREE.Object3D();
+    muzzle.position.set(0, 0.04, 1.4);
+    gun.add(muzzle);
+    gun.position.set(0.1, 1.32, 0.55);
+    gun.scale.setScalar(0.85);
     gun.visible = false;
-    [-1, 1].forEach(s => {
-      const f = new THREE.Mesh(this.g(new THREE.SphereGeometry(0.22, 12, 10)), this.m(new THREE.MeshStandardMaterial({ color: '#1b1b24', roughness: 0.6 })));
-      f.position.set(s * 0.25, 0.15, 0.08);
-      f.scale.set(1, 0.7, 1.3);
-      root.add(f);
-    });
-    const bubble = new THREE.Mesh(this.g(new THREE.SphereGeometry(1.5, 28, 20)), this.m(new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false })));
-    bubble.position.y = 1.2;
+    const bubble = new THREE.Mesh(this.g(new THREE.SphereGeometry(1.6, 28, 20)), this.m(new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false })));
+    bubble.position.y = 1.3;
     bubble.visible = false;
-    root.add(body, head, armL, armR, gun, bubble);
+    root.add(gun, bubble);
     this.scene.add(root);
 
     const tag = document.createElement('div');
@@ -272,7 +341,7 @@ export class HunterScene {
     tag.style.cssText = `position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:2px 4px 2px 10px;border-radius:999px;background:rgba(6,12,10,.82);border:2px solid ${p.color};color:#fff;font:900 13px/1.5 Cairo,system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 12px ${p.color}88;will-change:transform`;
     const badge = document.createElement('span');
     badge.style.cssText = `display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:${p.color};font-size:12px;overflow:hidden`;
-    badge.textContent = String(p.number);
+    badge.textContent = p.name.charAt(0);
     if (p.avatarUrl) {
       const img = new Image();
       img.style.cssText = 'width:100%;height:100%;object-fit:cover';
@@ -288,7 +357,7 @@ export class HunterScene {
     const badges = document.createElement('span');
     tag.append(badge, name, num, badges);
     this.tags.append(tag);
-    return { root, bodyMat, armR, gun, bubble, tag, badges, pos: new THREE.Vector3(), yaw: 0, hit: 0, hop: 0, seed: Math.random() * 10, fly: null, power: '', keep: 0, aim: null };
+    return { root, bodyMat, armL, armR, gun, muzzle, hat, kit, bubble, tag, badges, pos: new THREE.Vector3(), yaw: 0, hit: 0, hop: 0, seed: Math.random() * 10, fly: null, power: '', keep: 0, aim: null };
   }
 
   private setQuality(q: Quality) {
@@ -327,6 +396,12 @@ export class HunterScene {
     return out.set(Math.cos(a) * r, 0, Math.sin(a) * r);
   }
 
+  /** Where the hunter stands: in front of the ring, close to the camera. */
+  private stageZ(g: Game) {
+    const total = Math.max(g.players.length + g.removed.length, ...g.players.map(x => x.slot + 1), 1);
+    return (total > 14 ? 9.4 : Math.max(5.2, total * 0.52)) + 3.6;
+  }
+
   handle(events: Fx[], g: Game) {
     for (const e of events) {
       if (e.kind === 'aim') {
@@ -361,7 +436,7 @@ export class HunterScene {
     const h = this.actors.get(e.hunter);
     const v = this.actors.get(e.target);
     const gp = new THREE.Vector3();
-    if (h) h.gun.getWorldPosition(gp);
+    if (h) h.muzzle.getWorldPosition(gp);
     const self = e.target === e.hunter;
     const vp = v ? new THREE.Vector3(v.pos.x, self ? 2.0 : 1.4, v.pos.z) : gp.clone();
     this.impactPos.copy(vp);
@@ -485,6 +560,8 @@ export class HunterScene {
     const winner = g.phase === 'WINNER' ? byId(g, g.winnerId) : undefined;
     const target = new THREE.Vector3();
     const hunting = ['PICK', 'SHOT'].includes(g.phase);
+    const duel = !!hunter && ['PICK', 'SHOT', 'RESULT'].includes(g.phase);
+    const zH = this.stageZ(g);
 
     for (const p of g.players) {
       const a = this.actors.get(p.id)!;
@@ -505,29 +582,35 @@ export class HunterScene {
       }
       a.root.visible = true;
       if (winner?.id === p.id) target.set(0, 0, 3.2);
+      else if (duel && p.id === hunter!.id) target.set(0, 0, zH);
+      else if (duel && g.phase !== 'PICK' && g.targetId === p.id) target.set(0, 0, zH - 6.5);
       else this.slotPos(g, p, target);
       a.pos.lerp(target, 1 - Math.exp(-4 * dt));
       a.hit = Math.max(0, a.hit - dt * 3);
       a.hop = Math.max(0, a.hop - dt * 2.2);
-      const isHunter = hunter?.id === p.id && hunting;
+      const isHunter = hunter?.id === p.id && duel;
       const bob = Math.sin(time * 2.2 + a.seed) * 0.04;
       const hopY = a.hop > 0 ? Math.abs(Math.sin((1 - a.hop) * Math.PI * 3)) * 0.8 * a.hop : 0;
       a.root.position.set(a.pos.x, a.pos.y + bob + hopY + (winner?.id === p.id ? 0.4 + Math.abs(Math.sin(time * 4)) * 0.4 : 0), a.pos.z);
       // face the fire, or the target for the hunter
-      let yaw = Math.atan2(-a.pos.x, -a.pos.z);
+      let yaw = duel ? Math.atan2(-a.pos.x, zH - a.pos.z) : Math.atan2(-a.pos.x, -a.pos.z);
+      if (duel && p.id === hunter!.id) yaw = Math.PI;
       if (isHunter && a.aim) yaw = Math.atan2(a.aim.x - a.pos.x, a.aim.z - a.pos.z);
       if (winner?.id === p.id) yaw += Math.sin(time) * 0.4 + Math.PI;
       a.yaw += Math.atan2(Math.sin(yaw - a.yaw), Math.cos(yaw - a.yaw)) * (1 - Math.exp(-9 * dt));
       a.root.rotation.set(0, a.yaw, 0);
       a.root.scale.setScalar(1 + a.hit * 0.12);
-      a.gun.visible = isHunter;
-      const self = isHunter && a.aim?.up === 1;
-      a.armR.rotation.x = isHunter ? (self ? -2.2 : -1.55) : 0;
-      a.armR.rotation.z = isHunter ? 0 : -0.25;
-      a.gun.position.set(isHunter && self ? 0.2 : 0.55, isHunter && self ? 2.05 : 1.5, isHunter && self ? 0.35 : 0.45);
-      a.gun.rotation.x = isHunter && self ? -1.2 : 0;
-      a.bodyMat.emissive.set(isHunter ? '#ff2a0a' : '#000');
-      a.bodyMat.emissiveIntensity = isHunter ? 0.12 + 0.1 * Math.sin(time * 6) : 0;
+      const armed = !!hunter && p.id === hunter.id && duel;
+      // keep the camera's view of the duel clear
+      if (duel && g.phase !== 'PICK' && !armed && p.id !== g.targetId && ((Math.abs(a.root.position.x) < 4.5 && a.root.position.z > zH - 10 && a.root.position.z < zH + 2) || a.root.position.distanceTo(this.camPos) < 7)) a.root.visible = false;
+      a.gun.visible = armed;
+      a.kit.visible = armed;
+      a.hat.visible = !armed;
+      const self = armed && a.aim?.up === 1;
+      a.armR.rotation.set(armed ? (self ? -2.0 : -1.38) : 0, 0, armed ? -0.42 : -0.12);
+      a.armL.rotation.set(armed ? (self ? -2.0 : -1.3) : 0, 0, armed ? 0.55 : 0.12);
+      a.gun.position.set(armed && self ? 0 : 0.1, armed && self ? 1.1 : 1.32, armed && self ? 0.2 : 0.55);
+      a.gun.rotation.set(armed && self ? -1.15 : armed ? Math.sin(time * 1.6 + a.seed) * 0.01 - 0.02 : 0, 0, 0);
       a.bubble.visible = p.shield > 0;
       if (p.shield > 0) a.bubble.scale.setScalar(1 + Math.sin(time * 3 + a.seed) * 0.03);
       const power = `${p.shield > 0 ? '🛡️' : ''}${isHunter ? '🎯' : ''}`;
@@ -591,21 +674,25 @@ export class HunterScene {
     const shooting = g.phase === 'SHOT';
     const k = shooting ? Math.min(1, g.clock / 1.0) : 0;
     const blend = 1 - Math.exp(-4 * rawDt);
-    this.hemi.intensity += ((shooting ? 0.2 : 0.75) - this.hemi.intensity) * blend;
+    this.hemi.intensity += ((shooting ? 0.42 : 0.75) - this.hemi.intensity) * blend;
     this.moon.intensity += ((shooting ? 0.45 : 1.6) - this.moon.intensity) * blend;
     const ta = g.targetId && g.targetId !== 'self' ? this.actors.get(g.targetId) : undefined;
     const ha = hunter ? this.actors.get(hunter.id) : undefined;
     const spotOn = shooting && (ta || ha);
     const sa = ta || ha;
     if (spotOn && sa) {
-      this.spot.position.set(sa.pos.x, 10, sa.pos.z);
-      this.spot.target.position.set(sa.pos.x, 1.2, sa.pos.z);
-      this.spot.intensity = 320 * k;
+      // one wide spotlight over both the hunter and the victim
+      const mx = ta && ha ? (ta.pos.x + ha.pos.x) / 2 : sa.pos.x;
+      const mz = ta && ha ? (ta.pos.z + ha.pos.z) / 2 : sa.pos.z;
+      this.spot.position.set(mx, 11, mz);
+      this.spot.target.position.set(mx, 1.2, mz);
+      this.spot.angle = ta && ha ? 0.5 : 0.3;
+      this.spot.intensity = (ta && ha ? 360 : 320) * k;
     } else this.spot.intensity *= Math.pow(0.001, rawDt);
     // red laser sight from the gun to the victim
     if (shooting && ta && ha && g.clock < SHOT_SECONDS - 0.05) {
       const a = new THREE.Vector3();
-      ha.gun.getWorldPosition(a);
+      ha.muzzle.getWorldPosition(a);
       const b = new THREE.Vector3(ta.pos.x, 1.4, ta.pos.z);
       const len = a.distanceTo(b);
       this.laser.visible = true;
@@ -683,8 +770,10 @@ export class HunterScene {
     const ta = g.targetId && g.targetId !== 'self' ? this.actors.get(g.targetId) : undefined;
     if (g.phase === 'PICK' && ha) {
       // look across the clearing from behind the hunter
-      want.set(ha.pos.x * 1.55, 4.6, ha.pos.z * 1.55);
-      look.set(ha.pos.x * -0.2, 1.8, ha.pos.z * -0.2);
+      const zh = this.stageZ(g);
+      want.set(4.6, 3.6, zh + 4.4);
+      look.set(-0.6, 1.3, zh - 5.5);
+      fov = 54;
     } else if (g.phase === 'SHOT' && ha) {
       const p = Math.min(1, g.clock / SHOT_SECONDS);
       const from = new THREE.Vector3(ha.pos.x, 1.7, ha.pos.z);
@@ -692,10 +781,11 @@ export class HunterScene {
         const to = new THREE.Vector3(ta.pos.x, 1.5, ta.pos.z);
         const dir = to.clone().sub(from).setY(0).normalize();
         const side = new THREE.Vector3(-dir.z, 0, dir.x);
-        // over the hunter's shoulder, creeping towards the target
-        want.copy(from).addScaledVector(dir, -1.5 + 2.4 * p).addScaledVector(side, 1.0 - 0.45 * p).setY(2.0 - 0.2 * p);
-        look.copy(to);
-        fov = 40 - 14 * p;
+        // side-on duel: hunter with the rifle on one side, the victim facing him, slow push-in
+        const mid = from.clone().lerp(to, 0.5 + 0.12 * p);
+        want.copy(mid).addScaledVector(side, 8.4 - 1.0 * p).setY(2.4 - 0.2 * p);
+        look.copy(mid).setY(1.5);
+        fov = 42 - 4 * p;
       } else {
         const front = new THREE.Vector3(-ha.pos.x, 0, -ha.pos.z).normalize();
         want.set(ha.pos.x + front.x * 3.4, 2.2, ha.pos.z + front.z * 3.4);
@@ -730,18 +820,22 @@ export class HunterScene {
     const list = g.players.map(p => ({ p, a: this.actors.get(p.id)! })).filter(x => x.a && x.p.alive && !x.a.fly);
     list.sort((x, y) => this.camera.position.distanceTo(y.a.pos) - this.camera.position.distanceTo(x.a.pos));
     list.forEach(({ p, a }, order) => {
-      v.set(a.root.position.x, a.root.position.y + 3, a.root.position.z).project(this.camera);
+      v.set(a.root.position.x, a.root.position.y + 3.15, a.root.position.z).project(this.camera);
       const x = ((v.x + 1) / 2) * this.width;
       const y = ((1 - v.y) / 2) * this.height;
-      const visible = v.z < 1 && x > -60 && x < this.width + 60 && y > -20 && y < this.height + 20 && g.phase !== 'WINNER' && g.phase !== 'CHARGE' && g.phase !== 'SPIN' && g.phase !== 'PICK' && g.phase !== 'SHOT';
+      const visible = v.z < 1 && x > -60 && x < this.width + 60 && y > -20 && y < this.height + 20 && g.phase !== 'WINNER' && g.phase !== 'CHARGE' && g.phase !== 'SPIN' && g.phase !== 'SHOT' && g.phase !== 'RESULT';
       const compact = list.length > 14;
+      const pick = g.phase === 'PICK';
+      const big = pick ? 1.5 : 1;
+      (a.tag.children[0] as HTMLElement).style.cssText += `;width:${22 * big}px;height:${22 * big}px`;
       (a.tag.children[1] as HTMLElement).style.display = compact ? 'none' : '';
-      (a.tag.children[2] as HTMLElement).style.display = compact ? 'none' : '';
+      (a.tag.children[2] as HTMLElement).style.display = '';
+      (a.tag.children[2] as HTMLElement).style.fontSize = pick ? '20px' : '11px';
       a.tag.style.display = visible ? 'flex' : 'none';
       if (!visible) return;
       const dist = this.camera.position.distanceTo(a.root.position);
       const isH = p.id === hunterId && (g.phase === 'PICK' || g.phase === 'SHOT');
-      const scale = THREE.MathUtils.clamp(18 / dist, 0.6, 1.25) * (isH ? 1.2 : 1);
+      const scale = THREE.MathUtils.clamp(20 / dist, 0.7, 1.25) * (isH ? 1.15 : 1);
       a.tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%) scale(${scale})`;
       a.tag.style.zIndex = String(10 + order);
       a.tag.style.filter = isH ? 'drop-shadow(0 0 10px #ffb020) brightness(1.3)' : '';
