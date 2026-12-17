@@ -35,15 +35,21 @@ export function Wheel({ game }: { game: Game }) {
           {w.ids.map((id, i) => {
             const p = byId(game, id);
             const mid = ((i + 0.5) * 360) / n;
-            const label = n > 22 ? String(p?.number ?? '') : `${p?.number}. ${(p?.name || '').slice(0, n > 12 ? 7 : 11)}`;
+            const nm = p?.name || '';
+            const avail = 138;
+            const base = n > 22 ? 13 : n > 12 ? 14 : 17;
+            const arc = ((2 * Math.PI * 120) / n) * 0.78;
+            const full = n > 30 ? String(p?.number ?? '') : `${p?.number}. ${nm.length > 11 ? nm.slice(0, 10) + '…' : nm}`;
+            const fs = Math.max(9, Math.min(base, arc, avail / (full.length * 0.62)));
+            const label = full;
             return (
               <g key={id}>
                 <path d={slicePath(i, n)} fill={PALETTE[i % PALETTE.length]} stroke="#0c1410" strokeWidth="2" opacity={0.95} />
                 <text
-                  x="200" y="200" fill="#fff" fontWeight="900" fontSize={n > 22 ? 12 : n > 12 ? 13 : 17}
-                  textAnchor="end" dominantBaseline="middle"
-                  transform={`rotate(${mid - 90} 200 200) translate(176 0)`}
-                  style={{ paintOrder: 'stroke', stroke: 'rgba(0,0,0,.55)', strokeWidth: 3, fontFamily: 'Cairo, system-ui, sans-serif' }}
+                  x="200" y="200" fill="#fff" fontWeight="900"  fontSize={fs}
+                  textAnchor="end" direction="ltr" dominantBaseline="middle"
+                  transform={`rotate(${mid - 90} 200 200) translate(178 0)`}
+                  style={{ paintOrder: 'stroke', stroke: 'rgba(0,0,0,.55)', strokeWidth: 3, fontFamily: 'Cairo, system-ui, sans-serif', direction: 'ltr', unicodeBidi: 'plaintext' }}
                 >
                   {label}
                 </text>

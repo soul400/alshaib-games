@@ -38,25 +38,6 @@ function Avatar({ p, size }: { p: sim.HPlayer; size: string }) {
   );
 }
 
-/** A victim card: profile picture, big number and name. Easy to read however many players there are. */
-function PlayerCard({ p, n, onPick, onRemove, confirming }: { p: sim.HPlayer; n: number; onPick: () => void; onRemove: () => void; confirming: boolean }) {
-  const t = n <= 8 ? { box: 'w-32 h-44', av: 'w-20 h-20 text-xl', num: 'text-3xl', name: 'text-sm' }
-    : n <= 16 ? { box: 'w-24 h-36', av: 'w-14 h-14 text-base', num: 'text-2xl', name: 'text-xs' }
-    : n <= 28 ? { box: 'w-[4.6rem] h-28', av: 'w-11 h-11 text-sm', num: 'text-xl', name: 'text-[10px]' }
-    : { box: 'w-16 h-24', av: 'w-9 h-9 text-xs', num: 'text-lg', name: 'text-[9px]' };
-  return (
-    <div className={`group relative ${t.box} rounded-2xl border-2 bg-gradient-to-b from-white/18 to-black/55 backdrop-blur-sm flex flex-col items-center justify-center gap-1 px-1 shadow-[0_8px_24px_rgba(0,0,0,.5)] hover:scale-105 transition-transform cursor-pointer`} style={{ borderColor: p.color }} onClick={onPick}>
-      <span className={`absolute -top-3 start-1/2 -translate-x-1/2 px-3 rounded-full font-black text-white ${t.num} leading-tight shadow-lg`} style={{ background: p.color }}>{p.number}</span>
-      <Avatar p={p} size={t.av} />
-      <span className={`${t.name} font-black text-white max-w-full truncate leading-tight`}>{p.name}</span>
-      {p.shield > 0 && <span className="absolute bottom-1 end-1 text-xs">🛡️</span>}
-      <button title="حذف اللاعب" onClick={e => { e.stopPropagation(); onRemove(); }} className={`absolute top-1 end-1 rounded px-1 text-[10px] font-black opacity-0 group-hover:opacity-100 transition ${confirming ? 'bg-red-600 text-white !opacity-100' : 'bg-black/60 text-slate-200'}`}>
-        {confirming ? 'تأكيد؟' : '✕'}
-      </button>
-    </div>
-  );
-}
-
 export function HunterRouletteView(_props: { question?: unknown; isAnswerRevealed?: boolean }) {
   const { liveComments, tiktokEngine } = useStudioStore();
   const gameRef = useRef(sim.createGame());
@@ -70,6 +51,7 @@ export function HunterRouletteView(_props: { question?: unknown; isAnswerReveale
   const [isMuted, setMuted] = useState(false);
   const [panel, setPanel] = useState(true);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [hostPick, setHostPick] = useState(false);
 
   const refresh = useCallback(() => setTick(t => t + 1), []);
   const play = useCallback((s: sim.HSound, vol = 0.7) => {
@@ -205,7 +187,7 @@ export function HunterRouletteView(_props: { question?: unknown; isAnswerReveale
     selfLive: `💥 ${hunter?.name ?? ''} أطلق على نفسه وخرج!`,
     selfBlank: `😮‍💨 ${hunter?.name ?? ''} نجا وأخذ درعاً`,
   };
-  const showPanel = panel && g.phase !== 'INTRO' && g.phase !== 'WINNER' && g.phase !== 'PICK' && g.phase !== 'SHOT';
+  const showPanel = panel && g.phase !== 'INTRO' && g.phase !== 'WINNER' && g.phase !== 'SHOT' && (g.phase !== 'PICK' || hostPick);
   const cinematic = g.phase === 'SHOT' || (g.phase === 'RESULT' && g.clock < 3.4);
 
   return (
@@ -239,47 +221,44 @@ export function HunterRouletteView(_props: { question?: unknown; isAnswerReveale
 
       {(g.phase === 'CHARGE' || g.phase === 'SPIN') && <Wheel game={g} />}
 
-      {/* victim cards while the hunter chooses */}
-      {g.phase === 'PICK' && hunter && (
-        <div className="absolute inset-x-3 top-14 bottom-44 overflow-y-auto flex flex-wrap justify-center content-center gap-x-3 gap-y-5 py-3 bg-black/35 rounded-3xl backdrop-blur-[2px]">
-          {living.filter(p => p.id !== hunter.id).map(p => (
-            <PlayerCard key={p.id} p={p} n={living.length} confirming={confirm === p.id}
-              onPick={() => { apply(sim.hostPick(g, p.id)); refresh(); }} onRemove={() => remove(p.id)} />
-          ))}
-        </div>
-      )}
-
       {/* cinematic bars and the face-off */}
       <div className={`absolute inset-x-0 top-0 bg-black pointer-events-none transition-all duration-700 ${cinematic ? 'h-[11%]' : 'h-0'}`} />
       <div className={`absolute inset-x-0 bottom-0 bg-black pointer-events-none transition-all duration-700 ${cinematic ? 'h-[11%]' : 'h-0'}`} />
       {cinematic && hunter && (
-        <div className="absolute inset-x-0 top-[12%] flex items-center justify-center gap-4 pointer-events-none">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/65 border border-amber-400/60">
-            <Avatar p={hunter} size="w-12 h-12 text-lg" />
-            <span className="text-lg font-black text-white max-w-[10ch] truncate">{hunter.name}</span>
+        <div className="absolute inset-x-0 top-[13%] flex justify-center pointer-events-none">
+          <div className={`flex items-center gap-3 px-4 py-2 rounded-2xl bg-black/70 border-2 ${g.phase === 'RESULT' && (g.outcome === 'live' || g.outcome === 'selfLive') ? 'border-red-400' : 'border-amber-400/70'}`}>
+            {g.selfShot ? (
+              <>
+                <Avatar p={hunter} size="w-14 h-14 text-xl" />
+                <div><p className="text-[11px] font-black text-amber-300">الصياد على نفسه</p><p className="text-xl font-black text-white max-w-[12ch] truncate">{hunter.name}</p></div>
+              </>
+            ) : target ? (
+              <>
+                <Avatar p={target} size="w-14 h-14 text-xl" />
+                <div><p className="text-[11px] font-black text-amber-300">🎯 الضحية المختارة</p><p className="text-xl font-black text-white max-w-[12ch] truncate">{target.name}</p></div>
+                <span className="px-3 py-1 rounded-xl text-2xl font-black text-white" style={{ background: target.color }}>{target.number}</span>
+              </>
+            ) : null}
           </div>
-          <span className="text-3xl">{g.selfShot ? '🔫💭' : '🔫'}</span>
-          {!g.selfShot && target && (
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-black/65 border ${g.phase === 'RESULT' && g.outcome === 'live' ? 'border-red-400' : 'border-white/30'}`}>
-              <Avatar p={target} size="w-12 h-12 text-lg" />
-              <span className="text-lg font-black text-white max-w-[10ch] truncate">{target.name}</span>
-              <span className="px-2 rounded-full text-sm font-black text-white" style={{ background: target.color }}>{target.number}</span>
-            </div>
-          )}
         </div>
       )}
 
-      {/* hunter is choosing */}
+      {/* hunter is choosing: one small banner, the numbers are above the players' heads */}
       {g.phase === 'PICK' && hunter && (
-        <div className="absolute bottom-16 inset-x-0 flex justify-center pointer-events-none">
-          <div className="px-5 py-2 rounded-2xl bg-black/70 border-2 border-amber-400/70 backdrop-blur text-center min-w-[260px]">
-            <p className="text-amber-300 text-xs font-black">🎯 الصياد</p>
-            <p className="text-2xl sm:text-3xl font-black text-white max-w-[14ch] truncate mx-auto">{hunter.name}</p>
-            <p className="text-[11px] sm:text-sm font-bold text-slate-200 mt-0.5">اكتب <b className="text-amber-300">رقم الضحية</b> أو اسمها، أو <b className="text-rose-300">«أنا»</b></p>
-            <div className="mt-1.5 h-2 rounded-full bg-white/15 overflow-hidden">
-              <div className={`h-full ${g.pickLeft < 10 ? 'bg-red-500' : 'bg-amber-400'}`} style={{ width: `${(g.pickLeft / sim.PICK_SECONDS) * 100}%` }} />
+        <div className="absolute top-14 inset-x-0 flex justify-center pointer-events-none">
+          <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-black/70 border-2 border-amber-400/70 backdrop-blur">
+            <Avatar p={hunter} size="w-12 h-12 text-lg" />
+            <div className="text-right">
+              <p className="text-amber-300 text-[11px] font-black">🎯 الصياد</p>
+              <p className="text-xl sm:text-2xl font-black text-white max-w-[12ch] truncate leading-tight">{hunter.name}</p>
             </div>
-            <p className="text-[11px] font-black text-slate-300 mt-0.5 tabular-nums">{Math.ceil(g.pickLeft)} ث</p>
+            <div className="ps-3 border-s border-white/20 text-center">
+              <p className="text-[11px] sm:text-sm font-bold text-slate-100">اكتب <b className="text-amber-300">رقم الضحية</b> أو <b className="text-rose-300">«أنا»</b></p>
+              <div className="mt-1 h-1.5 w-40 mx-auto rounded-full bg-white/15 overflow-hidden">
+                <div className={`h-full ${g.pickLeft < 10 ? 'bg-red-500' : 'bg-amber-400'}`} style={{ width: `${(g.pickLeft / sim.PICK_SECONDS) * 100}%` }} />
+              </div>
+              <p className="text-[11px] font-black text-slate-300 tabular-nums">{Math.ceil(g.pickLeft)} ث</p>
+            </div>
           </div>
         </div>
       )}
@@ -287,7 +266,7 @@ export function HunterRouletteView(_props: { question?: unknown; isAnswerReveale
       {g.phase === 'SHOT' && (
         <div className="absolute inset-x-0 bottom-[13%] flex justify-center pointer-events-none">
           <span className="px-6 py-2 rounded-2xl bg-black/70 border border-white/20 text-lg sm:text-2xl font-black text-white animate-pulse">
-            {g.clock < 3 ? (g.selfShot ? 'يوجّه المسدس لنفسه...' : 'حبس الأنفاس...') : '...'}
+            {g.clock < 3 ? (g.selfShot ? 'يوجّه البندقية لنفسه...' : 'حبس الأنفاس...') : '...'}
           </span>
         </div>
       )}
@@ -301,8 +280,8 @@ export function HunterRouletteView(_props: { question?: unknown; isAnswerReveale
 
       {/* magazine */}
       {['PICK', 'SHOT', 'RESULT', 'CHARGE', 'SPIN'].includes(g.phase) && (
-        <div className="absolute bottom-16 start-3 pointer-events-none rounded-2xl bg-black/65 border border-white/15 backdrop-blur px-3 py-2">
-          <p className="text-[11px] font-black text-slate-200 mb-1">🔫 المسدس · {liveLeft} حية · {blankLeft} فارغة</p>
+        <div className="absolute bottom-16 start-3 pointer-events-none rounded-2xl scale-90 origin-bottom-left bg-black/65 border border-white/15 backdrop-blur px-3 py-2">
+          <p className="text-[11px] font-black text-slate-200 mb-1">🔫 البندقية · {liveLeft} حية · {blankLeft} فارغة</p>
           <div className={`flex gap-1.5 ${g.phase === 'SHOT' ? 'animate-pulse' : ''}`}>
             {g.mag.slots.map((_, i) => {
               const used = g.mag.used[i];
@@ -316,7 +295,7 @@ export function HunterRouletteView(_props: { question?: unknown; isAnswerReveale
         </div>
       )}
 
-      {(g.phase === 'PICK' || g.phase === 'RESULT') && (
+      {g.phase === 'RESULT' && (
         <ul className="absolute bottom-36 start-3 flex flex-col gap-1 pointer-events-none max-w-[44%]">
           {g.feed.slice(0, 3).map(f => (
             <li key={f.id} className="px-3 py-1 rounded-full bg-black/60 text-[11px] sm:text-xs font-bold text-white w-fit">{f.text}</li>
@@ -390,6 +369,7 @@ export function HunterRouletteView(_props: { question?: unknown; isAnswerReveale
         {g.phase !== 'INTRO' && (
           <>
             <button onClick={() => setPanel(v => !v)} className={chip}><Users className="w-4 h-4" /> اللاعبون</button>
+            {g.phase === 'PICK' && <button onClick={() => { setPanel(true); setHostPick(v => !v); }} className={chip}>🎯 اختيار يدوي</button>}
             <button onClick={() => { g.auto = !g.auto; refresh(); }} className={chip} aria-pressed={g.auto}>{g.auto ? '⚡ تلقائي' : '✋ يدوي'}</button>
           </>
         )}
