@@ -142,6 +142,8 @@ export function HunterRouletteView({ question }: Props) {
     const handleGift = (g: any) => {
       const alive = participants.filter(p => p.isAlive);
       if (alive.length <= 3) return;
+      const coins = Number(g?.diamondCount ?? g?.coins ?? g?.coinValue ?? 0) * Number(g?.repeatCount ?? 1);
+      if (coins < 500) return;
       const uid = String(g?.userId || g?.username || '').toLowerCase();
       if (!uid) return;
       const sender = alive.find(p => p.userId === uid || p.username.toLowerCase().replace('@', '') === uid.replace('@', ''));
