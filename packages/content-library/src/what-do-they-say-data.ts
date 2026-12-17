@@ -1,2833 +1,951 @@
 import { WhatDoTheySayQuestion } from '@aep/types';
 
+// Survey-style questions: 8 ranked answers, 100 points. Every answer lists its accepted spellings,
+// dialect variants and English names (e.g. قهوة = كوفي = coffee) — matching is done by the game itself.
 export const WHAT_DO_THEY_SAY_BANK: WhatDoTheySayQuestion[] = [
   {
     id: 'wdts-1',
     engineType: 'what-do-they-say',
-    title: 'اذكر شيئاً يفعله الناس أول ما يصحون من النوم؟',
-    category: 'عادات واجتماعي',
+    title: 'أول شيء تسويه لما تدخل البيت؟',
+    category: 'عادات يومية',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'الجوال والتطبيقات',
-        emoji: '📱',
-        points: 45,
-        aliases: ['الجوال', 'جوال', 'تلفون', 'التلفون', 'الهاتف', 'هاتف', 'الموبايل', 'موبايل', 'جوالي', 'ايفون', 'iphone', 'واتساب', 'سناب', 'تيك توك'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'الصلاة والذكر',
-        emoji: '🕌',
-        points: 35,
-        aliases: ['الصلاة', 'صلاة', 'صلاة الفجر', 'الفجر', 'يصلي', 'الاذكار', 'اذكار', 'الدعاء', 'دعاء', 'الوضوء', 'وضوء', 'يتوضى'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'شرب القهوة',
-        emoji: '☕',
-        points: 28,
-        aliases: ['القهوة', 'قهوة', 'كوفي', 'كافيه', 'اسبريسو', 'قهوة عربي', 'قهوة سوداء', 'شاي', 'الشاي'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'غسيل الوجه والأسنان',
-        emoji: '🧼',
-        points: 22,
-        aliases: ['يغسل وجهه', 'غسيل الوجه', 'غسل الوجه', 'يفرش اسنانه', 'فرشاة الاسنان', 'المغسلة', 'الحمام', 'يغسل', 'اسنانه'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'يرجع ينام / يتثاوب',
-        emoji: '😴',
-        points: 18,
-        aliases: ['يرجع ينام', 'النوم', 'ينام', 'يكمل نومته', 'غفوة', 'منبه ثاني', 'يتكاسل', 'يتمدد', 'يتثاوب', 'كسل'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'تناول الفطور',
-        emoji: '🍳',
-        points: 15,
-        aliases: ['الفطور', 'فطور', 'يفطر', 'اكل', 'فطور الصباح', 'ساندوتش', 'بيض', 'توست'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'الاستحمام والشاور',
-        emoji: '🚿',
-        points: 12,
-        aliases: ['يتروش', 'شاور', 'استحمام', 'الترويش', 'يتروش', 'يسبح', 'دش', 'الحمام'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'التشيك على الساعة',
-        emoji: '⏰',
-        points: 10,
-        aliases: ['يشيك الساعة', 'الساعة', 'الوقت', 'كم الساعة', 'المنبه', 'يشوف الوقت', 'يطفي المنبه'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'فتح الستائر والنوافذ',
-        emoji: '🪟',
-        points: 8,
-        aliases: ['يفتح الستائر', 'الستارة', 'الستائر', 'الشباك', 'النور', 'يشغل النور', 'يفتح الشباك', 'ضوء الشمس'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'التجهيز للدوام / المدرسة',
-        emoji: '👔',
-        points: 7,
-        aliases: ['يجهز للدوام', 'الدوام', 'يلبس', 'الملابس', 'يبدل', 'يجهز نفسه', 'الجامعة', 'المدرسة', 'العمل', 'يطلع للدوام'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'أغيّر ملابسي', emoji: '👕', points: 30, aliases: ['أغيّر ملابسي', 'اغير', 'البس ملابس البيت', 'اتغير', 'ابدل', 'ابدل ملابسي', 'اقلع'], isRevealed: false },
+      { rank: 2, title: 'أسلّم على أهلي', emoji: '🤝', points: 22, aliases: ['أسلّم على أهلي', 'اسلم', 'سلام', 'اسلم على امي', 'اسلم على ابوي', 'السلام عليكم'], isRevealed: false },
+      { rank: 3, title: 'أشرب ماء', emoji: '💧', points: 16, aliases: ['أشرب ماء', 'اشرب ماي', 'ماء', 'ماي', 'مويه', 'شرب'], isRevealed: false },
+      { rank: 4, title: 'أجلس وأرتاح', emoji: '🛋️', points: 12, aliases: ['أجلس وأرتاح', 'ارتاح', 'اجلس', 'استريح', 'راحه', 'ارمي نفسي', 'اسطح', 'اتمدد', 'اجلس في الصالة'], isRevealed: false },
+      { rank: 5, title: 'آكل', emoji: '🍽️', points: 8, aliases: ['آكل', 'اتغدى', 'اتعشى', 'غداء', 'عشاء', 'اجوع', 'اروح المطبخ', 'المطبخ'], isRevealed: false },
+      { rank: 6, title: 'أستحم', emoji: '🚿', points: 6, aliases: ['أستحم', 'اتحمم', 'دش', 'حمام', 'اروح الحمام', 'اسبح'], isRevealed: false },
+      { rank: 7, title: 'أشحن الجوال', emoji: '🔌', points: 4, aliases: ['أشحن الجوال', 'اشحن', 'شاحن', 'شحن', 'اوصل الشاحن'], isRevealed: false },
+      { rank: 8, title: 'أصلّي', emoji: '🕌', points: 2, aliases: ['أصلّي', 'صلاة', 'اتوضا', 'اتوضى', 'وضوء', 'اصلي الظهر'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-2',
     engineType: 'what-do-they-say',
-    title: 'شيء غالبًا يكون موجودًا في مجلس الرجال؟',
-    category: 'سعودي وخليجي',
+    title: 'شيء تشتريه من البقالة غالباً؟',
+    category: 'تسوق',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'القهوة العربية',
-        emoji: '☕',
-        points: 45,
-        aliases: ['القهوة', 'قهوة', 'قهوة عربي', 'فناجيل', 'الفناجيل', 'فنجال', 'قهوة سعودية'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'التمر والقدوع',
-        emoji: '🌴',
-        points: 35,
-        aliases: ['التمر', 'تمر', 'رطب', 'قدوع', 'القدوع', 'سكري', 'خلاص'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'الشاي والنعناع',
-        emoji: '🫖',
-        points: 28,
-        aliases: ['الشاي', 'شاي', 'بيالات', 'شاهي', 'شاي كرك', 'شاي نعناع', 'براد الشاي'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'العود والبخور',
-        emoji: '🪵',
-        points: 22,
-        aliases: ['العود', 'عود', 'بخور', 'البخور', 'مبخرة', 'المبخرة', 'دخون', 'عطر'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'الجوالات والشواحن',
-        emoji: '📱',
-        points: 18,
-        aliases: ['الجوالات', 'جوالات', 'جوال', 'شاحن', 'شواحن', 'الافياش', 'تلفونات'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'شاشة التلفزيون',
-        emoji: '📺',
-        points: 15,
-        aliases: ['التلفزيون', 'تلفزيون', 'شاشة', 'الشاشة', 'الرسيفر', 'مباراة', 'ريموت'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'الدلة والاباريق',
-        emoji: '🫖',
-        points: 12,
-        aliases: ['الدلة', 'دلة', 'دلال', 'الدلال', 'دلة رسلان', 'ابريق'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'الكنبات والمراكي',
-        emoji: '🛋️',
-        points: 10,
-        aliases: ['الكنبات', 'كنب', 'المراكي', 'مركاة', 'مساند', 'جلسة ارضية', 'سجاد', 'فرشة'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'المكيف والهواء',
-        emoji: '❄️',
-        points: 8,
-        aliases: ['المكيف', 'مكيف', 'سبليت', 'تبريد', 'مروحة', 'مكيف مركزي'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'الماء والعصائر',
-        emoji: '💧',
-        points: 7,
-        aliases: ['الماء', 'موية', 'الموية', 'ماء', 'عصير', 'عصائر', 'كرتون موية'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'ماء', emoji: '💧', points: 30, aliases: ['ماء', 'ماي', 'مويه', 'مياه', 'قارورة ماء', 'ماء معدني'], isRevealed: false },
+      { rank: 2, title: 'خبز', emoji: '🍞', points: 22, aliases: ['خبز', 'صمون', 'توست', 'عيش', 'رغيف', 'خبز توست'], isRevealed: false },
+      { rank: 3, title: 'حليب', emoji: '🥛', points: 16, aliases: ['حليب', 'لبن', 'لبن زبادي', 'روب', 'علبة حليب', 'milk'], isRevealed: false },
+      { rank: 4, title: 'شيبس', emoji: '🍟', points: 12, aliases: ['شيبس', 'بطاطس', 'بطاطا', 'بطاط', 'رقائق', 'فرايز', 'fries'], isRevealed: false },
+      { rank: 5, title: 'عصير', emoji: '🧃', points: 8, aliases: ['عصير', 'برتقال', 'عصاير', 'عصير برتقال', 'جوس', 'juice'], isRevealed: false },
+      { rank: 6, title: 'بيبسي ومشروبات غازية', emoji: '🥤', points: 6, aliases: ['بيبسي ومشروبات غازية', 'بيبسي', 'كولا', 'بيبسي كولا', 'كوكاكولا', 'مشروب غازي', 'مشروبات غازيه', 'سفن اب', 'ميرندا', 'pepsi', 'cola'], isRevealed: false },
+      { rank: 7, title: 'شوكولاتة', emoji: '🍫', points: 4, aliases: ['شوكولاتة', 'شوكلاته', 'شوكولا', 'جالكسي', 'كيت كات', 'شوكلت', 'chocolate', 'سنيكرز', 'شكولاته'], isRevealed: false },
+      { rank: 8, title: 'بيض', emoji: '🥚', points: 2, aliases: ['بيض', 'بيضات', 'طبق بيض', 'بيضه'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-3',
     engineType: 'what-do-they-say',
-    title: 'شيء تأخذه معك دائماً عندما تخرج من البيت؟',
-    category: 'عادات واجتماعي',
+    title: 'شيء يسويه الناس وهم ينتظرون في الطابور؟',
+    category: 'مواقف',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'الجوال',
-        emoji: '📱',
-        points: 45,
-        aliases: ['الجوال', 'جوال', 'تلفون', 'التلفون', 'الهاتف', 'موبايل'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'مفاتيح البيت / السيارة',
-        emoji: '🔑',
-        points: 35,
-        aliases: ['المفاتيح', 'مفاتيح', 'مفتاح', 'المفتاح', 'مفتاح السيارة', 'مفتاح البيت', 'سويتش'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'المحفظة والبطاقات',
-        emoji: '👛',
-        points: 28,
-        aliases: ['المحفظة', 'محفظة', 'بوك', 'البوك', 'فلوس', 'الفلوس', 'كاش', 'بطاقة البنك', 'مدى'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'النظارة الشمسية / الطبية',
-        emoji: '🕶️',
-        points: 22,
-        aliases: ['النظارة', 'نظارة', 'نظارات', 'نظارة شمسية', 'نظارات شمسية', 'نظارة طبية'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'شاحن متنقل (باور بانك)',
-        emoji: '🔋',
-        points: 18,
-        aliases: ['الشاحن', 'شاحن', 'باور بانك', 'باوربانك', 'شاحن سفري', 'سلك شاحن'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'العطر والبخور',
-        emoji: '🧴',
-        points: 15,
-        aliases: ['العطر', 'عطر', 'عطور', 'بخور', 'عود', 'معطر'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'ساعة اليد',
-        emoji: '⌚',
-        points: 12,
-        aliases: ['الساعة', 'ساعة', 'ساعة يد', 'ساعة ابل', 'ساعة ذكية'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'بطاقة الهوية / الرخصة',
-        emoji: '🪪',
-        points: 10,
-        aliases: ['الهوية', 'بطاقة الهوية', 'الرخصة', 'رخصة القيادة', 'اثبات', 'اثبات شخصية', 'الاقامة'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'العلك والمصاص',
-        emoji: '🍬',
-        points: 8,
-        aliases: ['العلك', 'علك', 'لبان', 'حلاو', 'حلاوة', 'نعناع', 'علكة'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'سماعات الأذن',
-        emoji: '🎧',
-        points: 7,
-        aliases: ['السماعات', 'سماعات', 'سماعة', 'ايربودز', 'airpods', 'سماعة بلوتوث'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'يلعبون بالجوال', emoji: '📱', points: 30, aliases: ['يلعبون بالجوال', 'جوال', 'يلعب بالجوال', 'يتصفح', 'يسوي سكرول', 'سكرول', 'تلفون', 'يمسك جوالة', 'موبايل', 'هاتف', 'phone', 'mobile', 'تليفون'], isRevealed: false },
+      { rank: 2, title: 'يتأفف ويتذمر', emoji: '😤', points: 22, aliases: ['يتأفف ويتذمر', 'يتأفف', 'تأفف', 'يزهق', 'يتذمر', 'يشتكي', 'يتنهد', 'يقول اف', 'زهق'], isRevealed: false },
+      { rank: 3, title: 'ينظر حوله', emoji: '👀', points: 16, aliases: ['ينظر حوله', 'ينظر', 'يتلفت', 'يطالع', 'يطالع الناس', 'يتفرج', 'يتفرج على الناس', 'يشوف الناس'], isRevealed: false },
+      { rank: 4, title: 'يتكلم مع من بجانبه', emoji: '🗣️', points: 12, aliases: ['يتكلم مع من بجانبه', 'يسولف', 'يسولف مع اللي جنبه', 'يتكلم', 'يتكلم مع الناس', 'يسولف مع الناس', 'ثرثرة', 'يدردش'], isRevealed: false },
+      { rank: 5, title: 'يقف على رجل ثم رجل', emoji: '🦵', points: 8, aliases: ['يقف على رجل ثم رجل', 'يتحرك', 'يتمايل', 'يقلب رجوله', 'يغير وقفته', 'يتمشى', 'يمشي', 'يهز رجله'], isRevealed: false },
+      { rank: 6, title: 'ينظر في الساعة', emoji: '⌚', points: 6, aliases: ['ينظر في الساعة', 'الساعه', 'يطالع الساعه', 'يشوف الوقت', 'يتفقد الوقت', 'ينظر الساعه'], isRevealed: false },
+      { rank: 7, title: 'يسمع موسيقى أو بودكاست', emoji: '🎧', points: 4, aliases: ['يسمع موسيقى أو بودكاست', 'سماعه', 'سماعات', 'اغاني', 'موسيقى', 'يسمع', 'يسمع اغاني', 'بودكاست', 'يسمع موسيقى'], isRevealed: false },
+      { rank: 8, title: 'يتجاوز الطابور', emoji: '🏃', points: 2, aliases: ['يتجاوز الطابور', 'يتجاوز', 'يقطع الدور', 'يتخطى الدور', 'يتسلل', 'يزاحم', 'يدخل بالدور', 'يتطفل'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-4',
     engineType: 'what-do-they-say',
-    title: 'مسلسل سعودي يتذكره الناس ويعرفونه جيداً؟',
-    category: 'مسلسلات وسينما',
-    difficulty: 'medium',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    title: 'شيء تجيبه معك وانت رايح تزور مريض في المستشفى؟',
+    category: 'مجاملات',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'طاش ما طاش',
-        emoji: '🎬',
-        points: 45,
-        aliases: ['طاش ما طاش', 'طاش', 'طاش ماطاش', 'طاش 18', 'ناصر وعبدالله'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'شباب البومب',
-        emoji: '💥',
-        points: 35,
-        aliases: ['شباب البومب', 'البومب', 'عامر', 'فيصل العيسى', 'شباب بومب'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'سيلفي',
-        emoji: '📸',
-        points: 28,
-        aliases: ['سيلفي', 'مسلسل سيلفي', 'سيلفي 1', 'سيلفي 2', 'سيلفي 3', 'ناصر القصبي'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'بيني وبينك',
-        emoji: '🤝',
-        points: 22,
-        aliases: ['بيني وبينك', 'مناحي', 'مفرح', 'حسن عسيري', 'فايز المالكي', 'بيني و بينك'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'العاصوف',
-        emoji: '🌪️',
-        points: 18,
-        aliases: ['العاصوف', 'عاصوف', 'العاصوف 1', 'العاصوف 2', 'خالد الطيان'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'واي فاي',
-        emoji: '📶',
-        points: 15,
-        aliases: ['واي فاي', 'واي فاي 1', 'واي فاي 2', 'wifi'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'سكتم بكتم',
-        emoji: '🤫',
-        points: 12,
-        aliases: ['سكتم بكتم', 'دحيم', 'فايز المالكي', 'سكتم'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'كلام الناس',
-        emoji: '🗣️',
-        points: 10,
-        aliases: ['كلام الناس', 'مسلسل كلام الناس', 'حسن عسيري'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'غشمشم',
-        emoji: '🤠',
-        points: 8,
-        aliases: ['غشمشم', 'رشيد عساف', 'فهد الحيان', 'هزار'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'مخرج 7',
-        emoji: '🛣️',
-        points: 7,
-        aliases: ['مخرج 7', 'مخرج سبعة', 'مخرج7', 'ناصر القصبي'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'ورد', emoji: '💐', points: 30, aliases: ['ورد', 'وردة', 'باقة ورد', 'بوكيه', 'زهور', 'باقه', 'ورود'], isRevealed: false },
+      { rank: 2, title: 'عصير', emoji: '🧃', points: 22, aliases: ['عصير', 'عصاير', 'عصير طبيعي', 'جوس', 'عصير برتقال', 'juice'], isRevealed: false },
+      { rank: 3, title: 'فواكه', emoji: '🍎', points: 16, aliases: ['فواكه', 'فاكهة', 'سلة فواكه', 'فاكهة طازجة', 'تفاح', 'موز', 'برتقال'], isRevealed: false },
+      { rank: 4, title: 'شوكولاتة وحلويات', emoji: '🍫', points: 12, aliases: ['شوكولاتة وحلويات', 'شوكولاته', 'حلويات', 'حلا', 'حلى', 'شكولاته', 'كيك', 'بسكويت', 'شوكلاته', 'chocolate', 'شوكولا'], isRevealed: false },
+      { rank: 5, title: 'بالونة أو بطاقة تهنئة', emoji: '🎈', points: 8, aliases: ['بالونة أو بطاقة تهنئة', 'بالون', 'بالونه', 'كرت', 'بطاقة', 'رسالة', 'كارت', 'كرت تهنئة', 'هديه'], isRevealed: false },
+      { rank: 6, title: 'مبلغ مالي', emoji: '💵', points: 6, aliases: ['مبلغ مالي', 'فلوس', 'مبلغ', 'مال', 'نقود', 'ظرف', 'ريال', 'كاش'], isRevealed: false },
+      { rank: 7, title: 'قهوة وتمر', emoji: '☕', points: 4, aliases: ['قهوة وتمر', 'قهوه', 'تمر', 'هيل', 'تمرات', 'قهوه عربيه', 'كوفي', 'كافيه', 'coffee', 'قهوجي', 'تمور', 'dates'], isRevealed: false },
+      { rank: 8, title: 'دعاء', emoji: '🤲', points: 2, aliases: ['دعاء', 'ادعي', 'دعوة', 'ادعيه', 'ادعي له', 'اتصل', 'اطمن'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-5',
     engineType: 'what-do-they-say',
-    title: 'ممثل مصري اشتهر بأدوار الكوميديا في السينما والتلفزيون؟',
-    category: 'مسلسلات وسينما',
-    difficulty: 'medium',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    title: 'شيء يحبه الأطفال في العيد؟',
+    category: 'أعياد',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'عادل إمام',
-        emoji: '👑',
-        points: 45,
-        aliases: ['عادل امام', 'عادل إمام', 'الزعيم', 'الزعيم عادل امام'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'محمد هنيدي',
-        emoji: '🎭',
-        points: 35,
-        aliases: ['محمد هنيدي', 'هنيدي', 'محمد هنيدى', 'هنيدى'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'إسماعيل ياسين',
-        emoji: '🎩',
-        points: 28,
-        aliases: ['اسماعيل ياسين', 'إسماعيل ياسين', 'اسماعيل يس', 'سمعة'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'أحمد حلمي',
-        emoji: '👓',
-        points: 22,
-        aliases: ['احمد حلمي', 'أحمد حلمي', 'حلمي', 'حلمى', 'احمد حلمى'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'سمير غانم',
-        emoji: '🌟',
-        points: 18,
-        aliases: ['سمير غانم', 'فطوطة', 'سموره'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'محمد سعد (اللمبي)',
-        emoji: '🤪',
-        points: 15,
-        aliases: ['محمد سعد', 'اللمبي', 'لمبي', 'اللمبى', 'بوحة', 'عوكل'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'فؤاد المهندس',
-        emoji: '📻',
-        points: 12,
-        aliases: ['فؤاد المهندس', 'فواد المهندس', 'المهندس', 'عمو فؤاد'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'علاء ولي الدين',
-        emoji: ' الناظر',
-        points: 10,
-        aliases: ['علاء ولي الدين', 'علاء ولى الدين', 'علاء ولي', 'الناظر صلاح الدين'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'هاني رمزي',
-        emoji: '😄',
-        points: 8,
-        aliases: ['هاني رمزي', 'هانى رمزى', 'هاني رمزى'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'شيكو / أحمد فهمي',
-        emoji: '🕺',
-        points: 7,
-        aliases: ['شيكو', 'احمد فهمي', 'هشام ماجد', 'فهمي', 'الثلاثي'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'العيدية', emoji: '💵', points: 30, aliases: ['العيدية', 'فلوس', 'مصروف', 'فلوس العيد'], isRevealed: false },
+      { rank: 2, title: 'الملابس الجديدة', emoji: '👗', points: 22, aliases: ['الملابس الجديدة', 'ملابس', 'ثوب جديد', 'لبس جديد', 'لبس العيد', 'ملابس العيد', 'كسوة'], isRevealed: false },
+      { rank: 3, title: 'الحلويات', emoji: '🍬', points: 16, aliases: ['الحلويات', 'حلوى', 'سكاكر', 'حلا', 'شوكولاته', 'حلويات العيد', 'مكسرات', 'سكر', 'شوكلاته', 'chocolate', 'شكولاته', 'شوكولا'], isRevealed: false },
+      { rank: 4, title: 'الألعاب', emoji: '🧸', points: 12, aliases: ['الألعاب', 'العاب', 'لعبه', 'مسدسات', 'العاب العيد', 'ببجي', 'لعب', 'سيارات'], isRevealed: false },
+      { rank: 5, title: 'الألعاب النارية', emoji: '🎆', points: 8, aliases: ['الألعاب النارية', 'العاب ناريه', 'مفرقعات', 'صواريخ', 'فرقعة', 'نار'], isRevealed: false },
+      { rank: 6, title: 'الأراجيح والملاهي', emoji: '🎡', points: 6, aliases: ['الأراجيح والملاهي', 'ارجوحه', 'ملاهي', 'مدينه الملاهي', 'الهيتا', 'الاراجيح', 'العاب الملاهي'], isRevealed: false },
+      { rank: 7, title: 'زيارة الأقارب', emoji: '👨‍👩‍👧', points: 4, aliases: ['زيارة الأقارب', 'زيارة', 'زيارات', 'الاقارب', 'زيارة الاهل', 'بيت الجد', 'بيت جدي', 'الجد والجده', 'زيارة الجد'], isRevealed: false },
+      { rank: 8, title: 'الأكل', emoji: '🍖', points: 2, aliases: ['الأكل', 'الغداء', 'عزيمة', 'الذبيحه', 'اللحم', 'المندي', 'الكبسه'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-6',
     engineType: 'what-do-they-say',
-    title: 'أكثر شيء يضيع وقت الناس يومياً؟',
-    category: 'عادات واجتماعي',
+    title: 'شيء لازم يكون في شنطة الطالب؟',
+    category: 'مدرسة',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'السوشيال ميديا والتطبيقات',
-        emoji: '📲',
-        points: 45,
-        aliases: ['السوشيال ميديا', 'سوشيال ميديا', 'برامج التواصل', 'التواصل الاجتماعي', 'الجوال', 'تصفح الجوال', 'الانترنت', 'النت'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'التيك توك والبثوث',
-        emoji: '🎵',
-        points: 35,
-        aliases: ['التيك توك', 'تيك توك', 'tiktok', 'الفيديوهات القصيرة', 'ريلز', 'شورتس', 'البثوث'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'النوم الزائد والكسل',
-        emoji: '🛏️',
-        points: 28,
-        aliases: ['النوم', 'نوم', 'النوم الزائد', 'الكسل', 'التسويف', 'التاجيل', 'التأجيل', 'التمدد'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'التلفزيون والمسلسلات',
-        emoji: '📺',
-        points: 22,
-        aliases: ['التلفزيون', 'تلفزيون', 'المسلسلات', 'مسلسلات', 'الافلام', 'افلام', 'نتفلكس', 'شاهد', 'netflix'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'زحمة الشوارع والسيارات',
-        emoji: '🚗',
-        points: 18,
-        aliases: ['الزحمة', 'زحمة', 'زحمة الشوارع', 'السيارة', 'المشاوير', 'الطريق', 'اشارات المرور'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'ألعاب الفيديو والبلايستيشن',
-        emoji: '🎮',
-        points: 15,
-        aliases: ['العاب الفيديو', 'الالعاب', 'بلايستيشن', 'سوني', 'ببجي', 'فيفا', 'كود', 'السوني', 'العاب الجوال'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'التفكير الزائد والقلق',
-        emoji: '💭',
-        points: 12,
-        aliases: ['التفكير الزائد', 'تفكير', 'التفكير', 'اوفر ثينك', 'القلق', 'الهواجيس', 'السرحان'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'السوالف والمكالمات الطويلة',
-        emoji: '🗣️',
-        points: 10,
-        aliases: ['السوالف', 'سوالف', 'المكالمات', 'الحش', 'القيل والقال', 'الكلام الفاضي', 'جلسات الكوفي'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'التسوق والشراء أونلاين',
-        emoji: '🛍️',
-        points: 8,
-        aliases: ['التسوق', 'تسوق', 'المول', 'المولات', 'الشراء اونلاين', 'شي ان', 'تطبيقات التوصيل', 'امازون'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'الانتظار في الطوابير والمواعيد',
-        emoji: '⏳',
-        points: 7,
-        aliases: ['الانتظار', 'انتظار', 'المواعيد', 'السرا', 'الطابور', 'المستشفى', 'المطاعم'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'الدفاتر', emoji: '📓', points: 30, aliases: ['الدفاتر', 'دفتر', 'كراسه', 'كراس', 'كراسات'], isRevealed: false },
+      { rank: 2, title: 'الأقلام', emoji: '✏️', points: 22, aliases: ['الأقلام', 'قلم', 'قلم رصاص', 'قلم جاف', 'اقلام رصاص'], isRevealed: false },
+      { rank: 3, title: 'الكتب', emoji: '📚', points: 16, aliases: ['الكتب', 'كتاب', 'المنهج', 'كتب المدرسه'], isRevealed: false },
+      { rank: 4, title: 'ممحاة ومسطرة', emoji: '📏', points: 12, aliases: ['ممحاة ومسطرة', 'ممحاه', 'مسطره', 'محايه'], isRevealed: false },
+      { rank: 5, title: 'وجبة أو ساندويتش', emoji: '🥪', points: 8, aliases: ['وجبة أو ساندويتش', 'ساندويتش', 'سندويتش', 'ساندوتش', 'وجبه', 'اكل', 'فطور', 'لانش', 'لنش', 'سندوتش', 'اكل المدرسه'], isRevealed: false },
+      { rank: 6, title: 'ماء', emoji: '💧', points: 6, aliases: ['ماء', 'ماي', 'قارورة', 'مويه', 'مطرة', 'قارورة ماء', 'زمزميه'], isRevealed: false },
+      { rank: 7, title: 'المقلمة', emoji: '🖊️', points: 4, aliases: ['المقلمة', 'علبة اقلام'], isRevealed: false },
+      { rank: 8, title: 'مصروف', emoji: '💰', points: 2, aliases: ['مصروف', 'فلوس', 'ريال', 'نقود', 'فكه', 'ريالات'], isRevealed: false },
+    ],
   },
-
-  // ========== QUESTION 7: أكلات شعبية سعودية ==========
   {
     id: 'wdts-7',
     engineType: 'what-do-they-say',
-    title: 'اذكر أكلة شعبية سعودية مشهورة يعرفها الجميع؟',
-    category: 'طعام وأكلات',
+    title: 'شيء يسويه الناس في اجتماع طويل ممل؟',
+    category: 'ترفيه',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'الكبسة',
-        emoji: '🍚',
-        points: 45,
-        aliases: ['الكبسة', 'كبسة', 'كبسه', 'كبسة لحم', 'كبسة دجاج', 'كبسة حاشي', 'رز بلحم', 'رز كبسة'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'المندي',
-        emoji: '🍖',
-        points: 35,
-        aliases: ['المندي', 'مندي', 'مندي لحم', 'مندي دجاج', 'مندي حاشي', 'المندي اليمني'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'الجريش',
-        emoji: '🥣',
-        points: 28,
-        aliases: ['الجريش', 'جريش', 'جريشة', 'هريسة', 'الهريسة', 'هريس'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'المطبق',
-        emoji: '🥟',
-        points: 22,
-        aliases: ['المطبق', 'مطبق', 'مطبق جبن', 'مطبق لحم', 'مطبق بيض', 'مطبق موز'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'القرصان',
-        emoji: '🫓',
-        points: 18,
-        aliases: ['القرصان', 'قرصان', 'قرص', 'القرص', 'مرقوق', 'المرقوق'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'المعصوب',
-        emoji: '🍌',
-        points: 15,
-        aliases: ['المعصوب', 'معصوب', 'معصوبة', 'معصوب موز', 'المعصوبة'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'السليق',
-        emoji: '🥛',
-        points: 12,
-        aliases: ['السليق', 'سليق', 'رز سليق', 'رز ابيض بحليب'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'الحنيذ',
-        emoji: '🔥',
-        points: 10,
-        aliases: ['الحنيذ', 'حنيذ', 'حنيذ لحم', 'اللحم المحنذ', 'محنذ'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'العصيدة',
-        emoji: '🍯',
-        points: 8,
-        aliases: ['العصيدة', 'عصيدة', 'عصيده', 'عصيدة تمر'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'المرقوق',
-        emoji: '🍲',
-        points: 7,
-        aliases: ['المرقوق', 'مرقوق', 'مراصيع', 'المراصيع', 'رقاق'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'يتصفح الجوال', emoji: '📱', points: 30, aliases: ['يتصفح الجوال', 'جوال', 'يتصفح', 'يلعب بالجوال', 'تلفون', 'يمسك الجوال', 'يرد على رسايل', 'واتساب', 'سناب', 'موبايل', 'هاتف', 'phone', 'mobile', 'تليفون'], isRevealed: false },
+      { rank: 2, title: 'يتثاءب', emoji: '🥱', points: 22, aliases: ['يتثاءب', 'تثاؤب', 'يتاوب', 'ينعس', 'يتثاوب', 'ثواب', 'يفتح فمه'], isRevealed: false },
+      { rank: 3, title: 'ينام أو يغفو', emoji: '😴', points: 16, aliases: ['ينام أو يغفو', 'ينام', 'يغفى', 'يغفو', 'يرقد', 'نوم', 'يتناوم', 'يسرح بالنوم', 'يغمض عينه', 'انام', 'sleep', 'رقاد'], isRevealed: false },
+      { rank: 4, title: 'يرسم أو يشخبط', emoji: '🖍️', points: 12, aliases: ['يرسم أو يشخبط', 'يرسم', 'يشخبط', 'يخربش', 'يشخط', 'يكتب بالورقه', 'يكتب', 'رسم'], isRevealed: false },
+      { rank: 5, title: 'ينظر للساعة', emoji: '⌚', points: 8, aliases: ['ينظر للساعة', 'ساعه', 'يطالع الساعه', 'يشوف الوقت', 'يترقب الوقت'], isRevealed: false },
+      { rank: 6, title: 'يسرح بخياله', emoji: '💭', points: 6, aliases: ['يسرح بخياله', 'يسرح', 'يفكر', 'يحلم', 'يسرح بفكره', 'يتخيل', 'احلام', 'تفكير'], isRevealed: false },
+      { rank: 7, title: 'يشرب قهوة أو شاي', emoji: '☕', points: 4, aliases: ['يشرب قهوة أو شاي', 'قهوه', 'شاي', 'يشرب قهوه', 'يشرب شاي', 'فنجان', 'يشرب', 'مشروب', 'كوفي', 'كافيه', 'coffee', 'قهوجي', 'شاهي', 'تي', 'tea'], isRevealed: false },
+      { rank: 8, title: 'يخرج بحجة مكالمة', emoji: '📞', points: 2, aliases: ['يخرج بحجة مكالمة', 'يخرج', 'مكالمه', 'يتصل', 'يرد على مكالمه', 'يطلع', 'يتظاهر بمكالمه', 'يطلع يتصل', 'يستأذن'], isRevealed: false },
+    ],
   },
-
-  // ========== QUESTION 8: تطبيقات يستخدمها الناس يومياً ==========
   {
     id: 'wdts-8',
     engineType: 'what-do-they-say',
-    title: 'اذكر تطبيق على الجوال يستخدمه الناس كل يوم؟',
-    category: 'تقنية وتكنولوجيا',
+    title: 'فاكهة يحبها الناس في الصيف؟',
+    category: 'طعام',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'واتساب',
-        emoji: '💬',
-        points: 45,
-        aliases: ['واتساب', 'واتس اب', 'واتس', 'الواتس', 'whatsapp', 'واتسب', 'وتساب'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'تيك توك',
-        emoji: '🎵',
-        points: 35,
-        aliases: ['تيك توك', 'تيكتوك', 'tiktok', 'التيك توك', 'تك توك'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'سناب شات',
-        emoji: '👻',
-        points: 28,
-        aliases: ['سناب شات', 'سناب', 'snapchat', 'السناب', 'سنابي', 'snap'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'إنستقرام',
-        emoji: '📸',
-        points: 22,
-        aliases: ['انستقرام', 'انستا', 'instagram', 'الانستا', 'انستغرام', 'انستجرام'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'يوتيوب',
-        emoji: '▶️',
-        points: 18,
-        aliases: ['يوتيوب', 'youtube', 'اليوتيوب', 'يوتوب'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'تويتر / إكس',
-        emoji: '🐦',
-        points: 15,
-        aliases: ['تويتر', 'twitter', 'اكس', 'x', 'التويتر', 'تويتري'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'هنقرستيشن / توصيل الطلبات',
-        emoji: '🛵',
-        points: 12,
-        aliases: ['هنقرستيشن', 'جاهز', 'مرسول', 'توصيل', 'ذا شفز', 'كريم', 'اوبر ايتس', 'طلبات'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'أبشر',
-        emoji: '🏛️',
-        points: 10,
-        aliases: ['ابشر', 'أبشر', 'توكلنا', 'نفاذ', 'تطبيقات حكومية'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'خرائط قوقل',
-        emoji: '🗺️',
-        points: 8,
-        aliases: ['خرائط قوقل', 'قوقل ماب', 'الخرائط', 'google maps', 'خرائط', 'الملاحة'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'تلقرام',
-        emoji: '✈️',
-        points: 7,
-        aliases: ['تلقرام', 'تليقرام', 'telegram', 'التلقرام', 'تلجرام'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'البطيخ', emoji: '🍉', points: 30, aliases: ['البطيخ', 'حبحب', 'بطيخه'], isRevealed: false },
+      { rank: 2, title: 'المانجو', emoji: '🥭', points: 22, aliases: ['المانجو', 'مانجا', 'مانجه', 'منجا'], isRevealed: false },
+      { rank: 3, title: 'العنب', emoji: '🍇', points: 16, aliases: ['العنب', 'عنبات', 'عنبه'], isRevealed: false },
+      { rank: 4, title: 'الخوخ', emoji: '🍑', points: 12, aliases: ['الخوخ', 'دراق', 'خوخه', 'خوخات'], isRevealed: false },
+      { rank: 5, title: 'الأناناس', emoji: '🍍', points: 8, aliases: ['الأناناس', 'اناناسه'], isRevealed: false },
+      { rank: 6, title: 'الفراولة', emoji: '🍓', points: 6, aliases: ['الفراولة', 'فريز', 'توت ارضي', 'strawberry'], isRevealed: false },
+      { rank: 7, title: 'الشمام', emoji: '🍈', points: 4, aliases: ['الشمام', 'شمامه', 'قاوون', 'كنتالوب'], isRevealed: false },
+      { rank: 8, title: 'الرمان', emoji: '🔴', points: 2, aliases: ['الرمان', 'رمانه'], isRevealed: false },
+    ],
   },
-
-  // ========== QUESTION 9: أشياء تذكرك بالطفولة ==========
   {
     id: 'wdts-9',
     engineType: 'what-do-they-say',
-    title: 'اذكر شيئاً يذكّرك بأيام الطفولة؟',
-    category: 'ذكريات واجتماعي',
+    title: 'أكثر شيء يخاف منه الناس؟',
+    category: 'مشاعر',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'ألعاب الحارة والشارع',
-        emoji: '⚽',
-        points: 45,
-        aliases: ['لعب الحارة', 'الحارة', 'الشارع', 'كورة', 'طقة', 'استغماية', 'سبع حجار', 'الغميضة', 'الحجلة', 'لعب بره', 'الملعب'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'بيت الجد والجدة',
-        emoji: '🏠',
-        points: 35,
-        aliases: ['بيت جدي', 'الجد', 'الجدة', 'جدي', 'جدتي', 'بيت الجد', 'بيت العائلة', 'دار الجد'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'البقالة والحلويات',
-        emoji: '🍬',
-        points: 28,
-        aliases: ['البقالة', 'بقالة', 'الدكان', 'حلاوة', 'حلويات', 'شيبس', 'بسكويت', 'ابو ريال', 'شبس'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'كرتون الأطفال',
-        emoji: '📺',
-        points: 22,
-        aliases: ['كرتون', 'الكرتون', 'سبيستون', 'ماجد', 'غرندايزر', 'كونان', 'دراغون بول', 'ابطال الديجيتال', 'توم وجيري', 'سالي'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'ألعاب الأتاري والبلايستيشن',
-        emoji: '🎮',
-        points: 18,
-        aliases: ['اتاري', 'بلايستيشن', 'سيقا', 'نينتندو', 'العاب الفيديو', 'بلاي ستيشن', 'سوبر ماريو', 'سوني'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'العيدية والعيد',
-        emoji: '🎉',
-        points: 15,
-        aliases: ['العيد', 'العيدية', 'عيدية', 'عيد الفطر', 'ملابس العيد', 'حق العيد'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'المدرسة والطابور الصباحي',
-        emoji: '🏫',
-        points: 12,
-        aliases: ['المدرسة', 'الطابور', 'الطابور الصباحي', 'الفسحة', 'المقصف', 'زملاء المدرسة', 'الباص'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'ركوب الدراجة / السيكل',
-        emoji: '🚲',
-        points: 10,
-        aliases: ['الدراجة', 'سيكل', 'السيكل', 'بسكليت', 'دراجة هوائية', 'عجلة'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'الآيسكريم والبوظة',
-        emoji: '🍦',
-        points: 8,
-        aliases: ['ايسكريم', 'بوظة', 'جيلاتي', 'ايس كريم', 'السندويتش الازرق', 'الحليب المثلج', 'ساندوتش ايسكريم'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'القصص والحكايات قبل النوم',
-        emoji: '📖',
-        points: 7,
-        aliases: ['قصص', 'القصص', 'حكايات', 'حواديت', 'قصة قبل النوم', 'كان يا مكان'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'الظلام', emoji: '🌑', points: 30, aliases: ['الظلام', 'العتمه', 'الليل', 'الظلمه'], isRevealed: false },
+      { rank: 2, title: 'الصراصير والحشرات', emoji: '🪳', points: 22, aliases: ['الصراصير والحشرات', 'صراصير', 'صرصور', 'حشرات', 'حشره', 'بق', 'دعسوقه'], isRevealed: false },
+      { rank: 3, title: 'الأماكن المرتفعة', emoji: '🏔️', points: 16, aliases: ['الأماكن المرتفعة', 'ارتفاع', 'المرتفعات', 'اماكن عاليه', 'ارتفاعات', 'سقوط', 'فوبيا ارتفاع'], isRevealed: false },
+      { rank: 4, title: 'الثعابين', emoji: '🐍', points: 12, aliases: ['الثعابين', 'ثعبان', 'افعى', 'الافاعي', 'حيه', 'حيات'], isRevealed: false },
+      { rank: 5, title: 'الموت', emoji: '⚰️', points: 8, aliases: ['الموت', 'الوفاه', 'فقدان الاهل', 'ضياع', 'الموت وفقد الاحبه', 'الفقد'], isRevealed: false },
+      { rank: 6, title: 'الفقر', emoji: '💸', points: 6, aliases: ['الفقر', 'الدين', 'الفلس', 'الديون', 'قلة المال', 'الافلاس', 'ما فيه فلوس'], isRevealed: false },
+      { rank: 7, title: 'الكلاب', emoji: '🐕', points: 4, aliases: ['الكلاب', 'كلب', 'نباح'], isRevealed: false },
+      { rank: 8, title: 'المقابر والجن', emoji: '👻', points: 2, aliases: ['المقابر والجن', 'جن', 'مقبره', 'المقابر', 'شبح', 'اشباح', 'عفاريت', 'عفريت', 'اشباح وجن'], isRevealed: false },
+    ],
   },
-
-  // ========== QUESTION 10: ماركات سيارات منتشرة في السعودية ==========
   {
     id: 'wdts-10',
     engineType: 'what-do-they-say',
-    title: 'اذكر ماركة سيارة منتشرة في شوارع السعودية؟',
-    category: 'سيارات ومواصلات',
+    title: 'رياضة يحب الناس مشاهدتها في التلفزيون؟',
+    category: 'رياضة',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'تويوتا',
-        emoji: '🚗',
-        points: 45,
-        aliases: ['تويوتا', 'toyota', 'كامري', 'هايلكس', 'لاندكروزر', 'كورولا', 'يارس', 'افالون', 'شاص', 'ربع'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'هيونداي',
-        emoji: '🚙',
-        points: 35,
-        aliases: ['هيونداي', 'hyundai', 'هونداي', 'اكسنت', 'النترا', 'سوناتا', 'توسان', 'كريتا'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'شيفروليه / جمس',
-        emoji: '🏎️',
-        points: 28,
-        aliases: ['شيفروليه', 'شفروليه', 'جمس', 'chevrolet', 'gmc', 'تاهو', 'يوكن', 'سلفرادو', 'سوبربان', 'كابرس'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'فورد',
-        emoji: '🛻',
-        points: 22,
-        aliases: ['فورد', 'ford', 'اكسبلورر', 'اكسبدشن', 'فكتوريا', 'توروس', 'ايدج'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'نيسان',
-        emoji: '🚘',
-        points: 18,
-        aliases: ['نيسان', 'nissan', 'باترول', 'ددسن', 'صني', 'التيما', 'ماكسيما', 'اكستيرا'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'مرسيدس',
-        emoji: '✨',
-        points: 15,
-        aliases: ['مرسيدس', 'mercedes', 'بنز', 'مرسيدس بنز', 'اس كلاس', 'سي كلاس'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'بي ام دبليو',
-        emoji: '🏁',
-        points: 12,
-        aliases: ['بي ام', 'bmw', 'بي ام دبليو', 'بمو', 'البي ام'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'لكزس',
-        emoji: '💎',
-        points: 10,
-        aliases: ['لكزس', 'lexus', 'اي اس', 'ال اس', 'جي اكس'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'كيا',
-        emoji: '🚐',
-        points: 8,
-        aliases: ['كيا', 'kia', 'سيراتو', 'اوبتيما', 'سبورتاج', 'ريو'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'جيب / دودج',
-        emoji: '🏔️',
-        points: 7,
-        aliases: ['جيب', 'jeep', 'دودج', 'dodge', 'رانجلر', 'شارجر', 'تشالنجر', 'تشيروكي'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'كرة القدم', emoji: '⚽', points: 30, aliases: ['كرة القدم', 'كوره', 'فتبول', 'football', 'القدم'], isRevealed: false },
+      { rank: 2, title: 'كرة السلة', emoji: '🏀', points: 22, aliases: ['كرة السلة', 'سله', 'باسكت', 'nba', 'بسكت بول'], isRevealed: false },
+      { rank: 3, title: 'المصارعة', emoji: '🤼', points: 16, aliases: ['المصارعة', 'دبليو دبليو اي', 'wwe', 'رسلنق', 'المصارعة الحرة'], isRevealed: false },
+      { rank: 4, title: 'سباق السيارات', emoji: '🏎️', points: 12, aliases: ['سباق السيارات', 'فورمولا', 'فورمولا وان', 'f1', 'سباقات', 'رالي', 'سباق'], isRevealed: false },
+      { rank: 5, title: 'التنس', emoji: '🎾', points: 8, aliases: ['التنس', 'كره المضرب', 'تنس ارضي'], isRevealed: false },
+      { rank: 6, title: 'الملاكمة', emoji: '🥊', points: 6, aliases: ['الملاكمة', 'بوكسينغ', 'بوكس', 'boxing'], isRevealed: false },
+      { rank: 7, title: 'الكرة الطائرة', emoji: '🏐', points: 4, aliases: ['الكرة الطائرة', 'طائره', 'فولي بول'], isRevealed: false },
+      { rank: 8, title: 'سباق الهجن والخيل', emoji: '🐪', points: 2, aliases: ['سباق الهجن والخيل', 'هجن', 'سباق الهجن', 'خيل', 'سباق الخيل', 'فروسيه', 'الجمال', 'سباق الجمال'], isRevealed: false },
+    ],
   },
-
-  // ========== QUESTION 11: لاعب كرة قدم سعودي مشهور ==========
   {
     id: 'wdts-11',
     engineType: 'what-do-they-say',
-    title: 'اذكر لاعب كرة قدم سعودي يعرفه أغلب الناس؟',
-    category: 'رياضة وكرة قدم',
+    title: 'شيء تلقاه في ثلاجة كل بيت؟',
+    category: 'بيت',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'ماجد عبدالله',
-        emoji: '⭐',
-        points: 45,
-        aliases: ['ماجد عبدالله', 'ماجد', 'ماجد عبد الله', 'الاسطورة', 'اسطورة الكرة السعودية'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'سامي الجابر',
-        emoji: '🌟',
-        points: 35,
-        aliases: ['سامي الجابر', 'سامي', 'الجابر', 'صاروخ'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'ياسر القحطاني',
-        emoji: '🦅',
-        points: 28,
-        aliases: ['ياسر القحطاني', 'ياسر', 'القحطاني', 'ابو قحط', 'سنايبر'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'سعيد العويران',
-        emoji: '🎯',
-        points: 22,
-        aliases: ['سعيد العويران', 'العويران', 'سعيد', 'هدف العويران', 'الهدف التاريخي'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'نواف التمياط',
-        emoji: '💫',
-        points: 18,
-        aliases: ['نواف التمياط', 'نواف', 'التمياط', 'ابو نواف'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'محمد الدعيع',
-        emoji: '🧤',
-        points: 15,
-        aliases: ['محمد الدعيع', 'الدعيع', 'حارس المنتخب'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'فهد الهريفي',
-        emoji: '🔥',
-        points: 12,
-        aliases: ['فهد الهريفي', 'الهريفي', 'فهد', 'شبح الحارة'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'سالم الدوسري',
-        emoji: '🇸🇦',
-        points: 10,
-        aliases: ['سالم الدوسري', 'سالم', 'الدوسري', 'ابو سالم'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'محمد كنو',
-        emoji: '👟',
-        points: 8,
-        aliases: ['محمد كنو', 'كنو'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'يوسف الثنيان',
-        emoji: '🏆',
-        points: 7,
-        aliases: ['يوسف الثنيان', 'الثنيان', 'يوسف'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'الماء', emoji: '💧', points: 30, aliases: ['الماء', 'ماي', 'مويه', 'قارورة ماء', 'مياه', 'قوارير'], isRevealed: false },
+      { rank: 2, title: 'البيض', emoji: '🥚', points: 22, aliases: ['البيض', 'بيضات', 'علبة بيض'], isRevealed: false },
+      { rank: 3, title: 'الحليب واللبن', emoji: '🥛', points: 16, aliases: ['الحليب واللبن', 'حليب', 'لبن', 'لبن زبادي', 'روب', 'زبادي', 'milk'], isRevealed: false },
+      { rank: 4, title: 'الخضار', emoji: '🥬', points: 12, aliases: ['الخضار', 'خضروات', 'خس', 'طماطم', 'خيار', 'بصل'], isRevealed: false },
+      { rank: 5, title: 'الصلصات والكاتشب', emoji: '🍅', points: 8, aliases: ['الصلصات والكاتشب', 'كاتشب', 'مايونيز', 'صلصه', 'صوص', 'صلصات', 'صوصات', 'شطه'], isRevealed: false },
+      { rank: 6, title: 'العصائر', emoji: '🧃', points: 6, aliases: ['العصائر', 'عصير', 'عصير برتقال', 'جوس', 'عصاير علب', 'juice'], isRevealed: false },
+      { rank: 7, title: 'الجبن', emoji: '🧀', points: 4, aliases: ['الجبن', 'جبنه', 'قشطه', 'جبنه مثلثات', 'شيدر'], isRevealed: false },
+      { rank: 8, title: 'المخللات', emoji: '🥒', points: 2, aliases: ['المخللات', 'مخلل', 'خيار مخلل', 'مخلله'], isRevealed: false },
+    ],
   },
-
-  // ========== QUESTION 12: أشياء يفعلها الناس في الزواجات ==========
   {
     id: 'wdts-12',
     engineType: 'what-do-they-say',
-    title: 'اذكر شيئاً يفعله الناس عادةً في حفلات الزواج؟',
-    category: 'مناسبات واجتماعي',
+    title: 'شيء تسويه لما ينقطع النت؟',
+    category: 'تقنية',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'الرقص والتمايل',
-        emoji: '💃',
-        points: 45,
-        aliases: ['الرقص', 'يرقصون', 'رقص', 'العرضة', 'الدحة', 'المزمار', 'يخبطون', 'يطربون', 'الشيلة'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'التصوير والسنابات',
-        emoji: '📱',
-        points: 35,
-        aliases: ['التصوير', 'يصورون', 'سنابات', 'سناب', 'السيلفي', 'فيديو', 'صور', 'تصوير'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'الأكل والعشاء',
-        emoji: '🍖',
-        points: 28,
-        aliases: ['الاكل', 'العشاء', 'الذبايح', 'الرز', 'الكبسة', 'البوفيه', 'اكل', 'ياكلون', 'المندي'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'السلام على العريس وأهله',
-        emoji: '🤝',
-        points: 22,
-        aliases: ['السلام', 'يسلمون', 'المباركة', 'مبروك', 'الف مبروك', 'التهنئة', 'يباركون', 'السلام على العريس'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'لبس البشت أو الثوب الجديد',
-        emoji: '👔',
-        points: 18,
-        aliases: ['البشت', 'بشت', 'الثوب', 'ثوب جديد', 'الشماغ', 'يتأنقون', 'تفصيل', 'ثوب مكوي'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'التطييب والعطور',
-        emoji: '🌸',
-        points: 15,
-        aliases: ['العطر', 'عطر', 'التطييب', 'بخور', 'عود', 'البخور', 'المسك', 'دهن عود'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'شرب القهوة والشاي',
-        emoji: '☕',
-        points: 12,
-        aliases: ['القهوة', 'الشاي', 'قهوة', 'شاي', 'الضيافة', 'يشربون', 'فناجيل'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'المعاريس يطلعون على المسرح',
-        emoji: '🎤',
-        points: 10,
-        aliases: ['المسرح', 'المنصة', 'الكوشة', 'فرقة', 'الفرقة', 'الطبال', 'زفة', 'الزفة'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'إعطاء العريس فلوس (النقطة)',
-        emoji: '💰',
-        points: 8,
-        aliases: ['النقطة', 'فلوس', 'هدية', 'نقطة', 'المعاريس', 'ينقطون', 'كاش'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'الطلعة بدري / التسحب من العرس',
-        emoji: '🚪',
-        points: 7,
-        aliases: ['الطلعة بدري', 'يطلعون بدري', 'التسحب', 'يمشون', 'يسحبون', 'مشوا بدري', 'قبل العشاء'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'أعيد تشغيل الراوتر', emoji: '📡', points: 30, aliases: ['أعيد تشغيل الراوتر', 'راوتر', 'اطفي الراوتر', 'اطفيه واشغله', 'اطفي النت', 'اعيد تشغيل النت', 'اعيد التشغيل'], isRevealed: false },
+      { rank: 2, title: 'أتصل بخدمة العملاء', emoji: '☎️', points: 22, aliases: ['أتصل بخدمة العملاء', 'اتصل', 'خدمة العملاء', 'اتصل بالشركه', 'اتصل على 900', 'اكلم الشركه', 'اكلم شركة الاتصالات', 'بلغ', 'اتصل بالمزود'], isRevealed: false },
+      { rank: 3, title: 'أشغّل بيانات الجوال', emoji: '📶', points: 16, aliases: ['أشغّل بيانات الجوال', 'بيانات', 'بيانات الجوال', 'هوتسبوت', 'اشغل بيانات', 'نت الجوال', 'داتا', 'شبكة الجوال', 'اشغل هوت سبوت', 'هوت سبوت'], isRevealed: false },
+      { rank: 4, title: 'أنام', emoji: '😴', points: 12, aliases: ['أنام', 'نوم', 'اروح انام', 'اتنوم', 'ارقد', 'انعس', 'sleep', 'رقاد'], isRevealed: false },
+      { rank: 5, title: 'أخرج من البيت', emoji: '🚶', points: 8, aliases: ['أخرج من البيت', 'اطلع', 'اخرج', 'اروح مكان', 'اروح لاهلي', 'اطلع برا', 'اروح كوفي', 'اروح كافيه', 'اطلع للكوفي'], isRevealed: false },
+      { rank: 6, title: 'أعصّب وأتضايق', emoji: '😡', points: 6, aliases: ['أعصّب وأتضايق', 'اعصب', 'اتضايق', 'ازعل', 'ازهق', 'اتعصب', 'اسب', 'اصارخ', 'اغضب'], isRevealed: false },
+      { rank: 7, title: 'أقرأ أو أسوي شغلة غير النت', emoji: '📖', points: 4, aliases: ['أقرأ أو أسوي شغلة غير النت', 'اقرا', 'اقرا كتاب', 'اتفرج على تلفزيون', 'اتفرج', 'اسوي شي ثاني', 'العب بلايستيشن', 'اشوف التلفزيون'], isRevealed: false },
+      { rank: 8, title: 'أشيك على الجيران', emoji: '🏘️', points: 2, aliases: ['أشيك على الجيران', 'جيراني', 'اسال الجيران', 'اشوف جيراني', 'هل النت مقطوع عند غيري', 'اشوف الجيران'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-13',
     engineType: 'what-do-they-say',
-    title: 'اذكر شيئاً يفعله السائقون عندما يقفون في زحمة السير؟',
-    category: 'عادات ويوميات',
+    title: 'حيوان أليف يربيه الناس في البيت؟',
+    category: 'حيوانات',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'الجوال وتصفح التطبيقات',
-        emoji: '📱',
-        points: 45,
-        aliases: ['الجوال', 'جوال', 'تلفون', 'واتساب', 'سناب', 'تيك توك', 'تصفح', 'انستقرام', 'تويتر', 'اكس', 'الرسائل', 'يشوف الجوال'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'تشغيل الموسيقى / البودكاست / الراديو',
-        emoji: '🎵',
-        points: 35,
-        aliases: ['اغاني', 'اغنية', 'شيلات', 'شيلة', 'بودكاست', 'الراديو', 'راديو', 'موسيقى', 'قران', 'سماع', 'يسمع', 'الصوت'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'التعديل في المراية (الشماغ / المكياج)',
-        emoji: '🪞',
-        points: 28,
-        aliases: ['المراية', 'يعدل شماغه', 'الشماغ', 'العقال', 'المكياج', 'تعدل شعرها', 'المرايا', 'يشوف شكله', 'مكياج', 'رووج'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'شرب القهوة أو الماء أو الأكل',
-        emoji: '☕',
-        points: 22,
-        aliases: ['القهوة', 'قهوة', 'كوفي', 'شاي', 'يشرب موية', 'موية', 'ماء', 'اكل', 'سناك', 'ياكل', 'شرب', 'شوكولاته'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'التلفت ومراقبة السيارات المجاورة',
-        emoji: '👀',
-        points: 18,
-        aliases: ['يطالع الناس', 'يشوف السيارات', 'التلفت', 'يناظر', 'يشوف اللي جنبه', 'مراقبة الناس', 'يطالع', 'الفضول'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'استخدام بوري السيارة (المنبه)',
-        emoji: '📢',
-        points: 15,
-        aliases: ['البوري', 'بوري', 'الهرن', 'هرن', 'يدق بوري', 'تنبيه', 'ازعاج', 'يضرب بوري', 'كلاكس'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'التدخين أو الفيب',
-        emoji: '🚬',
-        points: 12,
-        aliases: ['دخان', 'يدخن', 'سجائر', 'فيب', 'شيشة الكترونية', 'شيشة', 'سيجارة'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'التثاؤب أو الاسترخاء والتمدد',
-        emoji: '🥱',
-        points: 10,
-        aliases: ['يتثاوب', 'تثاؤب', 'يتمدد', 'ينعس', 'النوم', 'يريح', 'يتكاسل', 'استرخاء'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'فتح النافذة / الشباك',
-        emoji: '🪟',
-        points: 8,
-        aliases: ['يفتح الشباك', 'القزاز', 'النافذة', 'ينزل القزاز', 'شباك', 'هواء', 'يشم هواء'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'محاولة التجاوز وتغيير المسار',
-        emoji: '🚗',
-        points: 7,
-        aliases: ['يسقط', 'يغير مسار', 'تغيير المسار', 'يدور مخرج', 'يسقط على السيارات', 'تجاوز', 'يلف', 'يحاول يهرب'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'القطة', emoji: '🐱', points: 30, aliases: ['القطة', 'قطط', 'هره', 'بسه'], isRevealed: false },
+      { rank: 2, title: 'الببغاء', emoji: '🦜', points: 22, aliases: ['الببغاء', 'ببغا', 'طير ببغاء', 'كوكتيل', 'طيور الحب'], isRevealed: false },
+      { rank: 3, title: 'الكلب', emoji: '🐕', points: 16, aliases: ['الكلب', 'كلاب', 'كلبي', 'كلب منزلي'], isRevealed: false },
+      { rank: 4, title: 'السمك', emoji: '🐠', points: 12, aliases: ['السمك', 'اسماك', 'سمكه', 'حوض سمك', 'سمك زينه', 'اسماك زينه'], isRevealed: false },
+      { rank: 5, title: 'الأرنب', emoji: '🐇', points: 8, aliases: ['الأرنب', 'ارانب', 'ارنب منزلي'], isRevealed: false },
+      { rank: 6, title: 'السلحفاة', emoji: '🐢', points: 6, aliases: ['السلحفاة', 'سلاحف', 'سلحفا'], isRevealed: false },
+      { rank: 7, title: 'الصقر', emoji: '🦅', points: 4, aliases: ['الصقر', 'صقور', 'شاهين', 'حر', 'صقر حر'], isRevealed: false },
+      { rank: 8, title: 'الهامستر', emoji: '🐹', points: 2, aliases: ['الهامستر', 'فار', 'جرذ', 'هامستر منزلي'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-14',
     engineType: 'what-do-they-say',
-    title: 'عذر مشهور يقوله الشخص إذا تأخر عن موعد أو دوام؟',
-    category: 'مواقف وطرف',
+    title: 'شيء يشتريه الناس بكثرة في رمضان؟',
+    category: 'رمضان',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'زحمة الطريق والشارع',
-        emoji: '🚗',
-        points: 45,
-        aliases: ['الزحمة', 'زحمة', 'زحمة الشارع', 'زحمة الطريق', 'الشارع واقف', 'خط زحمة', 'حادث بالطريق', 'الدائري واقف'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'راحت علي نومة / ما رن المنبه',
-        emoji: '⏰',
-        points: 35,
-        aliases: ['راحت علي نومة', 'المنبه', 'ما دق المنبه', 'نمت', 'نومة', 'ما صحيت', 'ما سمعت المنبه', 'النوم', 'كنت نايم'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'ما لقيت موقف للسيارة',
-        emoji: '🅿️',
-        points: 28,
-        aliases: ['الموقف', 'مواقف', 'مافي موقف', 'ادور موقف', 'زحمة مواقف', 'المواقف فل', 'ما حصلت موقف', 'موقف'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'عطل أو بنشر في السيارة',
-        emoji: '🔧',
-        points: 22,
-        aliases: ['بنشر', 'السيارة خربت', 'السيارة ما اشتغلت', 'البطارية', 'عطل', 'كفر', 'بنشرت', 'حرارة السيارة'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'ظرف عائلي مفاجئ',
-        emoji: '👨‍👩‍👧',
-        points: 18,
-        aliases: ['ظرف عائلي', 'الاهل', 'ظرف طارئ', 'مشوار عائلي', 'وديت الاهل', 'الوالدة', 'الوالد', 'ظروف', 'شغل عائلي'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'كنت تعبان أو مريض',
-        emoji: '🤒',
-        points: 15,
-        aliases: ['تعبان', 'مريض', 'تعب', 'المستشفى', 'مستوصف', 'صداع', 'بطني يعورني', 'سخونة', 'كنت تعبان'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'نسيت الأغراض / المفاتيح ورجعت',
-        emoji: '🔑',
-        points: 12,
-        aliases: ['نسيت المفتاح', 'المفاتيح', 'نسيت الجوال', 'نسيت اغراضي', 'رجعت البيت', 'نسيت المحفظة', 'نسيت اللابتوب'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'إشارة حمراء أو تفتيش أمني',
-        emoji: '🚦',
-        points: 10,
-        aliases: ['اشارة', 'الاشارات', 'تفتيش', 'نقطة تفتيش', 'المرور', 'ساهر', 'وقفني المرور', 'طابور الاشارة'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'كنت في مكالمة أو اجتماع مهم',
-        emoji: '📞',
-        points: 8,
-        aliases: ['مكالمة', 'اجتماع', 'اتصال مهم', 'مكالمة عمل', 'المدير كلمني', 'مكالمة طويلة', 'مكالمه'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'ضيعت الطريق / اللوكيشن غلط',
-        emoji: '🗺️',
-        points: 7,
-        aliases: ['ضيعت', 'اللوكيشن غلط', 'الماب', 'قوقل ماب وداني غلط', 'ضيعت الوصف', 'ما دليت المكان', 'الشارع مقفل'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'التمر', emoji: '🌴', points: 30, aliases: ['التمر', 'تمور', 'سكري', 'تمر سكري', 'تمر خلاص', 'تمرات', 'dates'], isRevealed: false },
+      { rank: 2, title: 'السمبوسة', emoji: '🥟', points: 22, aliases: ['السمبوسة', 'سمبوسه جبن', 'سمبوسه لحم', 'سموسه', 'سمبوسات'], isRevealed: false },
+      { rank: 3, title: 'الشوربة والشعير', emoji: '🥣', points: 16, aliases: ['الشوربة والشعير', 'شوربه', 'شعير', 'حريره', 'شوربه ياميش'], isRevealed: false },
+      { rank: 4, title: 'العصائر والمشروبات', emoji: '🥤', points: 12, aliases: ['العصائر والمشروبات', 'عصير', 'عصاير', 'قمر الدين', 'فيمتو', 'تمر هندي', 'مشروبات', 'لبن', 'سوبيا', 'جلاب', 'جوس', 'juice'], isRevealed: false },
+      { rank: 5, title: 'القهوة', emoji: '☕', points: 8, aliases: ['القهوة', 'قهوه عربيه', 'بن', 'هيل', 'كوفي', 'كافيه', 'coffee', 'قهوجي'], isRevealed: false },
+      { rank: 6, title: 'اللحم والدجاج', emoji: '🍗', points: 6, aliases: ['اللحم والدجاج', 'لحم', 'دجاج', 'لحمه', 'لحوم', 'دجاجه', 'فراخ', 'فروج'], isRevealed: false },
+      { rank: 7, title: 'الحلويات', emoji: '🍰', points: 4, aliases: ['الحلويات', 'قطايف', 'كنافه', 'لقيمات', 'حلا', 'كيك', 'بسبوسه', 'حلى رمضان'], isRevealed: false },
+      { rank: 8, title: 'الأرز', emoji: '🍚', points: 2, aliases: ['الأرز', 'رز', 'ارز بسمتي', 'رز بسمتي'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-15',
     engineType: 'what-do-they-say',
-    title: 'أكلة أو مشروب شعبي يشتهر به الشتاء والجمعات؟',
-    category: 'طعام ومأكولات',
+    title: 'شيء تاكله في العشاء بسرعة؟',
+    category: 'طعام',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'الحنيني',
-        emoji: '🍯',
-        points: 45,
-        aliases: ['الحنيني', 'حنيني', 'حنيني بالتمر', 'الحنيني بالزبدة', 'الحنيني القصيمي'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'المرقوق والقرصان',
-        emoji: '🍲',
-        points: 35,
-        aliases: ['مرقوق', 'المرقوق', 'قرصان', 'القرصان', 'مرقوق باللحم', 'قرصان بالخضار', 'مطازيز', 'المطازيز'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'السليق الطائفي',
-        emoji: '🍚',
-        points: 28,
-        aliases: ['سليق', 'السليق', 'سليق طائفي', 'سليق بالدجاج', 'سليق باللحم', 'سليق بالحليب'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'الكستناء (أبو فروة)',
-        emoji: '🌰',
-        points: 22,
-        aliases: ['ابو فروة', 'كستناء', 'ابوفروة', 'الكستناء', 'كستنا', 'ابو فروه', 'شوي ابو فروة'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'شاي الكرك والزنجبيل والحليب',
-        emoji: '☕',
-        points: 18,
-        aliases: ['كرك', 'الكرك', 'شاي كرك', 'حليب زنجبيل', 'زنجبيل', 'شاي بالزنجبيل', 'حليب بالزعفران', 'حليب بالهيل'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'الجريش',
-        emoji: '🥣',
-        points: 15,
-        aliases: ['جريش', 'الجريش', 'جريش احمر', 'جريش ابيض', 'الجريش الكويتي', 'الجريش النجدي'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'القشد الملكي',
-        emoji: '🍮',
-        points: 12,
-        aliases: ['قشد', 'القشد', 'قشد بالتمر', 'قشد بالبسكوت', 'القشطة', 'عفوسة'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'الكبسة والمظبي على الحطب',
-        emoji: '🍗',
-        points: 10,
-        aliases: ['كبسة', 'الكبسة', 'مظبي', 'مندي', 'مضغوط', 'كبسة حاشي', 'كبسة لحم', 'رز ولحم'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'المصابيب والمراصيع',
-        emoji: '🥞',
-        points: 8,
-        aliases: ['مصابيب', 'المصابيب', 'مراصيع', 'المراصيع', 'بان كيك شعبي', 'مصابيب بالعسل', 'مصابيب بالسمن'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'شوربة الشوفان / العدس الساخنة',
-        emoji: '🥣',
-        points: 7,
-        aliases: ['شوربة', 'الشوربة', 'شوربة عدس', 'شوربة شوفان', 'شوربة كويكر', 'شوربة لحم', 'شوربه'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'ساندويتش', emoji: '🥪', points: 30, aliases: ['ساندويتش', 'سندويتش', 'ساندوتش', 'سندوتش', 'ساندويتشات', 'برجر', 'توست', 'سندويش', 'شاورما', 'burger', 'همبرغر', 'هامبرجر'], isRevealed: false },
+      { rank: 2, title: 'إندومي', emoji: '🍜', points: 22, aliases: ['إندومي', 'نودلز', 'شعيريه', 'indomie', 'معكرونه سريعه'], isRevealed: false },
+      { rank: 3, title: 'بيض', emoji: '🍳', points: 16, aliases: ['بيض', 'بيضتين', 'بيض مقلي', 'اوملت', 'بيض مسلوق', 'بيضه'], isRevealed: false },
+      { rank: 4, title: 'شيبس وبسكويت', emoji: '🥨', points: 12, aliases: ['شيبس وبسكويت', 'شيبس', 'بسكويت', 'بطاطس', 'بطاطس شيبس', 'سناكس', 'بسكوت', 'مقرمشات', 'كورن فلكس', 'فرايز', 'fries', 'بطاطا'], isRevealed: false },
+      { rank: 5, title: 'فول وحمص', emoji: '🫘', points: 8, aliases: ['فول وحمص', 'فول', 'حمص', 'حمص مسبحه', 'فول مدمس', 'مسبحه', 'فتة', 'تسالي'], isRevealed: false },
+      { rank: 6, title: 'زبادي وجبن', emoji: '🧀', points: 6, aliases: ['زبادي وجبن', 'زبادي', 'لبن', 'جبن', 'لبنه', 'جبنة', 'حليب', 'روب', 'جبن وخبز', 'milk'], isRevealed: false },
+      { rank: 7, title: 'تمر وحليب', emoji: '🥛', points: 4, aliases: ['تمر وحليب', 'تمر', 'حليب وتمر', 'تمرات', 'تمور', 'dates'], isRevealed: false },
+      { rank: 8, title: 'بقايا الغداء', emoji: '🍛', points: 2, aliases: ['بقايا الغداء', 'بقايا', 'اكل البارح', 'فضلات الغداء', 'اللي باقي', 'بقايا الغدا', 'بقايا الاكل', 'اكل باقي'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-16',
     engineType: 'what-do-they-say',
-    title: 'مكان يذهب إليه الناس لتغيير جو في عطلة نهاية الأسبوع (الويكند)؟',
-    category: 'أماكن وترفيه',
+    title: 'شيء يتخانق عليه الإخوان في البيت؟',
+    category: 'بيت',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'الكافيهات والمقاهي',
-        emoji: '☕',
-        points: 45,
-        aliases: ['كافيه', 'كوفي', 'الكافيهات', 'المقاهي', 'قهوة', 'كافيهات', 'مقهى', 'كوفيهات'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'المطاعم والعشاء',
-        emoji: '🍔',
-        points: 35,
-        aliases: ['المطاعم', 'مطعم', 'عشاء', 'غداء', 'بوفيه', 'مطاعم', 'مطعم جديد', 'البرقر'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'المولات والأسواق',
-        emoji: '🛍️',
-        points: 28,
-        aliases: ['المول', 'مول', 'السوق', 'المولات', 'الاسواق', 'تسوق', 'بوليفارد', 'رد سي', 'النخيل مول'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'البر والكشتة والمخيمات',
-        emoji: '⛺',
-        points: 22,
-        aliases: ['البر', 'كشتة', 'كشته', 'مخيم', 'المخيم', 'الطعوس', 'الثمامة', 'رحله برية', 'الصحراء'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'البحر والكورنيش والشاطئ',
-        emoji: '🌊',
-        points: 18,
-        aliases: ['البحر', 'بحر', 'الكورنيش', 'كورنيش', 'الشاطئ', 'شاطئ', 'واجهة بحرية', 'الهاف مون', 'شاطئ الغروب'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'الشاليهات والاستراحات',
-        emoji: '🏡',
-        points: 15,
-        aliases: ['شاليه', 'الشاليه', 'استراحة', 'الاستراحة', 'شاليهات', 'استراحات', 'مزرعة', 'المزرعة', 'مسبح'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'السينما والأفلام',
-        emoji: '🎬',
-        points: 12,
-        aliases: ['سينما', 'السينما', 'فلم', 'فيلم', 'افلام', 'فوكس سينما', 'موفيز', 'صالات السينما'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'الحدائق العامة والمنتزهات',
-        emoji: '🌳',
-        points: 10,
-        aliases: ['حديقة', 'الحديقة', 'منتزه', 'المنتزه', 'حدائق', 'الممشى', 'ممشى', 'حديقة الملك عبدالله'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'بيت الأهل والجمعة العائلية',
-        emoji: '👨‍👩‍👧‍👦',
-        points: 8,
-        aliases: ['بيت الاهل', 'بيت الجد', 'الاهل', 'جمعة الاهل', 'بيت ابوي', 'بيت امي', 'العائلة', 'الجمعة'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'السفر لمدينة ثانية (سياحة محلية)',
-        emoji: '✈️',
-        points: 7,
-        aliases: ['سفر', 'السفر', 'الشرقية', 'جدة', 'الرياض', 'ابها', 'العلا', 'الطائف', 'طيارة', 'سياحة'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'الريموت', emoji: '📺', points: 30, aliases: ['الريموت', 'التلفزيون', 'التحكم', 'ريموت التلفزيون', 'التلفاز', 'الريمونت'], isRevealed: false },
+      { rank: 2, title: 'الجوال', emoji: '📱', points: 22, aliases: ['الجوال', 'تلفون', 'الجهاز', 'الايباد', 'التابلت', 'موبايل', 'هاتف', 'phone', 'mobile', 'تليفون'], isRevealed: false },
+      { rank: 3, title: 'الأكل', emoji: '🍕', points: 16, aliases: ['الأكل', 'الاكله', 'اخر قطعه', 'القطعه الاخيره', 'اخر حبه', 'اللحم', 'الاكله الاخيره'], isRevealed: false },
+      { rank: 4, title: 'الغرفة والسرير', emoji: '🛏️', points: 12, aliases: ['الغرفة والسرير', 'غرفه', 'سرير', 'المكان', 'الغرف', 'غرفة النوم', 'المخدة'], isRevealed: false },
+      { rank: 5, title: 'الألعاب والبلايستيشن', emoji: '🎮', points: 8, aliases: ['الألعاب والبلايستيشن', 'بلايستيشن', 'الالعاب', 'بلاي', 'بس 5', 'العاب الفيديو', 'الاكس بوكس', 'دور', 'play'], isRevealed: false },
+      { rank: 6, title: 'الحمام', emoji: '🚽', points: 6, aliases: ['الحمام', 'دورة المياه', 'الدور بالحمام', 'المرحاض'], isRevealed: false },
+      { rank: 7, title: 'الكرسي والمكان', emoji: '🪑', points: 4, aliases: ['الكرسي والمكان', 'كرسي', 'الكنب', 'الكنبه', 'الجلسه', 'الصاله', 'مكاني'], isRevealed: false },
+      { rank: 8, title: 'الشاحن', emoji: '🔌', points: 2, aliases: ['الشاحن', 'شاحني', 'الكيبل', 'الشحن', 'كابل'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-17',
     engineType: 'what-do-they-say',
-    title: 'شيء ينساه الناس كثيراً في الفندق أو أثناء السفر؟',
-    category: 'سفر ويوميات',
+    title: 'شيء يسويه الناس عند البحر؟',
+    category: 'ترفيه',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'شاحن الجوال وسلك الشاحن',
-        emoji: '🔌',
-        points: 45,
-        aliases: ['الشاحن', 'شاحن', 'سلك الشاحن', 'شاحن الجوال', 'فيش', 'توصيلة', 'الفيش', 'راس الشاحن', 'سلك'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'النظارة الشمسية أو الطبية',
-        emoji: '🕶️',
-        points: 35,
-        aliases: ['النظارة', 'نظارة', 'نظارات', 'النظارة الشمسية', 'نظارة شمسية', 'نظارة طبية', 'نظارتي'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'الملابس في الدولاب أو الحمام',
-        emoji: '👕',
-        points: 28,
-        aliases: ['الملابس', 'ملابس', 'ثوب', 'جاكيت', 'قميص', 'بجامة', 'فستان', 'الملابس بالدولاب', 'الشماغ'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'فرشاة ومعجون الأسنان',
-        emoji: '🪥',
-        points: 22,
-        aliases: ['فرشاة الاسنان', 'فرشة اسنان', 'معجون', 'المعجون', 'فرشة', 'فرشاة', 'ادوات الحمام'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'العطر ومستحضرات التجميل',
-        emoji: '🧴',
-        points: 18,
-        aliases: ['العطر', 'عطر', 'المكياج', 'مكياج', 'كريم', 'شامبو', 'عطور', 'لوشن', 'مستحضرات'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'ساعة اليد والمجوهرات',
-        emoji: '⌚',
-        points: 15,
-        aliases: ['الساعة', 'ساعة', 'خاتم', 'سلسال', 'ذهب', 'اكسسوارات', 'مجوهرات', 'حلق', 'اسوارة'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'سماعات الأذن (إيربودز)',
-        emoji: '🎧',
-        points: 12,
-        aliases: ['سماعات', 'السماعة', 'سماعة', 'ايربودز', 'airpods', 'سماعات البلوتوث', 'سماعة اذن'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'كرت الغرفة أو المفاتيح',
-        emoji: '💳',
-        points: 10,
-        aliases: ['كرت الغرفة', 'المفتاح', 'بطاقة الغرفة', 'الكرت', 'مفتاح الغرفة', 'كرت الفندق', 'مفاتيح'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'الجوازات والوثائق والمحفظة',
-        emoji: '🛂',
-        points: 8,
-        aliases: ['الجواز', 'جواز السفر', 'المحفظة', 'بطاقات', 'الهوية', 'الاوراق', 'وثائق', 'الباسبور'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'مخدة أو وسادة السفر',
-        emoji: '🛋️',
-        points: 7,
-        aliases: ['المخدة', 'مخدة', 'وسادة', 'مخدة الرقبة', 'بطانية', 'مفرش'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'السباحة', emoji: '🏊', points: 30, aliases: ['السباحة', 'نسبح', 'يسبح', 'الغوص', 'نزول البحر', 'يسبحون'], isRevealed: false },
+      { rank: 2, title: 'الشواء', emoji: '🍖', points: 22, aliases: ['الشواء', 'شوي', 'شواي', 'نشوي', 'مشاوي', 'باربكيو', 'شوي لحم', 'شوي سمك'], isRevealed: false },
+      { rank: 3, title: 'التصوير', emoji: '📸', points: 16, aliases: ['التصوير', 'يصورون', 'صور', 'سيلفي', 'يتصور', 'تصوير فيديو', 'سنابات'], isRevealed: false },
+      { rank: 4, title: 'الجلوس والاسترخاء', emoji: '⛱️', points: 12, aliases: ['الجلوس والاسترخاء', 'جلوس', 'يجلسون', 'استرخاء', 'راحه', 'يرتاحون', 'جلسه', 'يستمتعون', 'تمديد', 'مظله'], isRevealed: false },
+      { rank: 5, title: 'صيد السمك', emoji: '🎣', points: 8, aliases: ['صيد السمك', 'صيد', 'يصيدون', 'سنارة', 'صنارة'], isRevealed: false },
+      { rank: 6, title: 'لعب الكرة', emoji: '⚽', points: 6, aliases: ['لعب الكرة', 'كوره', 'كرة', 'لعب كوره', 'يلعبون كره', 'كره الشاطئ', 'كورة شاطئية', 'الكره الشاطئيه', 'كره الشاطيء'], isRevealed: false },
+      { rank: 7, title: 'المشي على الرمل', emoji: '🚶', points: 4, aliases: ['المشي على الرمل', 'مشي', 'يمشون', 'تمشي', 'مشي على الشاطئ', 'الكورنيش', 'مشي على الساحل'], isRevealed: false },
+      { rank: 8, title: 'الجت سكي والقوارب', emoji: '🚤', points: 2, aliases: ['الجت سكي والقوارب', 'جت سكي', 'قوارب', 'بنزين', 'قارب', 'جيت سكي', 'بوت', 'يخت', 'دباب البحر', 'دباب'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-18',
     engineType: 'what-do-they-say',
-    title: 'حركة أو عادة يفعلها الشخص إذا كان متوتراً أو ينتظر خبراً مهماً؟',
-    category: 'نفسي واجتماعي',
+    title: 'وظيفة يحلم فيها الأطفال لما يكبرون؟',
+    category: 'مهن',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'هز الرجل أو القدم باستمرار',
-        emoji: '🦵',
-        points: 45,
-        aliases: ['يهز رجله', 'هز الرجل', 'هز القدم', 'يهز ساقه', 'تحريك الرجل', 'رجله تهتز', 'يهز'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'قضم وأكل الأظافر',
-        emoji: '💅',
-        points: 35,
-        aliases: ['ياكل اظافره', 'قضم الاظافر', 'عض الاظافر', 'اظافره', 'يعض اصابعه', 'نتف الاظافر'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'تكرار فتح وقفل الجوال بدون هدف',
-        emoji: '📱',
-        points: 28,
-        aliases: ['يشوف الجوال', 'يفتح الجوال', 'يقفل الجوال', 'تصفح الجوال', 'يشيك الجوال', 'يمسك التلفون'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'المشي والرايح والجاي (دوران في المكان)',
-        emoji: '🚶‍♂️',
-        points: 22,
-        aliases: ['يمشي', 'رايح جاي', 'يمشي بالغرفة', 'المشي', 'يدور في مكانه', 'حركة كثيرة', 'يتحرك'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'اللعب بالشعر أو اللحية أو الشارب',
-        emoji: '🧔',
-        points: 18,
-        aliases: ['يلعب بشعره', 'يلمس لحيته', 'اللحية', 'الشارب', 'الشعر', 'يفرك لحيته', 'يمسك شعره'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'النقر بالقلم أو الأصابع على الطاولة',
-        emoji: '🖊️',
-        points: 15,
-        aliases: ['يطقطق بالقلم', 'النقر', 'يطقطق بالاصابع', 'يطق الطاولة', 'دق القلم', 'صوت القلم'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'شرب الماء بكثرة أو ريقه ينشف',
-        emoji: '💧',
-        points: 12,
-        aliases: ['يشرب موية', 'شرب الماء', 'موية', 'ينشف ريقه', 'يبلع ريقه', 'عطش', 'يشرب ماء'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'فرك ومسح اليدين (تعرق اليدين)',
-        emoji: '🤲',
-        points: 10,
-        aliases: ['يفرك يديه', 'مسح اليدين', 'عرق اليد', 'يدينه تعرق', 'فرك اليدين', 'يمسك يدينه'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'التنهد وأخذ أنفاس عميقة',
-        emoji: '😮‍💨',
-        points: 8,
-        aliases: ['يتنهد', 'تنهد', 'ياخذ نفس', 'تنفس عميق', 'زفير', 'شهيق', 'يتحسر'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'النظر في الساعة بشكل متكرر',
-        emoji: '⌚',
-        points: 7,
-        aliases: ['يشوف الساعة', 'يناظر الساعة', 'الساعة', 'كم باقي', 'الوقت', 'يشيك الوقت'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'دكتور', emoji: '👨‍⚕️', points: 30, aliases: ['دكتور', 'طبيب', 'دكتوره', 'طبيبه', 'دكتور اسنان', 'جراح'], isRevealed: false },
+      { rank: 2, title: 'طيار', emoji: '✈️', points: 22, aliases: ['طيار', 'قائد طائره', 'طياره', 'قائد طيارة'], isRevealed: false },
+      { rank: 3, title: 'شرطي', emoji: '👮', points: 16, aliases: ['شرطي', 'شرطه', 'ضابط', 'عسكري', 'رجل امن', 'جندي'], isRevealed: false },
+      { rank: 4, title: 'لاعب كرة قدم', emoji: '⚽', points: 12, aliases: ['لاعب كرة قدم', 'لاعب', 'لاعب كوره', 'كابتن', 'لاعب كره', 'الاعب', 'رياضي'], isRevealed: false },
+      { rank: 5, title: 'مهندس', emoji: '👷', points: 8, aliases: ['مهندس', 'مهندسه', 'مهندس معماري'], isRevealed: false },
+      { rank: 6, title: 'معلم', emoji: '👩‍🏫', points: 6, aliases: ['معلم', 'مدرس', 'معلمه', 'مدرسه', 'استاذ'], isRevealed: false },
+      { rank: 7, title: 'يوتيوبر', emoji: '🎥', points: 4, aliases: ['يوتيوبر', 'بلوقر', 'مشهور', 'صانع محتوى', 'مشهور سوشل', 'سنابر', 'ستريمر', 'مؤثر', 'يوتيوب'], isRevealed: false },
+      { rank: 8, title: 'رائد فضاء', emoji: '🚀', points: 2, aliases: ['رائد فضاء', 'فضاء', 'رائد', 'فضائي', 'ناسا', 'astronaut'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-19',
     engineType: 'what-do-they-say',
-    title: 'طلب أو غرض تطلبه الأم من أولادها وهي جالسة في الصالة؟',
-    category: 'عائلة ويوميات',
+    title: 'شيء تسويه قبل ما تنام؟',
+    category: 'عادات يومية',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'كوب ماء بارد',
-        emoji: '🥛',
-        points: 45,
-        aliases: ['موية', 'كاس موية', 'ماء', 'كوب ماء', 'مويه', 'جيب موية', 'كاس ماء بارد', 'ماء بارد'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'ريموت التلفزيون أو المكيف',
-        emoji: '📺',
-        points: 35,
-        aliases: ['الريموت', 'ريموت', 'ريموت التلفزيون', 'ريموت المكيف', 'قصري التلفزيون', 'طفي التلفزيون', 'التحكم'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'الجوال أو شاحن الجوال',
-        emoji: '📱',
-        points: 28,
-        aliases: ['الجوال', 'جوالي', 'الشاحن', 'شاحن', 'جيبي جوالي', 'شاحن الجوال', 'التلفون', 'وين جوالي'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'نظارة القراءة',
-        emoji: '👓',
-        points: 22,
-        aliases: ['النظارة', 'نظارتي', 'نظارة القراءة', 'نظارة', 'جيبي نظارتي', 'وين نظارتي'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'فنجان قهوة أو بيالة شاي',
-        emoji: '☕',
-        points: 18,
-        aliases: ['قهوة', 'شاي', 'فنجان قهوة', 'بيالة شاي', 'الدلة', 'شاهي', 'صب لي قهوة', 'جيبي الشاي'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'تسكير الباب أو إطفاء النور',
-        emoji: '🚪',
-        points: 15,
-        aliases: ['صك الباب', 'سكر الباب', 'طفي النور', 'اقفل الباب', 'طفي اللمبة', 'النور', 'الباب'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'علبة المناديل',
-        emoji: '🧻',
-        points: 12,
-        aliases: ['مناديل', 'كلينكس', 'علبة مناديل', 'فاين', 'منديل', 'جيبي مناديل'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'الدواء أو المسكن أو البندول',
-        emoji: '💊',
-        points: 10,
-        aliases: ['الدواء', 'دوا', 'حبوب الضغط', 'بندول', 'مسكن', 'فيتامين', 'علاجي', 'العلاج'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'غرض من المطبخ أو الثلاجة',
-        emoji: '🍳',
-        points: 8,
-        aliases: ['المطبخ', 'من الثلاجة', 'صحن', 'ملعقة', 'فاكهة', 'تمر', 'حلى', 'اكل'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'مقص أو خيط وإبرة',
-        emoji: '✂️',
-        points: 7,
-        aliases: ['المقص', 'مقص', 'خيط', 'ابرة', 'خياطة', 'قصاصة اظافر'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'أشيك الجوال', emoji: '📱', points: 30, aliases: ['أشيك الجوال', 'جوال', 'اشوف الجوال', 'اتصفح', 'اطالع الجوال', 'اسكرول', 'سناب', 'اتفرج', 'تيك توك', 'يوتيوب', 'موبايل', 'تلفون', 'هاتف', 'phone', 'mobile', 'تليفون'], isRevealed: false },
+      { rank: 2, title: 'أغسل أسناني', emoji: '🪥', points: 22, aliases: ['أغسل أسناني', 'اسنان', 'فرشاه', 'اتسوك', 'معجون', 'سواك', 'اسواك'], isRevealed: false },
+      { rank: 3, title: 'أصلّي وأذكّر', emoji: '🕌', points: 16, aliases: ['أصلّي وأذكّر', 'اصلي', 'اذكار', 'اذكار النوم', 'صلاه', 'اقرا قران', 'قران', 'اصلي الوتر', 'وتر', 'ادعي', 'دعاء'], isRevealed: false },
+      { rank: 4, title: 'أشرب ماء', emoji: '💧', points: 12, aliases: ['أشرب ماء', 'ماء', 'ماي', 'اشرب ماي', 'مويه', 'شرب'], isRevealed: false },
+      { rank: 5, title: 'أطفي النور', emoji: '💡', points: 8, aliases: ['أطفي النور', 'النور', 'اطفي الاضاءه', 'اطفي الضو', 'الضو', 'الاضاءه', 'اطفي'], isRevealed: false },
+      { rank: 6, title: 'أضبط المنبه', emoji: '⏰', points: 6, aliases: ['أضبط المنبه', 'منبه', 'اظبط المنبه', 'الساعه'], isRevealed: false },
+      { rank: 7, title: 'أتفرج على مسلسل', emoji: '📺', points: 4, aliases: ['أتفرج على مسلسل', 'مسلسل', 'فلم', 'فيلم', 'نتفلكس', 'اشوف مسلسل', 'اتفرج على فلم', 'netflix', 'الافلام'], isRevealed: false },
+      { rank: 8, title: 'أقرأ كتاب', emoji: '📖', points: 2, aliases: ['أقرأ كتاب', 'اقرا', 'كتاب', 'قراءه', 'اقرا قصه'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-20',
     engineType: 'what-do-they-say',
-    title: 'أول شيء يفعله السائق أول ما يركب سيارته قبل أن يتحرك؟',
-    category: 'سيارات ويوميات',
+    title: 'شيء تلقاه دايم في حقيبة المرأة؟',
+    category: 'نساء ورجال',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'ربط حزام الأمان',
-        emoji: '🪢',
-        points: 45,
-        aliases: ['الحزام', 'حزام الامان', 'يربط الحزام', 'ربط الحزام', 'حزام'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'تشغيل المكيف',
-        emoji: '❄️',
-        points: 35,
-        aliases: ['المكيف', 'يشغل المكيف', 'مكيف', 'تبريد', 'تشغيل مكيف', 'يهوي'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'شبك الجوال بالبلوتوث / تشغيل الصوت',
-        emoji: '📱',
-        points: 28,
-        aliases: ['بلوتوث', 'يشبك البلوتوث', 'يشغل اغنية', 'كار بلاي', 'carplay', 'الصوتيات', 'الشاشة', 'الموسيقى'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'تثبيت الجوال في الحامل / الشاحن',
-        emoji: '🔌',
-        points: 22,
-        aliases: ['يحط الجوال بالقاعدة', 'حامل الجوال', 'المسكة', 'شاحن', 'يشحن الجوال', 'يحط الجوال'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'تعديل المرايات ومقعد السائق',
-        emoji: '🪞',
-        points: 18,
-        aliases: ['يعدل المرايات', 'المرايا', 'المرتبة', 'يعدل الكرسي', 'المقعد', 'وزنية الكرسي', 'المراية'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'تشغيل الخريطة (قوقل ماب / ويز)',
-        emoji: '🗺️',
-        points: 15,
-        aliases: ['قوقل ماب', 'الخريطة', 'ماب', 'اللوكيشن', 'google maps', 'waze', 'يشغل الخريطة', 'تحديد المسار'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'لبس النظارة الشمسية',
-        emoji: '🕶️',
-        points: 12,
-        aliases: ['النظارة', 'يلبس النظارة', 'نظارة شمسية', 'نظارة', 'النظارات'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'قول دعاء الركوب / التسمية',
-        emoji: '🤲',
-        points: 10,
-        aliases: ['دعاء الركوب', 'بسم الله', 'الدعاء', 'التسمية', 'يدعو', 'ذكر الله', 'سبحان الذي سخر لنا هذا'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'إقفال الأبواب (السنترلوك)',
-        emoji: '🔒',
-        points: 8,
-        aliases: ['يقفل الباب', 'سنتر لوك', 'تامين الابواب', 'قفل البيبان', 'الابواب'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'تنزيل الجلنط / وضع القير في D',
-        emoji: '⚙️',
-        points: 7,
-        aliases: ['الجلنط', 'ينزل الجلنط', 'القير', 'فرامل اليد', 'يدعس فرامل', 'يحط القير D'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'الجوال', emoji: '📱', points: 30, aliases: ['الجوال', 'تلفون', 'هاتف', 'موبايل', 'جوالها', 'phone', 'mobile', 'تليفون'], isRevealed: false },
+      { rank: 2, title: 'المحفظة', emoji: '👛', points: 22, aliases: ['المحفظة', 'فلوس', 'بطاقات', 'بطاقه', 'كاش', 'محفظه نقود'], isRevealed: false },
+      { rank: 3, title: 'المرآة', emoji: '🪞', points: 16, aliases: ['المرآة', 'مراية', 'مراية صغيره', 'مرايا'], isRevealed: false },
+      { rank: 4, title: 'أحمر الشفاه والمكياج', emoji: '💄', points: 12, aliases: ['أحمر الشفاه والمكياج', 'مكياج', 'احمر شفايف', 'احمر شفاه', 'روج', 'ميك اب', 'ميكب', 'ليب', 'مكياجها', 'مكياج وروج'], isRevealed: false },
+      { rank: 5, title: 'المناديل', emoji: '🧻', points: 8, aliases: ['المناديل', 'منديل', 'كلينكس', 'محارم', 'مناديل ورق', 'محارم ورق'], isRevealed: false },
+      { rank: 6, title: 'العطر', emoji: '🌸', points: 6, aliases: ['العطر', 'عطور', 'برفان', 'بخاخ', 'عطر صغير', 'معطر', 'بيرفيوم'], isRevealed: false },
+      { rank: 7, title: 'المفاتيح', emoji: '🔑', points: 4, aliases: ['المفاتيح', 'مفتاح', 'مفتاح السياره', 'مفتاح البيت', 'مفاتيح السياره'], isRevealed: false },
+      { rank: 8, title: 'الفرشاة والمشط', emoji: '💇', points: 2, aliases: ['الفرشاة والمشط', 'مشط', 'فرشاه', 'مشط الشعر', 'فرشاة الشعر', 'ربطه', 'ربطة شعر', 'توكه'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-21',
     engineType: 'what-do-they-say',
-    title: 'رسالة أو صورة تراها دائماً في قروبات العائلة بالواتساب؟',
-    category: 'تواصل واجتماعي',
+    title: 'أكلة تطلبها من مطعم الوجبات السريعة؟',
+    category: 'طعام',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'أذكار الصباح والمساء وأدعية',
-        emoji: '🤲',
-        points: 45,
-        aliases: ['اذكار', 'الاذكار', 'دعاء', 'ادعية', 'اذكار الصباح', 'اذكار المساء', 'ايات قرانية', 'قران'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'صباح الخير ومساء الخير (مع صور ورد)',
-        emoji: '🌹',
-        points: 35,
-        aliases: ['صباح الخير', 'مساء الخير', 'صور ورد', 'وردة', 'فنجان قهوة وورد', 'تصبيحات', 'يسعد صباحكم'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'تهنئة يوم الجمعة (جمعة مباركة)',
-        emoji: '🕌',
-        points: 28,
-        aliases: ['جمعة مباركة', 'يوم الجمعة', 'تهنئة الجمعة', 'سورة الكهف', 'الجمعة', 'جمعتكم طيبة'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'نصائح طبية ومقاطع علاج وتغذية',
-        emoji: '🩺',
-        points: 22,
-        aliases: ['نصائح طبية', 'علاج', 'طب بديل', 'فوائد الثوم والليمون', 'خلطة', 'دكتور', 'صحة', 'فيديو طبي'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'أخبار العائلة والمناسبات (زواج / مولود)',
-        emoji: '🎉',
-        points: 18,
-        aliases: ['اخبار العائلة', 'زواج', 'مولود', 'مبروك', 'عزيمة', 'عرس', 'تهاني', 'مناسبة', 'تخرج'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'تحذيرات وإشاعات وروابط واتساب',
-        emoji: '⚠️',
-        points: 15,
-        aliases: ['اشاعات', 'تحذير', 'انتبهوا', 'روابط', 'احذروا من هذا الرقم', 'اخبار واتساب', 'اشاعة'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'صور وفيديوهات أطفال العائلة',
-        emoji: '👶',
-        points: 12,
-        aliases: ['صور بزارين', 'الاطفال', 'فيديو بزر', 'صور الصغار', 'حركات اطفال', 'بيبي'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'صور الفطور والطبخ والجمعات',
-        emoji: '🍳',
-        points: 10,
-        aliases: ['صور فطور', 'طبخات', 'اكل', 'سفرة الغداء', 'كشتة', 'جمعة اليوم', 'حلى'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'ملصقات وستيكرات مضحكة',
-        emoji: '😂',
-        points: 8,
-        aliases: ['ستيكرات', 'ملصقات', 'ستيكر', 'ضحك', 'ميمز', 'ملصق'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'موقع ولوكيشن اجتماع أو استراحة',
-        emoji: '📍',
-        points: 7,
-        aliases: ['لوكيشن', 'الموقع', 'موقع الاستراحة', 'وينكم', 'رابط المكان', 'خريطة'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'برجر', emoji: '🍔', points: 30, aliases: ['برجر', 'همبرغر', 'هامبرجر', 'burger', 'برقر', 'همبرجر'], isRevealed: false },
+      { rank: 2, title: 'بروستد ودجاج مقلي', emoji: '🍗', points: 22, aliases: ['بروستد ودجاج مقلي', 'بروستد', 'دجاج مقلي', 'فراخ مقليه', 'دجاج', 'كنتاكي', 'بروست', 'دجاج كرسبي', 'كرسبي', 'برست'], isRevealed: false },
+      { rank: 3, title: 'شاورما', emoji: '🌯', points: 16, aliases: ['شاورما', 'شوارما', 'شاورمه', 'شاورما دجاج', 'شاورما لحم'], isRevealed: false },
+      { rank: 4, title: 'بيتزا', emoji: '🍕', points: 12, aliases: ['بيتزا', 'بيتزه', 'بيتسا', 'pizza'], isRevealed: false },
+      { rank: 5, title: 'بطاطس', emoji: '🍟', points: 8, aliases: ['بطاطس', 'بطاطا', 'فرايز', 'بطاطس مقليه', 'fries'], isRevealed: false },
+      { rank: 6, title: 'ناجتس', emoji: '🍖', points: 6, aliases: ['ناجتس', 'ناجيتس', 'ناجتس دجاج', 'nuggets', 'ناقتس'], isRevealed: false },
+      { rank: 7, title: 'ساندويتش فلافل', emoji: '🥙', points: 4, aliases: ['ساندويتش فلافل', 'فلافل', 'فلافل ساندويتش', 'سندويتش فلافل', 'ساندوتش فلافل'], isRevealed: false },
+      { rank: 8, title: 'نودلز', emoji: '🍜', points: 2, aliases: ['نودلز', 'شعريه', 'اندومي', 'مكرونه', 'معكرونه', 'باستا', 'pasta'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-22',
     engineType: 'what-do-they-say',
-    title: 'نشاط أو لعبة يلعبها الشباب في الاستراحة أو الكشتة؟',
-    category: 'ألعاب وشباب',
+    title: 'شيء تعلمه الأم لأولادها من الصغر؟',
+    category: 'تربية',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'لعبة البلوت',
-        emoji: '♠️',
-        points: 45,
-        aliases: ['بلوت', 'البلوت', 'ورقة', 'لعب بلوت', 'صن وحكم', 'سكة', 'كبوت'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'الشواء والطبخ وإعداد العشاء',
-        emoji: '🥩',
-        points: 35,
-        aliases: ['شواء', 'الشوي', 'طبخ', 'عشاء', 'مضغوط', 'كبسة', 'برقر شوي', 'تقطيع لحم'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'البلايستيشن ولعبة فيفا / FC',
-        emoji: '🎮',
-        points: 28,
-        aliases: ['بلايستيشن', 'فيفا', 'سوني', 'fifa', 'fc24', 'fc25', 'playstation', 'بطولة فيفا', 'العاب سوني'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'السوالف والقصص والمواقف المضحكة',
-        emoji: '🗣️',
-        points: 22,
-        aliases: ['سوالف', 'قصص', 'طقطقة', 'ضحك', 'سالفة', 'جلسة سوالف', 'حش', 'مواقف'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'كرة القدم أو البادل',
-        emoji: '⚽',
-        points: 18,
-        aliases: ['كورة', 'كرة قدم', 'بادل', 'ملعب', 'مباراة', 'لعب كورة', 'تحدي بادل', 'طائرة'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'إشعال شبّة النار والشاي والقهوة',
-        emoji: '🔥',
-        points: 15,
-        aliases: ['شبة النار', 'شبة نار', 'الحطب', 'شاي جمر', 'قهوة على الجمر', 'نار', 'دلة'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'ألعاب الورق والكوتشينة (أونو / تريكس)',
-        emoji: '🃏',
-        points: 12,
-        aliases: ['اونو', 'uno', 'تريكس', 'كوتشينة', 'هند', 'باصرة', 'العاب ورق', 'جاكارو'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'ألعاب التخمين والألغاز والأسئلة',
-        emoji: '🧠',
-        points: 10,
-        aliases: ['الغاز', 'مسابقات', 'تخمين', 'لعبة بدون كلام', 'اسئلة ثقافية', 'مين انا', 'وش يقولون'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'مشاهدة مباريات كرة القدم في الشاشة',
-        emoji: '📺',
-        points: 8,
-        aliases: ['مباراة', 'مباريات', 'دوري روشن', 'دوري الابطال', 'الهلال والنصر', 'الكلاسيكو', 'كورة بالتلفزيون'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'السباحة في المسبح',
-        emoji: '🏊‍♂️',
-        points: 7,
-        aliases: ['مسبح', 'سباحة', 'يسبحون', 'نط في المسبح', 'المسبح', 'تحدي سباحة'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'الصلاة', emoji: '🕌', points: 30, aliases: ['الصلاة', 'الصلاة المحافظه', 'اصلي', 'المحافظه على الصلاه'], isRevealed: false },
+      { rank: 2, title: 'الأدب والاحترام', emoji: '🙏', points: 22, aliases: ['الأدب والاحترام', 'ادب', 'احترام', 'الاخلاق', 'احترام الكبير', 'تحية', 'احترام الكبار', 'السلام'], isRevealed: false },
+      { rank: 3, title: 'النظافة', emoji: '🧼', points: 16, aliases: ['النظافة', 'غسل الايدي', 'غسل اليدين', 'غسل اليد', 'الاستحمام', 'تنظيف', 'ترتيب الغرفه', 'اغسل ايدك'], isRevealed: false },
+      { rank: 4, title: 'الأكل باليمين', emoji: '🍽️', points: 12, aliases: ['الأكل باليمين', 'اليمين', 'اكل بيدك اليمين', 'ياكل باليمين', 'البسملة', 'التسميه'], isRevealed: false },
+      { rank: 5, title: 'الصدق', emoji: '✅', points: 8, aliases: ['الصدق', 'ما تكذب', 'الصدق وعدم الكذب', 'لا تكذب', 'الامانه', 'صدقه'], isRevealed: false },
+      { rank: 6, title: 'الدراسة والمذاكرة', emoji: '📚', points: 6, aliases: ['الدراسة والمذاكرة', 'دراسه', 'مذاكره', 'ذاكر', 'اجتهد', 'المدرسه'], isRevealed: false },
+      { rank: 7, title: 'الاعتماد على النفس', emoji: '💪', points: 4, aliases: ['الاعتماد على النفس', 'اعتماد', 'مسؤوليه', 'تعتمد على نفسك', 'تتحمل مسؤوليه', 'استقلاليه'], isRevealed: false },
+      { rank: 8, title: 'بر الوالدين', emoji: '❤️', points: 2, aliases: ['بر الوالدين', 'بر', 'الوالدين', 'طاعه', 'طاعة الوالدين', 'طاعه الاهل', 'بر الاهل', 'بر الاب والام'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-23',
     engineType: 'what-do-they-say',
-    title: 'شيء يحب الناس تصويره ونشره في السناب أو الإنستقرام؟',
-    category: 'سوشيال ميديا',
+    title: 'مكان يروح له الناس بعد الدوام؟',
+    category: 'أماكن',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'فنجان القهوة والحلى',
-        emoji: '☕',
-        points: 45,
-        aliases: ['القهوة', 'كوفي', 'فنجان قهوة', 'حلى', 'سويت', 'لاتيه', 'كيكة', 'كوب قهوة', 'ستاربكس'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'أطباق المطاعم والأكل الفاخر',
-        emoji: '🍽️',
-        points: 35,
-        aliases: ['الاكل', 'مطعم', 'عشاء', 'سفرة', 'اكل مطاعم', 'غداء', 'برقر', 'ستيك', 'تصوير الاكل'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'السفر والمطارات والمناظر الطبيعية',
-        emoji: '✈️',
-        points: 28,
-        aliases: ['السفر', 'المطار', 'طيارة', 'تذكرة', 'جواز', 'بحر', 'طبيعة', 'غيوم', 'امطار', 'مطر'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'قيادة السيارة والشارع مع أغنية',
-        emoji: '🚗',
-        points: 22,
-        aliases: ['السيارة', 'الدركسون', 'يسوق', 'خط', 'الشارع', 'شاشة السيارة', 'سواقة', 'اغنية بالسيارة'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'الكشخة والملابس (الأوتفت)',
-        emoji: '👗',
-        points: 18,
-        aliases: ['كشخة', 'الملابس', 'اووتفت', 'outfit', 'شياكة', 'ثوب العيد', 'فستان', 'مراية اللبس', 'سيلفي'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'الحفلات والمناسبات والزواجات',
-        emoji: '🎊',
-        points: 15,
-        aliases: ['حفلة', 'زواج', 'عرس', 'يوم ميلاد', 'مناسبة', 'تخرج', 'كيكة ميلاد', 'بارتي'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'التسوق والمشتريات والماركات',
-        emoji: '🛍️',
-        points: 12,
-        aliases: ['تسوق', 'اكياس الماركات', 'مشتريات', 'شوبنق', 'بوكسات', 'هدايا', 'هدية', 'انبوكسنق'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'غروب الشمس والشروق والسماء',
-        emoji: '🌅',
-        points: 10,
-        aliases: ['غروب', 'الغروب', 'شروق', 'الشمس', 'السماء', 'القمر', 'منظر طبيعي', 'شمس'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'الأطفال وحركاتهم اللطيفة',
-        emoji: '👶',
-        points: 8,
-        aliases: ['الاطفال', 'بزران', 'طفل', 'ضحك اطفال', 'حركات بزر', 'بيبي'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'تمارين الجيم والنادي والرياضة',
-        emoji: '💪',
-        points: 7,
-        aliases: ['الجيم', 'نادي', 'تمارين', 'حديد', 'رياضة', 'عضلات', 'سيلفي الجيم', 'بروتين'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'البيت', emoji: '🏠', points: 30, aliases: ['البيت', 'بيتي', 'المنزل', 'البيت بيتي', 'الدار', 'الشقة', 'home', 'house'], isRevealed: false },
+      { rank: 2, title: 'المطعم', emoji: '🍽️', points: 22, aliases: ['المطعم', 'مطاعم', 'اتغدى برا', 'اكل برا', 'اتعشى برا', 'الغدا برا', 'مطعم غداء'], isRevealed: false },
+      { rank: 3, title: 'الكوفي', emoji: '☕', points: 16, aliases: ['الكوفي', 'كافيه', 'قهوه', 'كوفي شوب', 'كافي', 'مقهى', 'كافيهات', 'كوفيهات', 'كافتيريا', 'coffee', 'قهوجي'], isRevealed: false },
+      { rank: 4, title: 'النادي الرياضي', emoji: '🏋️', points: 12, aliases: ['النادي الرياضي', 'نادي', 'جيم', 'صاله رياضيه', 'رياضه', 'gym'], isRevealed: false },
+      { rank: 5, title: 'السوق والمول', emoji: '🛍️', points: 8, aliases: ['السوق والمول', 'سوق', 'مول', 'تسوق', 'الاسواق', 'الماركت', 'المجمع التجاري', 'مجمع'], isRevealed: false },
+      { rank: 6, title: 'الاستراحة', emoji: '🏕️', points: 6, aliases: ['الاستراحة', 'الشاليه', 'ديوانيه', 'المجلس'], isRevealed: false },
+      { rank: 7, title: 'بيت الأهل', emoji: '👨‍👩‍👧', points: 4, aliases: ['بيت الأهل', 'بيت اهلي', 'اهلي', 'بيت العائله', 'بيت الوالد', 'بيت امي', 'بيت ابوي'], isRevealed: false },
+      { rank: 8, title: 'الكورنيش والحديقة', emoji: '🌳', points: 2, aliases: ['الكورنيش والحديقة', 'كورنيش', 'حديقه', 'منتزه', 'البر', 'الكشته', 'مشي', 'ممشى'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-24',
     engineType: 'what-do-they-say',
-    title: 'سبب يجعل الشخص يرفض أو يتجاهل الرد على المكالمة فوراً؟',
-    category: 'مواقف ويوميات',
+    title: 'شيء يلبسه الناس في الشتاء؟',
+    category: 'ملابس',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'الجوال صامت وما سمع الاتصال',
-        emoji: '🔕',
-        points: 45,
-        aliases: ['صامت', 'الجوال صامت', 'ما سمعته', 'ما سمعت', 'كان صامت', 'بدون صوت', 'ما انتبهت'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'نائم أو مسترخي في السرير',
-        emoji: '😴',
-        points: 35,
-        aliases: ['نايم', 'كنت نايم', 'النوم', 'في السرير', 'نعسان', 'نومة', 'منسدح'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'يقود السيارة في الطريق',
-        emoji: '🚗',
-        points: 28,
-        aliases: ['يسوق', 'قاعد اسوق', 'في الطريق', 'سواقة', 'بالسيارة', 'مشغول بالخط'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'رقم غريب أو غير مسجل في الأسماء',
-        emoji: '❓',
-        points: 22,
-        aliases: ['رقم غريب', 'ما اعرف الرقم', 'مو مسجل', 'رقم مجهول', 'مندوب', 'تسويق', 'سبام'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'في اجتماع عمل أو حصة / محاضرة',
-        emoji: '👔',
-        points: 18,
-        aliases: ['اجتماع', 'في الدوام', 'محاضرة', 'كلاس', 'حصة', 'المدير عندي', 'شغل'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'ماله خلق يتكلم أو يسولف (كسل اجتماعي)',
-        emoji: '🤐',
-        points: 15,
-        aliases: ['مالي خلق', 'ماله خلق', 'طفشان', 'مو مروق', 'ما يبي يكلم احد', 'كسل', 'تعبان نفسيا'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'جالس مع ناس أو في عزيمة ومناسبة',
-        emoji: '👥',
-        points: 12,
-        aliases: ['مع ناس', 'في مجلس', 'في عزيمة', 'عند ضيوف', 'جالس مع ضيوف', 'بين اخوياي', 'عشاء'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'الجوال في الشاحن وبعيد عنه',
-        emoji: '🔌',
-        points: 10,
-        aliases: ['في الشاحن', 'الجوال بعيد', 'نسيته بغرفة ثانية', 'يشحن', 'الجوال بالشاحن'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'في مكان عام صاخب أو إزعاج شديد',
-        emoji: '📢',
-        points: 8,
-        aliases: ['ازعاج', 'مكان عام', 'صوت عالي', 'ما يسمع', 'في السوق', 'دوشة'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'الشخص المتصل ثقيل دم أو بيطلب طلب',
-        emoji: '🙄',
-        points: 7,
-        aliases: ['نشبة', 'بيطلب سلف', 'ثقيل طينة', 'بيطلب خدمة', 'غثيث', 'ما احبه', 'شخص يطلب'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'جاكيت', emoji: '🧥', points: 30, aliases: ['جاكيت', 'جاكت', 'جاكيت شتوي', 'جاكيت ثقيل', 'معطف', 'جاكيتات'], isRevealed: false },
+      { rank: 2, title: 'سويتر', emoji: '🧶', points: 22, aliases: ['سويتر', 'سترة', 'كنزه', 'سويتر صوف', 'بلوفر', 'هودي', 'هوديز'], isRevealed: false },
+      { rank: 3, title: 'شال أو كوفية', emoji: '🧣', points: 16, aliases: ['شال أو كوفية', 'شال', 'كوفيه', 'وشاح', 'لفحه', 'شالات'], isRevealed: false },
+      { rank: 4, title: 'طاقية', emoji: '🧢', points: 12, aliases: ['طاقية', 'قبعه', 'بيني', 'beanie', 'كاب', 'طواقي'], isRevealed: false },
+      { rank: 5, title: 'قفازات', emoji: '🧤', points: 8, aliases: ['قفازات', 'قفاز', 'جفوف', 'جوانتي', 'كفوف', 'كف'], isRevealed: false },
+      { rank: 6, title: 'جوارب', emoji: '🧦', points: 6, aliases: ['جوارب', 'شراب', 'شرابات', 'جراب', 'جرابات', 'كلسات', 'كلسه'], isRevealed: false },
+      { rank: 7, title: 'البالطو', emoji: '🥼', points: 4, aliases: ['البالطو', 'بالطو', 'بالطو ثقيل', 'معطف طويل', 'بالطوه', 'بلطو', 'الجاكيت الطويل'], isRevealed: false },
+      { rank: 8, title: 'ملابس داخلية دافئة', emoji: '👕', points: 2, aliases: ['ملابس داخلية دافئة', 'فنيله', 'ثياب داخليه', 'ثياب دافئه', 'بيجامه شتويه', 'تيشرت ثقيل', 'ملابس ثقيله', 'بيجامة', 'ملابس دافئه'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-25',
     engineType: 'what-do-they-say',
-    title: 'مشروب يفضله الناس في الصيف للشعور بالانتعاش؟',
-    category: 'مشروبات وطعام',
+    title: 'شيء تسويه وقت المطر؟',
+    category: 'ترفيه',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'عصير الليمون بالنعناع',
-        emoji: '🍋',
-        points: 45,
-        aliases: ['ليمون بالنعناع', 'ليمون نعناع', 'عصير ليمون', 'ليموناضة', 'ليمون بالنعناع مثلج'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'الموهيتو بنكهاته (توت / فراولة / رمان)',
-        emoji: '🍹',
-        points: 35,
-        aliases: ['موهيتو', 'المهيتو', 'موهيتو توت', 'موهيتو فراولة', 'موهيتو باشن فروت', 'موهيتو ازرق', 'سفن اب ونكهة'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'القهوة الباردة (آيس دريب / آيس سبانش / آيس لاتيه)',
-        emoji: '🧊',
-        points: 28,
-        aliases: ['ايس كوفي', 'ايس دريب', 'ايس سبانش', 'ايس لاتيه', 'قهوة باردة', 'v60 بارد', 'كولد برو', 'ايس وايت موكا'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'عصير البطيخ (الحبحب) البارد',
-        emoji: '🍉',
-        points: 22,
-        aliases: ['بطيخ', 'حبحب', 'عصير بطيخ', 'عصير حبحب', 'جح', 'عصير جح'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'الماء المثلج والبارد',
-        emoji: '💧',
-        points: 18,
-        aliases: ['موية باردة', 'ماء بارد', 'ماء مثلج', 'مويه مثلجه', 'ماء', 'موية'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'عصير البرتقال الطازج البارد',
-        emoji: '🍊',
-        points: 15,
-        aliases: ['برتقال', 'عصير برتقال', 'برتقال فرش', 'برتقال طازج', 'عصير برتقال مثلج'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'المشروبات الغازية مع الثلج والليمون',
-        emoji: '🥤',
-        points: 12,
-        aliases: ['غازيات', 'بيبسي', 'كولا', 'سفن اب', 'حمضيات', 'مشروب غازي مع ثلج', 'ميرندا'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'الآيس تي (شاي مثلج بالخوخ / الليمون)',
-        emoji: '🧋',
-        points: 10,
-        aliases: ['ايس تي', 'شاي مثلج', 'ice tea', 'ايس تي خوخ', 'شاي بارد'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'عصير المانجو الطبيعي',
-        emoji: '🥭',
-        points: 8,
-        aliases: ['مانجو', 'عصير مانجو', 'مانجا', 'عصير مانجا', 'مانجو مثلج'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'السلاش والسموذي المثلج',
-        emoji: '🍧',
-        points: 7,
-        aliases: ['سلاش', 'سموذي', 'مشروب سلاش', 'فرابيه', 'ثلج مجروش'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'أطلع وأتمشى', emoji: '🌧️', points: 30, aliases: ['أطلع وأتمشى', 'اطلع', 'اتمشى', 'مشي', 'اتمشى في المطر', 'امشي', 'اخرج', 'اطلع برا', 'اروح البر', 'نطلع', 'كشته'], isRevealed: false },
+      { rank: 2, title: 'أشرب شاي أو قهوة', emoji: '☕', points: 22, aliases: ['أشرب شاي أو قهوة', 'شاي', 'قهوه', 'اشرب شاي', 'اشرب قهوه', 'شاي كرك', 'كرك', 'شاهي', 'اشرب شاهي', 'كوفي', 'كافيه', 'coffee', 'قهوجي', 'تي', 'tea'], isRevealed: false },
+      { rank: 3, title: 'أصوّر وأنزل سناب', emoji: '📸', points: 16, aliases: ['أصوّر وأنزل سناب', 'تصوير', 'اصور', 'اصور المطر', 'سناب', 'اصور سناب', 'ستوري', 'انزل ستوري', 'اصور فيديو', 'فيديو'], isRevealed: false },
+      { rank: 4, title: 'آكل مقليات وسمبوسة', emoji: '🥟', points: 12, aliases: ['آكل مقليات وسمبوسة', 'اكل', 'مقليات', 'سمبوسه', 'اكل مقلي', 'بطاطس', 'عدس', 'شوربه', 'كبده', 'مطبق', 'فطاير', 'فطايير', 'بيتزا', 'pizza', 'بيتسا', 'فرايز', 'fries', 'بطاطا'], isRevealed: false },
+      { rank: 5, title: 'أنام', emoji: '😴', points: 8, aliases: ['أنام', 'نوم', 'ارقد', 'ارتاح', 'اتغطى', 'انعس', 'اجلس بالبيت', 'ابقى في البيت', 'sleep', 'رقاد'], isRevealed: false },
+      { rank: 6, title: 'أتفرج على مسلسل', emoji: '📺', points: 6, aliases: ['أتفرج على مسلسل', 'اتفرج', 'مسلسل', 'فيلم', 'افلام', 'نتفلكس', 'اشوف فلم', 'netflix', 'مسلسلات'], isRevealed: false },
+      { rank: 7, title: 'أسوق سيارتي', emoji: '🚗', points: 4, aliases: ['أسوق سيارتي', 'اسوق', 'سياره', 'اتجول بالسياره', 'امشي بالسياره', 'اروح بالسياره', 'اطلع بالسياره', 'درايف', 'سيارتي', 'car', 'مركبه'], isRevealed: false },
+      { rank: 8, title: 'أدعي', emoji: '🤲', points: 2, aliases: ['أدعي', 'دعاء', 'ادعيه', 'دعوه', 'اذكر الله', 'استغفار', 'استغفر'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-26',
     engineType: 'what-do-they-say',
-    title: 'عذر أو تصرف يفعله الشخص للهروب من عزيمة أو طلعة لا يريد الذهاب إليها؟',
-    category: 'مواقف وطرف',
+    title: 'جملة تسمعها كثير من الأب؟',
+    category: 'بيت',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'يقول: عندي شغل أو موعد سابق مرتبط فيه',
-        emoji: '💼',
-        points: 45,
-        aliases: ['عندي شغل', 'مرتبط بموعد', 'عندي موعد', 'عندي التزام', 'مشغول', 'والله مرتبط'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'يقول: تعبان ومريض ومصدع',
-        emoji: '🤒',
-        points: 35,
-        aliases: ['تعبان', 'مريض', 'راسي يوجعني', 'مصدع', 'بطني يعورني', 'مفلوز', 'سخونة'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'يقول: عندي ظرف عائلي / جمعة أهل',
-        emoji: '👨‍👩‍👧',
-        points: 28,
-        aliases: ['ظرف عائلي', 'جمعة اهل', 'مع الوالدة', 'مع الوالد', 'مشوار للاهل', 'مع اهلي', 'عزيمة اهل'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'يتأخر في الرد لساعات ويقول: "توني أشوف الرسالة!"',
-        emoji: '⌛',
-        points: 22,
-        aliases: ['توني اشوف الرسالة', 'تاخر بالرد', 'ما شفت رسالتك', 'توني اقراها', 'كان الجوال صامت', 'نسيت ارد'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'يقول: برا الرياض / مسافر برا المدينة',
-        emoji: '🛫',
-        points: 18,
-        aliases: ['مسافر', 'برا المدينة', 'ماني بالرياض', 'في الشرقية', 'في جدة', 'في المطار', 'طلعت برا'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'يقول: السيارة في الورشة / خربانة وما عندي مواصلات',
-        emoji: '🚗',
-        points: 15,
-        aliases: ['السيارة خربانة', 'بالورشة', 'ما عندي سيارة', 'السيارة ما تشتغل', 'السيارة مع اخوي'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'يحضر متأخراً ويتسحب ويمشي بعد 10 دقائق',
-        emoji: '🏃‍♂️',
-        points: 12,
-        aliases: ['يجي ويمشي بدري', 'يسحب', 'يتسحب', 'يقعد شوي ويمشي', 'يمر يسلم ويمشي', 'طلعة سريعة'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'يضع الجوال نمط الطيران ولا يرد أبداً',
-        emoji: '✈️',
-        points: 10,
-        aliases: ['نمط طيران', 'يطفي الجوال', 'يقفل الخط', 'ما يرد', 'سحب عليهم', 'تجاهل'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'يقول: عندي دوام بدري بكرة ولازم أنام',
-        emoji: '😴',
-        points: 8,
-        aliases: ['دوام بدري', 'عندي دوام', 'بنام بدري', 'عندي اختبار', 'بصحى بدري', 'لازم انام'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'يوعدهم بطلعة ثانية للتعويض (تصريفة)',
-        emoji: '🤝',
-        points: 7,
-        aliases: ['الجايات اكثر', 'نعوضكم', 'المرة الجاية علي', 'ان شاء الله المرة الجاية', 'خلها يوم ثاني'],
-        isRevealed: false
-      }
-    ]
+      { rank: 1, title: 'الله يهديك', emoji: '🤲', points: 30, aliases: ['الله يهديك', 'يهديك', 'الله يهديك ويصلحك', 'الله يهدينا', 'هداك الله', 'الله يهديهم', 'اهداك الله', 'الله يهديكم'], isRevealed: false },
+      { rank: 2, title: 'وين رايح؟', emoji: '🚪', points: 22, aliases: ['وين رايح؟', 'وين رايح', 'وين رايحين', 'وين تروح', 'رايح وين', 'وين رايح انت', 'وين رايحه', 'وين تبي تروح', 'وين ذاهب'], isRevealed: false },
+      { rank: 3, title: 'أطفي النور', emoji: '💡', points: 16, aliases: ['أطفي النور', 'اطفوا الاضاءه', 'اطفي الضو', 'اطفي الاضاءه', 'اطفوا النور', 'النور', 'اطفوا الاضواء', 'اطفو النور'], isRevealed: false },
+      { rank: 4, title: 'روح ذاكر', emoji: '📚', points: 12, aliases: ['روح ذاكر', 'ذاكر', 'روح اذاكر', 'ذاكروا', 'روح ادرس', 'اقرا كتابك', 'روح للمذاكره', 'ادرس', 'ذاكروا دروسكم'], isRevealed: false },
+      { rank: 5, title: 'بسم الله', emoji: '🙏', points: 8, aliases: ['بسم الله', 'سم بالله', 'سمي', 'اذكر اسم الله', 'بسم الله الرحمن الرحيم'], isRevealed: false },
+      { rank: 6, title: 'تعال هنا', emoji: '🗣️', points: 6, aliases: ['تعال هنا', 'تعال', 'تعال لي', 'اجي', 'تعال عندي', 'تعال شوف', 'اقبل', 'تعال هني', 'تعال نبيك'], isRevealed: false },
+      { rank: 7, title: 'وش تسوي؟', emoji: '🤨', points: 4, aliases: ['وش تسوي؟', 'وش تسوي', 'ايش تسوي', 'ويش تسوي', 'ايش تسوون', 'ايش مسوي', 'وش مسوي', 'وش تسوون', 'وش تسوين', 'وش تبي'], isRevealed: false },
+      { rank: 8, title: 'مصروفك خلص؟', emoji: '💸', points: 2, aliases: ['مصروفك خلص؟', 'مصروفك', 'كم تبي', 'مصروفك خلص', 'فلوس', 'خذ فلوس', 'خلص مصروفك', 'كم تبغى', 'كم تبغا', 'كم تبي فلوس', 'ريال'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-27',
     engineType: 'what-do-they-say',
-    title: 'أول شيء يفعله الموظف فور نزول الراتب في حسابه البنكي؟',
-    category: 'مال ويوميات',
+    title: 'ماركة جوال يعرفها الجميع؟',
+    category: 'تقنية',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      {
-        rank: 1,
-        title: 'سداد الفواتير (كهرباء / ماء / إنترنت)',
-        emoji: '🧾',
-        points: 45,
-        aliases: ['الفواتير', 'سداد الفواتير', 'الكهرباء', 'النت', 'الجوال', 'سداد', 'فاتورة الجوال', 'الماء'],
-        isRevealed: false
-      },
-      {
-        rank: 2,
-        title: 'سداد الأقساط والقروض والبطاقة الائتمانية',
-        emoji: '💳',
-        points: 35,
-        aliases: ['الاقساط', 'القرض', 'قسط السيارة', 'الفيزا', 'البطاقة الائتمانية', 'سداد القرض', 'قسط التمويل', 'تابي وتمارا'],
-        isRevealed: false
-      },
-      {
-        rank: 3,
-        title: 'العزيمة والذهاب لمطعم فاخر أو كافيه',
-        emoji: '🥩',
-        points: 28,
-        aliases: ['عشاء فاخر', 'مطعم فخم', 'يعزم نفسه', 'عزيمة', 'كوفي فخم', 'مطعم غالي', 'يدلع نفسه'],
-        isRevealed: false
-      },
-      {
-        rank: 4,
-        title: 'التسوق وشراء الملابس والأجهزة',
-        emoji: '🛍️',
-        points: 22,
-        aliases: ['تسوق', 'يشتري ملابس', 'سوق', 'شراء اغراض', 'يشتري ايفون', 'شوبنق', 'اجهزة'],
-        isRevealed: false
-      },
-      {
-        rank: 5,
-        title: 'تحويل مصروف للأهل أو الوالدين',
-        emoji: '👨‍👩‍👧',
-        points: 18,
-        aliases: ['مصروف الاهل', 'يحول لامي', 'يحول لابوي', 'مصروف البيت', 'تحويل للاهل', 'فلوس لامي'],
-        isRevealed: false
-      },
-      {
-        rank: 6,
-        title: 'الادخار أو الاستثمار في الأسهم والصناديق',
-        emoji: '📈',
-        points: 15,
-        aliases: ['ادخار', 'يوفر', 'استثمار', 'اسهم', 'صناديق', 'يحط بالادخار', 'توفير'],
-        isRevealed: false
-      },
-      {
-        rank: 7,
-        title: 'شراء مقاضي البيت والثلاجة والسوبرماركت',
-        emoji: '🛒',
-        points: 12,
-        aliases: ['مقاضي البيت', 'سوبرماركت', 'المقاضي', 'اغراض البيت', 'التموينات', 'الثلاجة'],
-        isRevealed: false
-      },
-      {
-        rank: 8,
-        title: 'التخطيط لسفرة أو حجز رحلة ويكند',
-        emoji: '✈️',
-        points: 10,
-        aliases: ['حجز طيران', 'تذاكر', 'سفرة', 'يحجز فندق', 'حجز سفر', 'سياحة'],
-        isRevealed: false
-      },
-      {
-        rank: 9,
-        title: 'سداد إيجار البيت أو الشقة',
-        emoji: '🏠',
-        points: 8,
-        aliases: ['الايجار', 'ايجار البيت', 'سداد الايجار', 'ايجار الشقة', 'منصة ايجار'],
-        isRevealed: false
-      },
-      {
-        rank: 10,
-        title: 'شراء عطر فخم أو مكافأة لنفسه',
-        emoji: '🎁',
-        points: 7,
-        aliases: ['عطر', 'يشتري عطر', 'هدية لنفسه', 'مكافأة', 'ساعة', 'يدلع روحه'],
-        isRevealed: false
-      }
-    ]
-  },
-  {
-    id: 'wdts-21',
-    engineType: 'what-do-they-say',
-    title: 'اذكر شيئاً يحرص الشخص على تأكيده قبل الخروج من المنزل؟',
-    category: 'عادات واجتماعي',
-    difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
-    acceptableAnswers: [],
-    phase: 'PLAYING',
-    mode: 'SOLO',
-    answers: [
-      { rank: 1, title: 'الجوال والمحفظة', emoji: '📱', points: 45, aliases: ['الجوال', 'جوال', 'محفظه', 'بوك', 'تلفون', 'الهاتف', 'المحفظة'], isRevealed: false },
-      { rank: 2, title: 'إطفاء المكيفات والكهرباء', emoji: '❄️', points: 35, aliases: ['اطفاء المكيف', 'طفي المكيفات', 'المكيفات', 'الانوار', 'طفي الكهرباء', 'الكهرباء'], isRevealed: false },
-      { rank: 3, title: 'إغلاق أبواب البيت', emoji: '🔑', points: 28, aliases: ['قفل الباب', 'قفل الابواب', 'سكر الباب', 'مفتاح', 'المفاتيح', 'الباب'], isRevealed: false },
-      { rank: 4, title: 'رش العطر', emoji: '🧴', points: 22, aliases: ['العطر', 'تتعطر', 'يعطر', 'عطر', 'نسيم'], isRevealed: false },
-      { rank: 5, title: 'التشيك على المظهر والمراية', emoji: '🪞', points: 18, aliases: ['المراية', 'شكل الشماغ', 'العقال', 'العباية', 'النظارة', 'مظهر'], isRevealed: false },
-      { rank: 6, title: 'أخذ مفاتيح السيارة', emoji: '🚗', points: 15, aliases: ['مفتاح السيارة', 'السويتش', 'مفتاح الموتر', 'السيارة'], isRevealed: false },
-      { rank: 7, title: 'التأكد من النظارة أو الساعة', emoji: '🕶️', points: 12, aliases: ['النظارة', 'النظارات', 'الساعة', 'ساعتي'], isRevealed: false },
-      { rank: 8, title: 'التأكد من وجود باور بنك / شاحن', emoji: '🔋', points: 10, aliases: ['شاحن', 'باوربنك', 'الشاحن', 'باور بنك'], isRevealed: false },
-      { rank: 9, title: 'التأكد من تعبئة قارورة الماء', emoji: '🍾', points: 8, aliases: ['موية', 'قارورة موية', 'ماء', 'مطارة'], isRevealed: false },
-      { rank: 10, title: 'إطعام الأليف / القطوة', emoji: '🐈', points: 7, aliases: ['القطوة', 'اكل القطة', 'القطة', 'العصافير'], isRevealed: false }
-    ]
-  },
-  {
-    id: 'wdts-22',
-    engineType: 'what-do-they-say',
-    title: 'أشياء تحرص على أخذها معك في الرحلة البرية (الكشتة)؟',
-    category: 'رحلات وكشتات',
-    difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
-    acceptableAnswers: [],
-    phase: 'PLAYING',
-    mode: 'SOLO',
-    answers: [
-      { rank: 1, title: 'عِزبة القهوة والشاي', emoji: '☕', points: 45, aliases: ['العزبة', 'عزبة القهوة', 'الشاي والقهوة', 'الدلة', 'معاميل القهوة', 'القهوة'], isRevealed: false },
-      { rank: 2, title: 'الحطب والفحم', emoji: '🪵', points: 35, aliases: ['الحطب', 'فحم', 'الضو', 'النار', 'حطب'], isRevealed: false },
-      { rank: 3, title: 'الخيمة والفرشة', emoji: '⛺', points: 28, aliases: ['خيمة', 'الفرشة', 'فرشات', 'زولية', 'الخيام', 'طربال'], isRevealed: false },
-      { rank: 4, title: 'كشافات وإضاءة', emoji: '🔦', points: 22, aliases: ['كشاف', 'إضاءة', 'لمبات', 'لمبة', 'ماطور كهرباء'], isRevealed: false },
-      { rank: 5, title: 'مقاضي العشاء والمشويات', emoji: '🥩', points: 18, aliases: ['اللحم', 'الدجاج', 'المقاضي', 'شبكة المشاوي', 'عشاء'], isRevealed: false },
-      { rank: 6, title: 'الثلاجة والثلج', emoji: '🧊', points: 15, aliases: ['ثلاجة الرحلات', 'الثلج', 'كولر', 'حافظة الثلج'], isRevealed: false },
-      { rank: 7, title: 'صندوق الإسعافات والأدوية', emoji: '🩹', points: 12, aliases: ['إسعافات', 'بندول', 'مسكن', 'مراهم'], isRevealed: false },
-      { rank: 8, title: 'وسائد وبطانيات', emoji: '🛌', points: 10, aliases: ['مخاد', 'بطانية', 'نوم', 'فراش'], isRevealed: false },
-      { rank: 9, title: 'مناديل وصابون', emoji: '🧼', points: 8, aliases: ['مناديل', 'صابون', 'منظفات', 'محارم'], isRevealed: false },
-      { rank: 10, title: 'ألعاب وبلوت', emoji: '🃏', points: 7, aliases: ['بلوت', 'ورقة', 'العاب', 'كوتشينة', 'ضومنة'], isRevealed: false }
-    ]
-  },
-  {
-    id: 'wdts-23',
-    engineType: 'what-do-they-say',
-    title: 'أكثر الأشياء التي تسبب زحمة أو كركبة في غرفة النوم؟',
-    category: 'بيت وحياة',
-    difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
-    acceptableAnswers: [],
-    phase: 'PLAYING',
-    mode: 'SOLO',
-    answers: [
-      { rank: 1, title: 'الملابس المتراكمة على الكرسي', emoji: '👕', points: 45, aliases: ['الملابس', 'ملابس على الكرسي', 'كرسي الملابس', 'ثياب', 'غسيل'], isRevealed: false },
-      { rank: 2, title: 'الشواحن والأسلاك', emoji: '🔌', points: 35, aliases: ['أسلاك', 'شواحن', 'سلك الشاحن', 'التوصيلة', 'شاحن الجوال'], isRevealed: false },
-      { rank: 3, title: 'الكراتين وأكياس التسوق', emoji: '🛍️', points: 28, aliases: ['أكياس', 'كراتين', 'أكياس السوق', 'مشتريات', 'كيس'], isRevealed: false },
-      { rank: 4, title: 'الأحذية عند المدخل', emoji: '👟', points: 22, aliases: ['جزام', 'أحذية', 'الجزم', 'النعال', 'جزامة'], isRevealed: false },
-      { rank: 5, title: 'الإكسسوارات والعطور على التسريحة', emoji: '🧴', points: 18, aliases: ['التسريحة', 'عطورات', 'ميك اب', 'مكياج', 'عطر'], isRevealed: false },
-      { rank: 6, title: 'الأوراق والمستندات', emoji: '📄', points: 15, aliases: ['أوراق', 'مستندات', 'فواتير', 'كتب'], isRevealed: false },
-      { rank: 7, title: 'الأكواب وفناجين القهوة الفارغة', emoji: '☕', points: 12, aliases: ['كوب', 'كاسات', 'فناجين', 'كاسات موية', 'بيالة'], isRevealed: false },
-      { rank: 8, title: 'ألعاب الأطفال', emoji: '🧸', points: 10, aliases: ['ألعاب', 'العاب اطفال', 'لعبه'], isRevealed: false },
-      { rank: 9, title: 'الوسائد الإضافية', emoji: '🛋️', points: 8, aliases: ['مخاد زيادة', 'وسائد', 'مخدات'], isRevealed: false },
-      { rank: 10, title: 'حقائب السفر', emoji: '🧳', points: 7, aliases: ['شنطة سفر', 'شنط', 'حقيبة'], isRevealed: false }
-    ]
-  },
-  {
-    id: 'wdts-24',
-    engineType: 'what-do-they-say',
-    title: 'أشياء يطلبها الزبون دائماً في مقهى القهوة المختصة؟',
-    category: 'قهوة وحياة',
-    difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
-    acceptableAnswers: [],
-    phase: 'PLAYING',
-    mode: 'SOLO',
-    answers: [
-      { rank: 1, title: 'فلات وايت / سبانيش لاتيه', emoji: '☕', points: 45, aliases: ['فلات وايت', 'سبانيش لاتيه', 'لاتيه', 'سبانيش'], isRevealed: false },
-      { rank: 2, title: 'V60 أو دريب كوفي', emoji: '☕', points: 35, aliases: ['v60', 'مقطرة', 'دريب', 'امريكانو', 'تقطير'], isRevealed: false },
-      { rank: 3, title: 'كيكة الحليب / تيراميسو', emoji: '🍰', points: 28, aliases: ['كيكة الحليب', 'تيراميسو', 'كيكة', 'حلى', 'كيك'], isRevealed: false },
-      { rank: 4, title: 'كرواسون / مخبوزات', emoji: '🥐', points: 22, aliases: ['كرواسون', 'كرواسون جبن', 'مخبوزات', 'بان كيك'], isRevealed: false },
-      { rank: 5, title: 'حليب الشوفان أو حليب لوز', emoji: '🥛', points: 18, aliases: ['حليب شوفان', 'شوفان', 'حليب لوز', 'حليب قليل الدسم'], isRevealed: false },
-      { rank: 6, title: 'آيس دريب / آيس امريكانو', emoji: '🧊', points: 15, aliases: ['ايس امريكانو', 'ايس دريب', 'بارد', 'قهوة باردة'], isRevealed: false },
-      { rank: 7, title: 'كوكيز دافئ', emoji: '🍪', points: 12, aliases: ['كوكيز', 'كوكيز شوكولاته', 'بسكويت'], isRevealed: false },
-      { rank: 8, title: 'ماتشا بارد', emoji: '🍵', points: 10, aliases: ['ماتشا', 'ما تشا', 'ماتشا لاتيه'], isRevealed: false },
-      { rank: 9, title: 'قارورة موية', emoji: '🍾', points: 8, aliases: ['موية', 'ماء', 'قارورة موية'], isRevealed: false },
-      { rank: 10, title: 'خصم أو تطبيق المقهى', emoji: '🏷️', points: 7, aliases: ['خصم', 'تطبيق', 'كود', 'ابلكيشن'], isRevealed: false }
-    ]
-  },
-  {
-    id: 'wdts-25',
-    engineType: 'what-do-they-say',
-    title: 'أكثر الأعذار استخداماً عند التأخر عن المواعيد؟',
-    category: 'مواعيد وعادات',
-    difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
-    acceptableAnswers: [],
-    phase: 'PLAYING',
-    mode: 'SOLO',
-    answers: [
-      { rank: 1, title: 'زحمة الطريق والسير', emoji: '🚗', points: 45, aliases: ['الزحمة', 'زحمة الطريق', 'الزحام', 'الطريق زحمة', 'الشارع واقف'], isRevealed: false },
-      { rank: 2, title: 'ما لقيت موقف للسيارة', emoji: '🅿️', points: 35, aliases: ['ما لقيت موقف', 'مواقف', 'البحث عن موقف', 'غلبني الموقف'], isRevealed: false },
-      { rank: 3, title: 'المنبه ما اشتغل / راحت علي نومة', emoji: '⏰', points: 28, aliases: ['راحت علي نومة', 'المنبه', 'نمت', 'نومة'], isRevealed: false },
-      { rank: 4, title: 'كان عندي ظرف طارئ', emoji: '🚨', points: 22, aliases: ['ظرف طارئ', 'جاني ظرف', 'مشكلة طارئة', 'حادث'], isRevealed: false },
-      { rank: 5, title: 'ضيعت مفتاح السيارة أو البوك', emoji: '🔑', points: 18, aliases: ['ضيعت المفتاح', 'ضاعت المفاتيح', 'المفظة', 'البوك'], isRevealed: false },
-      { rank: 6, title: 'شغل في الدوام ما خلص', emoji: '💼', points: 15, aliases: ['الدوام', 'المدير مسكني', 'اجتماع طارئ'], isRevealed: false },
-      { rank: 7, title: 'الجوال طفى شحن', emoji: '📱', points: 12, aliases: ['طفي الجوال', 'بطارية الجوال', 'ما فيه شحن'], isRevealed: false },
-      { rank: 8, title: 'كان في حادث في الشارع', emoji: '💥', points: 10, aliases: ['حادث', 'حادث بالشارع', 'ساهر', 'نجم'], isRevealed: false },
-      { rank: 9, title: 'تأخرت باللبس والتجهيز', emoji: '👔', points: 8, aliases: ['تأخرت باللبس', 'الثوب ما تجهز', 'المكياج'], isRevealed: false },
-      { rank: 10, title: 'الموقع خطأ في الجي بي اس', emoji: '📍', points: 7, aliases: ['الموقع خطا', 'قوقل ماب', 'ما عرفت المكان'], isRevealed: false }
-    ]
-  },
-  {
-    id: 'wdts-26',
-    engineType: 'what-do-they-say',
-    title: 'أشياء تجلب السعادة والبهجة لأي شخص فوراً؟',
-    category: 'مشاعر وسعادة',
-    difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
-    acceptableAnswers: [],
-    phase: 'PLAYING',
-    mode: 'SOLO',
-    answers: [
-      { rank: 1, title: 'نزول الراتب / رسالة إيداع', emoji: '💰', points: 45, aliases: ['الراتب', 'نزول الراتب', 'تم ايداع', 'فلوس', 'المبلغ'], isRevealed: false },
-      { rank: 2, title: 'كوب قهوة مخمخة', emoji: '☕', points: 35, aliases: ['القهوة', 'كوب قهوة', 'كوفي', 'كافيه'], isRevealed: false },
-      { rank: 3, title: 'كلمة حلوة / مدح غير متوقع', emoji: '💌', points: 28, aliases: ['كلمة حلوة', 'مدح', 'كلام جميل', 'إطراء', 'دعوة'], isRevealed: false },
-      { rank: 4, title: 'سفرة أو حجز رحلة جديدة', emoji: '✈️', points: 22, aliases: ['سفر', 'تذاكر سفر', 'سفرة', 'السفر'], isRevealed: false },
-      { rank: 5, title: 'هدية ومفاجأة من شخص تحبه', emoji: '🎁', points: 18, aliases: ['هدية', 'هدايا', 'مفاجأة', 'بوكس'], isRevealed: false },
-      { rank: 6, title: 'مطر وأجواء غائمة جبارة', emoji: '🌧️', points: 15, aliases: ['المطر', 'مطر', 'جو زوين', 'الأجواء'], isRevealed: false },
-      { rank: 7, title: 'أكلة تحبها أو مطعم جديد', emoji: '🍕', points: 12, aliases: ['أكل حلو', 'مطعم', 'شاورما', 'برجر', 'اكلة'], isRevealed: false },
-      { rank: 8, title: 'إجازة رسمية أو ويكند طويل', emoji: '🎉', points: 10, aliases: ['إجازة', 'الويكند', 'ويكند', 'عطلة'], isRevealed: false },
-      { rank: 9, title: 'شحن الجوال 100%', emoji: '🔋', points: 8, aliases: ['فل شحن', 'شاحن', 'الجوال فول'], isRevealed: false },
-      { rank: 10, title: 'انخفاض الوزن أو رشاقة', emoji: '🏋️', points: 7, aliases: ['نقص وزني', 'دايت', 'لياقة'], isRevealed: false }
-    ]
-  },
-  {
-    id: 'wdts-27',
-    engineType: 'what-do-they-say',
-    title: 'أشياء يشتريها الشخص ولما يرجع البيت يكتشف أنه ما يحتاجها؟',
-    category: 'تسوق وعادات',
-    difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
-    acceptableAnswers: [],
-    phase: 'PLAYING',
-    mode: 'SOLO',
-    answers: [
-      { rank: 1, title: 'أجهزة رياضية منزلية', emoji: '🏋️', points: 45, aliases: ['جهاز رياضي', 'سير مشي', 'سيكل', 'اثقال'], isRevealed: false },
-      { rank: 2, title: 'ملابس مقاسها مو ضابط', emoji: '👕', points: 35, aliases: ['بلوزة', 'ثوب', 'بنطلون', 'مقاس غلط', 'ملابس'], isRevealed: false },
-      { rank: 3, title: 'أدوات ومعدات مطبخ غريبة', emoji: '🍳', points: 28, aliases: ['قلاية', 'قطاعة', 'جهاز مطبخ', 'صانعة كريب'], isRevealed: false },
-      { rank: 4, title: 'عروض تخفيضات السوبرماركت الزائدة', emoji: '🛒', points: 22, aliases: ['عروض', 'اغراض السوبرماركت', 'مقاضي زيادة'], isRevealed: false },
-      { rank: 5, title: 'عطورات عشوائية من العروض', emoji: '🧴', points: 18, aliases: ['عطور رخيصة', 'عطر ما عجبني', 'عطور'], isRevealed: false },
-      { rank: 6, title: 'ألعاب إلكترونية ما يلعبها', emoji: '🎮', points: 15, aliases: ['سيدي سوني', 'شريط', 'لعبة'], isRevealed: false },
-      { rank: 7, title: 'نوتات ودفاتر تشجيعية', emoji: '📓', points: 12, aliases: ['دفتر', 'نوتة', 'اجندة'], isRevealed: false },
-      { rank: 8, title: 'شواحن وكوابل زيادة', emoji: '🔌', points: 10, aliases: ['سلك شاحن', 'كابل', 'اسلاك'], isRevealed: false },
-      { rank: 9, title: 'كتب ومجلات ما يقرأها', emoji: '📚', points: 8, aliases: ['رواية', 'كتب', 'كتاب'], isRevealed: false },
-      { rank: 10, title: 'إكسسوارات للسيارة', emoji: '🚗', points: 7, aliases: ['تعليقة سيارة', 'اكسسوار سيارة'], isRevealed: false }
-    ]
+      { rank: 1, title: 'آيفون', emoji: '🍎', points: 30, aliases: ['آيفون', 'ابل', 'iphone', 'apple', 'اي فون', 'ايبل'], isRevealed: false },
+      { rank: 2, title: 'سامسونج', emoji: '📱', points: 22, aliases: ['سامسونج', 'سامسونق', 'جالكسي', 'galaxy', 'samsung', 'سامسونغ', 'سامسنج'], isRevealed: false },
+      { rank: 3, title: 'هواوي', emoji: '📲', points: 16, aliases: ['هواوي', 'huawei', 'هاواي', 'هواوي بي', 'هواي'], isRevealed: false },
+      { rank: 4, title: 'شاومي', emoji: '🔶', points: 12, aliases: ['شاومي', 'xiaomi', 'ريدمي', 'redmi', 'شاومي ريدمي', 'مي'], isRevealed: false },
+      { rank: 5, title: 'أوبو', emoji: '🔷', points: 8, aliases: ['أوبو', 'oppo', 'اوبو رينو', 'رينو', 'reno'], isRevealed: false },
+      { rank: 6, title: 'ريلمي', emoji: '🟡', points: 6, aliases: ['ريلمي', 'realme', 'ريل مي', 'ريالمي'], isRevealed: false },
+      { rank: 7, title: 'جوجل بكسل', emoji: '🔍', points: 4, aliases: ['جوجل بكسل', 'بكسل', 'pixel', 'google pixel', 'جوجل', 'قوقل بكسل', 'pixel google'], isRevealed: false },
+      { rank: 8, title: 'ون بلس', emoji: '➕', points: 2, aliases: ['ون بلس', 'oneplus', 'وان بلس', 'ون بلاس', 'one plus', 'وان بلاس'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-28',
     engineType: 'what-do-they-say',
-    title: 'أكثر الوجبات الشعبية المحبوبة في التجمعات العائلية بالخليج؟',
-    category: 'أكلات ومجتمع',
+    title: 'شيء يطلبه الأطفال من السوبرماركت؟',
+    category: 'تسوق',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      { rank: 1, title: 'الكبسة / المكبوس', emoji: '🍚', points: 45, aliases: ['كبسة', 'مكبوس', 'الرز', 'رز ولحم', 'الكبسة السعودية'], isRevealed: false },
-      { rank: 2, title: 'المندي والمظبي', emoji: '🍗', points: 35, aliases: ['مندي', 'مظبي', 'الرز المندي', 'لحم مندي'], isRevealed: false },
-      { rank: 3, title: 'الجريش والمطازيز', emoji: '🍲', points: 28, aliases: ['جريش', 'مطازيز', 'قرصان', 'مرقوق'], isRevealed: false },
-      { rank: 4, title: 'الشاورما والمشويات', emoji: '🥙', points: 22, aliases: ['شاورما', 'مشاوي', 'مشويات', 'كباب'], isRevealed: false },
-      { rank: 5, title: 'المفطح والذبيحة', emoji: '🐑', points: 18, aliases: ['مفطح', 'ذبيحة', 'قعود', 'خروف'], isRevealed: false },
-      { rank: 6, title: 'الحنيني والمصابيب', emoji: '🥞', points: 15, aliases: ['حنيني', 'مصابيب', 'قشد', 'عريكة'], isRevealed: false },
-      { rank: 7, title: 'البرياني والبخاري', emoji: '🍛', points: 12, aliases: ['برياني', 'رز بخاري', 'بخاري'], isRevealed: false },
-      { rank: 8, title: 'سمك ومأكولات بحرية', emoji: '🐟', points: 10, aliases: ['سمك', 'صيادية', 'روبيان', 'مالح'], isRevealed: false },
-      { rank: 9, title: 'فطائر ومعجنات', emoji: '🥐', points: 8, aliases: ['معجنات', 'فطاير', 'بيتزا'], isRevealed: false },
-      { rank: 10, title: 'أطباق الحلى واللقيمات', emoji: '🍯', points: 7, aliases: ['لقيمات', 'حلى', 'كيكة', 'بقلاوة'], isRevealed: false }
-    ]
+      { rank: 1, title: 'الشيبس', emoji: '🥔', points: 30, aliases: ['الشيبس', 'بطاطس', 'بطاطا', 'بطاطس شيبس', 'رقائق', 'سناكس', 'تسالي', 'بوب كورن', 'فرايز', 'fries'], isRevealed: false },
+      { rank: 2, title: 'الشوكولاتة', emoji: '🍫', points: 22, aliases: ['الشوكولاتة', 'شوكلاته', 'شكلاته', 'شوكلت', 'جالكسي', 'كيت كات', 'شوكولا', 'كندر', 'chocolate', 'شكولاته'], isRevealed: false },
+      { rank: 3, title: 'الألعاب', emoji: '🧸', points: 16, aliases: ['الألعاب', 'العاب', 'لعبه', 'لعب', 'دمى', 'سيارات', 'مسدس', 'دميه', 'العاب بلاستيك'], isRevealed: false },
+      { rank: 4, title: 'العصير', emoji: '🧃', points: 12, aliases: ['العصير', 'عصاير', 'كابري', 'كابري صن', 'جوس', 'عصير علبه', 'عصير مثلج', 'juice'], isRevealed: false },
+      { rank: 5, title: 'الآيس كريم', emoji: '🍦', points: 8, aliases: ['الآيس كريم', 'بوظه', 'ايسكريم', 'مثلجات', 'ايس', 'بسكريم', 'icecream'], isRevealed: false },
+      { rank: 6, title: 'السكاكر والعلكة', emoji: '🍬', points: 6, aliases: ['السكاكر والعلكة', 'سكاكر', 'حلويات', 'علكه', 'سكر', 'حلوى', 'حلا', 'لبان', 'جلي', 'حلويات ملونه', 'مصاصه'], isRevealed: false },
+      { rank: 7, title: 'البسكويت', emoji: '🍪', points: 4, aliases: ['البسكويت', 'بسكوت', 'كوكيز', 'بسكويت شوكولاته', 'اوريو', 'اوريو بسكويت'], isRevealed: false },
+      { rank: 8, title: 'البيبسي والغازيات', emoji: '🥤', points: 2, aliases: ['البيبسي والغازيات', 'بيبسي', 'مشروب غازي', 'كولا', 'غازيات', 'سفن اب', 'فانتا', 'كوكاكولا', 'ميرندا', 'سبرايت', 'غازي'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-29',
     engineType: 'what-do-they-say',
-    title: 'أشياء يضيعها الشخص باستمرار في البيت؟',
-    category: 'بيت وعادات',
+    title: 'شيء يسويه الطالب أول ما تنتهي الاختبارات؟',
+    category: 'اختبارات',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      { rank: 1, title: 'ريموت التلفزيون أو المكيف', emoji: '📺', points: 45, aliases: ['الريموت', 'ريموت التلفزيون', 'ريموت المكيف', 'ريموت'], isRevealed: false },
-      { rank: 2, title: 'مفتاح السيارة أو البيت', emoji: '🔑', points: 35, aliases: ['مفتاح', 'المفاتيح', 'السويتش', 'مفتاح الموتر'], isRevealed: false },
-      { rank: 3, title: 'النظارة الطبية أو الشمسية', emoji: '👓', points: 28, aliases: ['النظارات', 'النظارة', 'نظارتي'], isRevealed: false },
-      { rank: 4, title: 'سلك الشاحن / التوصيلة', emoji: '🔌', points: 22, aliases: ['شاحن', 'الشواحن', 'سلك الشاحن'], isRevealed: false },
-      { rank: 5, title: 'الجوال وهو على الصامت', emoji: '📱', points: 18, aliases: ['جوالي', 'الجوال', 'التلفون', 'جوال'], isRevealed: false },
-      { rank: 6, title: 'المفظة والبطاقات', emoji: '💳', points: 15, aliases: ['البوك', 'المحفظة', 'بطاقة الصراف'], isRevealed: false },
-      { rank: 7, title: 'فردة الشراب الأخرى', emoji: '🧦', points: 12, aliases: ['شراب', 'الشراب', 'الجوارب'], isRevealed: false },
-      { rank: 8, title: 'سماعة الأيربودز', emoji: '🎧', points: 10, aliases: ['سماعة', 'ايربودز', 'airpods'], isRevealed: false },
-      { rank: 9, title: 'مقص الأظافر / المشط', emoji: '✂️', points: 8, aliases: ['مقص', 'المشط', 'مقص الاظافر'], isRevealed: false },
-      { rank: 10, title: 'العطر المفضل', emoji: '🧴', points: 7, aliases: ['عطري', 'العطر'], isRevealed: false }
-    ]
+      { rank: 1, title: 'ينام', emoji: '😴', points: 30, aliases: ['ينام', 'نوم', 'يرقد', 'ينعس', 'يرتاح', 'يتنوم', 'يستريح', 'راحة', 'يريح جسمه', 'انام', 'sleep', 'رقاد'], isRevealed: false },
+      { rank: 2, title: 'يلعب بلايستيشن', emoji: '🎮', points: 22, aliases: ['يلعب بلايستيشن', 'بلايستيشن', 'يلعب', 'ألعاب', 'يلعب العاب', 'ببجي', 'فورتنايت', 'بلاي ستيشن', 'الاكس بوكس', 'بلاي'], isRevealed: false },
+      { rank: 3, title: 'يطلع مع الربع', emoji: '👥', points: 16, aliases: ['يطلع مع الربع', 'يطلع', 'الربع', 'اصحابه', 'يخرج مع اصحابه', 'يخرج', 'طلعه', 'اطلع مع الربع', 'يروح مع الشلة'], isRevealed: false },
+      { rank: 4, title: 'يأكل ويتعشى بره', emoji: '🍔', points: 12, aliases: ['يأكل ويتعشى بره', 'ياكل', 'اكل', 'مطعم', 'يتعشى', 'يتعشى برا', 'يروح مطعم', 'برجر', 'اكل برا', 'يتغدى برا', 'بيتزا', 'pizza', 'بيتسا', 'burger', 'همبرغر', 'هامبرجر'], isRevealed: false },
+      { rank: 5, title: 'يسافر', emoji: '✈️', points: 8, aliases: ['يسافر', 'سفر', 'يروح سفر', 'رحله', 'يروح بره', 'يسافر مع اهله', 'رحله عائليه', 'سياحه', 'travel'], isRevealed: false },
+      { rank: 6, title: 'يتفرج مسلسلات وأفلام', emoji: '📺', points: 6, aliases: ['يتفرج مسلسلات وأفلام', 'يتفرج', 'مسلسل', 'فيلم', 'افلام', 'نتفلكس', 'مسلسلات', 'netflix', 'سينما', 'يروح سينما'], isRevealed: false },
+      { rank: 7, title: 'يسهر', emoji: '🌙', points: 4, aliases: ['يسهر', 'سهر', 'يسهر طول الليل', 'سهره', 'يسهر مع الشباب', 'يسهر لين الفجر'], isRevealed: false },
+      { rank: 8, title: 'يحتفل مع أهله', emoji: '🎉', points: 2, aliases: ['يحتفل مع أهله', 'يحتفل', 'احتفال', 'حفله', 'يحتفلون', 'عزيمه', 'مع اهله', 'يسوون حفله'], isRevealed: false },
+    ],
   },
   {
     id: 'wdts-30',
     engineType: 'what-do-they-say',
-    title: 'أكثر الكلمات التي تتردد في شات المجموعات العائلية (الواتساب)؟',
-    category: 'عائلة وتواصل',
+    title: 'شيء تنظف فيه البيت؟',
+    category: 'بيت',
     difficulty: 'easy',
-    points: 200,
-    totalScore: 200,
-    timeLimitSeconds: 60,
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers: [
-      { rank: 1, title: 'صباح الخير ومساء الخير', emoji: '☀️', points: 45, aliases: ['صباح الخير', 'مساء الخير', 'يسعد صباحكم', 'صباح الورد'], isRevealed: false },
-      { rank: 2, title: 'جزاك الله خير / الله يجزاك خير', emoji: '🤲', points: 35, aliases: ['جزاك الله خير', 'الله يجزاك خير', 'جزاكم الله خير'], isRevealed: false },
-      { rank: 3, title: 'جمعة مباركة', emoji: '🕌', points: 28, aliases: ['جمعة مباركة', 'طابت جمعتكم', 'جمعة طيبة'], isRevealed: false },
-      { rank: 4, title: 'دعوات وشفاء للمريض', emoji: '🤲', points: 22, aliases: ['الله يشافيه', 'طهور', 'الف سلامة', 'شفاء'], isRevealed: false },
-      { rank: 5, title: 'صور ومقاطع وتبريكات', emoji: '📸', points: 18, aliases: ['مبروك', 'الف مبروك', 'صور', 'تهنئة'], isRevealed: false },
-      { rank: 6, title: 'مين بيجي اليوم؟ / وين المجتمعين؟', emoji: '🏠', points: 15, aliases: ['مين بيمشي', 'المجتمعين', 'الاستراحة', 'البيت'], isRevealed: false },
-      { rank: 7, title: 'جيب معك موية / مقاضي', emoji: '🛒', points: 12, aliases: ['جيب معك', 'لا تنسى', 'مقاضي'], isRevealed: false },
-      { rank: 8, title: 'ارسل اللوكيشن / الموقع', emoji: '📍', points: 10, aliases: ['ارسل اللوكيشن', 'الموقع', 'ماب'], isRevealed: false },
-      { rank: 9, title: 'الله يحفظكم ويسلمكم', emoji: '❤️', points: 8, aliases: ['الله يحفظكم', 'تسلم', 'حياكم الله'], isRevealed: false },
-      { rank: 10, title: 'متى الموعد؟ / كم الساعة؟', emoji: '⏰', points: 7, aliases: ['متى الاجتماع', 'الوقت', 'كم الساعة'], isRevealed: false }
-    ]
-  }
+      { rank: 1, title: 'المكنسة', emoji: '🧹', points: 30, aliases: ['المكنسة', 'مكنسه كهربائيه', 'مكنسه كهرباء', 'مكانس', 'مكنسه كهربايه'], isRevealed: false },
+      { rank: 2, title: 'الموب والممسحة', emoji: '🪣', points: 22, aliases: ['الموب والممسحة', 'موب', 'ممسحه', 'المسحه', 'مساحه', 'سطل', 'الماب', 'ممساح'], isRevealed: false },
+      { rank: 3, title: 'الديتول والمطهر', emoji: '🧴', points: 16, aliases: ['الديتول والمطهر', 'ديتول', 'مطهر', 'مطهرات', 'معقم', 'dettol', 'مطهر ارضيات', 'مطهر ملابس'], isRevealed: false },
+      { rank: 4, title: 'الكلوركس', emoji: '🧪', points: 12, aliases: ['الكلوركس', 'كلور', 'كلوريكس', 'كلوركس ابيض', 'ابيض', 'مبيض'], isRevealed: false },
+      { rank: 5, title: 'الصابون', emoji: '🧼', points: 8, aliases: ['الصابون', 'صابون سائل', 'سائل جلي', 'فيري', 'سائل صحون', 'صابونه', 'فيري سائل'], isRevealed: false },
+      { rank: 6, title: 'تايد ومسحوق الغسيل', emoji: '🧺', points: 6, aliases: ['تايد ومسحوق الغسيل', 'تايد', 'مسحوق', 'مسحوق غسيل', 'اريال', 'اريال مسحوق', 'مسحوق تايد', 'تايد مسحوق'], isRevealed: false },
+      { rank: 7, title: 'منظف الزجاج', emoji: '🪟', points: 4, aliases: ['منظف الزجاج', 'زجاج', 'وندكس', 'مسح زجاج', 'منظف النوافذ', 'منظف شبابيك'], isRevealed: false },
+      { rank: 8, title: 'الفوط والقماش', emoji: '🧽', points: 2, aliases: ['الفوط والقماش', 'فوطه', 'فوط', 'قماشه', 'قماش', 'اسفنجه', 'اسفنج', 'ليفه', 'ليف'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-31',
+    engineType: 'what-do-they-say',
+    title: 'شيء تحطه في الشاورما؟',
+    category: 'طعام',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'الثوم', emoji: '🧄', points: 30, aliases: ['الثوم', 'ثومية', 'صوص ثوم', 'توم', 'ثوم صوص', 'مثوم'], isRevealed: false },
+      { rank: 2, title: 'المخلل', emoji: '🥒', points: 22, aliases: ['المخلل', 'مخللات', 'خيار مخلل', 'مخلل خيار', 'مخلله'], isRevealed: false },
+      { rank: 3, title: 'البطاطس', emoji: '🍟', points: 16, aliases: ['البطاطس', 'بطاطا', 'فرايز', 'بطاطس مقليه', 'fries'], isRevealed: false },
+      { rank: 4, title: 'الطحينة', emoji: '🥣', points: 12, aliases: ['الطحينة', 'صوص طحينه', 'طحين'], isRevealed: false },
+      { rank: 5, title: 'الصوص الحار', emoji: '🌶️', points: 8, aliases: ['الصوص الحار', 'حار', 'شطه', 'هوت', 'حاره', 'فلفل', 'صوص الشطه', 'سبايسي'], isRevealed: false },
+      { rank: 6, title: 'الطماطم والخس', emoji: '🍅', points: 6, aliases: ['الطماطم والخس', 'طماطم', 'خس', 'خضار', 'سلطه', 'بندوره', 'خيار'], isRevealed: false },
+      { rank: 7, title: 'الكاتشب', emoji: '🍅', points: 4, aliases: ['الكاتشب', 'صوص كاتشب', 'كتشب', 'كاتشب احمر', 'كتشاب'], isRevealed: false },
+      { rank: 8, title: 'المايونيز', emoji: '🥚', points: 2, aliases: ['المايونيز', 'مايو', 'مايونيس', 'مايونيز ابيض', 'مايونيس ابيض'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-32',
+    engineType: 'what-do-they-say',
+    title: 'شيء ما تنساه في شنطة السفر؟',
+    category: 'سفر',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'الجواز', emoji: '🛂', points: 30, aliases: ['الجواز', 'جواز السفر', 'الجوازات', 'الباسبور', 'الهويه'], isRevealed: false },
+      { rank: 2, title: 'الشاحن', emoji: '🔌', points: 22, aliases: ['الشاحن', 'شاحن الجوال', 'كيبل', 'باور بانك', 'كيبل شاحن', 'شواحن', 'شاحن لابتوب'], isRevealed: false },
+      { rank: 3, title: 'الملابس', emoji: '👕', points: 16, aliases: ['الملابس', 'ثياب', 'ثوب', 'لبس', 'بنطلون', 'ملابس داخليه', 'ملابس نوم', 'كسوه', 'ملابس السفر'], isRevealed: false },
+      { rank: 4, title: 'الأدوية', emoji: '💊', points: 12, aliases: ['الأدوية', 'دواء', 'دوا', 'حبوب', 'مسكن', 'بنادول', 'ادوية الطوارئ', 'علاج'], isRevealed: false },
+      { rank: 5, title: 'فرشاة الأسنان', emoji: '🪥', points: 8, aliases: ['فرشاة الأسنان', 'فرشاه', 'فرشه اسنان', 'معجون', 'معجون اسنان', 'فرشة'], isRevealed: false },
+      { rank: 6, title: 'العطر', emoji: '🌸', points: 6, aliases: ['العطر', 'برفان', 'عطور', 'دخون', 'عطري', 'معطر'], isRevealed: false },
+      { rank: 7, title: 'النظارة الشمسية', emoji: '🕶️', points: 4, aliases: ['النظارة الشمسية', 'نظاره', 'نظاره الشمس', 'نظارتي'], isRevealed: false },
+      { rank: 8, title: 'السماعات', emoji: '🎧', points: 2, aliases: ['السماعات', 'سماعه', 'ايربودز', 'airpods', 'سماعات الاذن', 'سماعه اذن'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-33',
+    engineType: 'what-do-they-say',
+    title: 'دولة يحب الخليجيون السفر لها؟',
+    category: 'سفر',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'تركيا', emoji: '🇹🇷', points: 30, aliases: ['تركيا', 'اسطنبول', 'استنبول', 'تركي', 'اسطنبول تركيا', 'طرابزون', 'انطاليا', 'بورصه', 'turkey'], isRevealed: false },
+      { rank: 2, title: 'مصر', emoji: '🇪🇬', points: 22, aliases: ['مصر', 'القاهره', 'شرم', 'شرم الشيخ', 'الغردقه', 'الاسكندريه', 'مصر القاهره', 'egypt'], isRevealed: false },
+      { rank: 3, title: 'الإمارات', emoji: '🇦🇪', points: 16, aliases: ['الإمارات', 'دبي', 'ابوظبي', 'الشارقه', 'عجمان', 'uae', 'dubai'], isRevealed: false },
+      { rank: 4, title: 'بريطانيا', emoji: '🇬🇧', points: 12, aliases: ['بريطانيا', 'لندن', 'انجلترا', 'المملكه المتحده', 'انكلترا', 'اوروبا', 'london', 'uk'], isRevealed: false },
+      { rank: 5, title: 'إندونيسيا', emoji: '🇮🇩', points: 8, aliases: ['إندونيسيا', 'جاكرتا', 'اندنوسيا', 'بوغور', 'بونشاك', 'باندونق', 'bali'], isRevealed: false },
+      { rank: 6, title: 'جورجيا', emoji: '🇬🇪', points: 6, aliases: ['جورجيا', 'تبليسي', 'باتومي', 'georgia', 'تفليس', 'جورجيا تبليسي'], isRevealed: false },
+      { rank: 7, title: 'ماليزيا', emoji: '🇲🇾', points: 4, aliases: ['ماليزيا', 'كوالالمبور', 'لنكاوي', 'كوالا لمبور', 'malaysia', 'بينانج'], isRevealed: false },
+      { rank: 8, title: 'أذربيجان', emoji: '🇦🇿', points: 2, aliases: ['أذربيجان', 'باكو', 'اذربيجان باكو', 'azerbaijan', 'باكو اذربيجان'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-34',
+    engineType: 'what-do-they-say',
+    title: 'مدينة سعودية تحب تسافر لها داخل المملكة؟',
+    category: 'سفر',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'أبها', emoji: '🏔️', points: 30, aliases: ['أبها', 'ابها عسير', 'عسير', 'السوده', 'رجال الماع', 'الباحه'], isRevealed: false },
+      { rank: 2, title: 'جدة', emoji: '🌊', points: 22, aliases: ['جدة', 'جده البلد', 'جده الكورنيش', 'البلد', 'كورنيش جده', 'جدة التاريخيه', 'حي البلد'], isRevealed: false },
+      { rank: 3, title: 'الطائف', emoji: '🌹', points: 16, aliases: ['الطائف', 'الهدا', 'الشفا', 'طايف الورد', 'الطائف الهدا', 'مدينه الورد'], isRevealed: false },
+      { rank: 4, title: 'العلا', emoji: '🏜️', points: 12, aliases: ['العلا', 'العلاء', 'ماده صالح', 'مدائن صالح', 'الحجر', 'مدينه العلا', 'العلا وادي'], isRevealed: false },
+      { rank: 5, title: 'الخبر والدمام', emoji: '🌆', points: 8, aliases: ['الخبر والدمام', 'الخبر', 'الدمام', 'الشرقيه', 'الظهران', 'الخبر الكورنيش', 'الدمام الكورنيش', 'المنطقه الشرقيه'], isRevealed: false },
+      { rank: 6, title: 'المدينة المنورة', emoji: '🕌', points: 6, aliases: ['المدينة المنورة', 'المدينه', 'المنوره', 'مدينة الرسول'], isRevealed: false },
+      { rank: 7, title: 'تبوك ونيوم', emoji: '🏞️', points: 4, aliases: ['تبوك ونيوم', 'تبوك', 'نيوم', 'شرما', 'ديبا', 'الوجه', 'املج', 'تبوك نيوم', 'شرما نيوم', 'البحر الاحمر'], isRevealed: false },
+      { rank: 8, title: 'جازان وفرسان', emoji: '🏝️', points: 2, aliases: ['جازان وفرسان', 'جازان', 'فرسان', 'جزر فرسان', 'جيزان', 'جازان فرسان', 'الدائر', 'فيفا', 'جازان فيفا'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-35',
+    engineType: 'what-do-they-say',
+    title: 'مطرب عربي يحبه الجمهور؟',
+    category: 'موسيقى',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'محمد عبده', emoji: '🎤', points: 30, aliases: ['محمد عبده', 'فنان العرب', 'ابو نورة', 'محمد عبدو', 'عبده'], isRevealed: false },
+      { rank: 2, title: 'راشد الماجد', emoji: '🎤', points: 22, aliases: ['راشد الماجد', 'راشد', 'الماجد'], isRevealed: false },
+      { rank: 3, title: 'عمرو دياب', emoji: '🎤', points: 16, aliases: ['عمرو دياب', 'عمرو', 'دياب', 'عمرو ديب', 'الهضبه'], isRevealed: false },
+      { rank: 4, title: 'أم كلثوم', emoji: '🎙️', points: 12, aliases: ['أم كلثوم', 'كوكب الشرق', 'الست', 'كلثوم'], isRevealed: false },
+      { rank: 5, title: 'عبدالمجيد عبدالله', emoji: '🎤', points: 8, aliases: ['عبدالمجيد عبدالله', 'عبدالمجيد', 'عبد المجيد عبد الله', 'عبد المجيد', 'المجيد'], isRevealed: false },
+      { rank: 6, title: 'ماجد المهندس', emoji: '🎤', points: 6, aliases: ['ماجد المهندس', 'المهندس', 'المهندس ماجد'], isRevealed: false },
+      { rank: 7, title: 'ميحد حمد', emoji: '🎤', points: 4, aliases: ['ميحد حمد', 'ميحد', 'حمد'], isRevealed: false },
+      { rank: 8, title: 'فيروز', emoji: '🎙️', points: 2, aliases: ['فيروز', 'جارة القمر', 'السيده فيروز', 'فيروز السيده'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-36',
+    engineType: 'what-do-they-say',
+    title: 'شيء يُقدَّم مع القهوة العربية؟',
+    category: 'ضيافة',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'التمر', emoji: '🌴', points: 30, aliases: ['التمر', 'تمور', 'سكري', 'تمرات', 'تمر سكري', 'تمر خلاص', 'dates'], isRevealed: false },
+      { rank: 2, title: 'الحلويات', emoji: '🍬', points: 22, aliases: ['الحلويات', 'حلا', 'حلوى', 'حلا عربي', 'بقلاوه', 'حلى', 'كيك', 'حلويات عربيه'], isRevealed: false },
+      { rank: 3, title: 'الهيل', emoji: '🌿', points: 16, aliases: ['الهيل', 'حب الهيل', 'هيل مطحون', 'عود الهيل', 'هال'], isRevealed: false },
+      { rank: 4, title: 'الماء', emoji: '💧', points: 12, aliases: ['الماء', 'ماي', 'مويه', 'كاس ماء', 'كوب ماء', 'كاسه ماء', 'ماي بارد'], isRevealed: false },
+      { rank: 5, title: 'الكليجا', emoji: '🥮', points: 8, aliases: ['الكليجا', 'كليجه', 'كليجا قصيمي', 'كليجا قصيم'], isRevealed: false },
+      { rank: 6, title: 'البسكويت', emoji: '🍪', points: 6, aliases: ['البسكويت', 'بسكوت', 'بسكويت شاي', 'بسكويت قهوه', 'كوكيز', 'بسكويت ساده'], isRevealed: false },
+      { rank: 7, title: 'الشوكولاتة', emoji: '🍫', points: 4, aliases: ['الشوكولاتة', 'شكولاته', 'شوكلاته', 'شوكولا', 'شوكلت', 'chocolate'], isRevealed: false },
+      { rank: 8, title: 'الزعفران', emoji: '🌼', points: 2, aliases: ['الزعفران', 'زعفرانه', 'زعفران قهوه', 'قهوه زعفران', 'زعفران ايراني'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-37',
+    engineType: 'what-do-they-say',
+    title: 'لعبة فيديو يعرفها الجميع؟',
+    category: 'تقنية',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'ببجي', emoji: '🔫', points: 30, aliases: ['ببجي', 'pubg', 'ببجي موبايل', 'pubg mobile', 'بابجي'], isRevealed: false },
+      { rank: 2, title: 'فيفا', emoji: '⚽', points: 22, aliases: ['فيفا', 'fifa', 'فيفا موبايل', 'فيفا 24', 'فيفا 25', 'اي اي فيفا', 'ea fc', 'fc24', 'fc25', 'اف سي'], isRevealed: false },
+      { rank: 3, title: 'ماين كرافت', emoji: '⛏️', points: 16, aliases: ['ماين كرافت', 'ماينكرافت', 'minecraft', 'ماين', 'ماين كرفت', 'ماينكرفت'], isRevealed: false },
+      { rank: 4, title: 'فورتنايت', emoji: '🪂', points: 12, aliases: ['فورتنايت', 'fortnite', 'فورت نايت', 'فورتنات', 'فورتنايت باتل'], isRevealed: false },
+      { rank: 5, title: 'كول أوف ديوتي', emoji: '🎖️', points: 8, aliases: ['كول أوف ديوتي', 'call of duty', 'cod', 'كود', 'كول اوف', 'كولاوف', 'كول اف ديوتي'], isRevealed: false },
+      { rank: 6, title: 'فري فاير', emoji: '🔥', points: 6, aliases: ['فري فاير', 'free fire', 'فري فير', 'فاير', 'فري فاير ماكس'], isRevealed: false },
+      { rank: 7, title: 'روبلوكس', emoji: '🧱', points: 4, aliases: ['روبلوكس', 'roblox', 'روبلكس', 'روبلوكس العاب'], isRevealed: false },
+      { rank: 8, title: 'كلاش أوف كلانس', emoji: '🏰', points: 2, aliases: ['كلاش أوف كلانس', 'clash of clans', 'كلاش', 'كلاش اف كلانس', 'coc', 'كلاش كلانس'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-38',
+    engineType: 'what-do-they-say',
+    title: 'تطبيق توصيل طعام في السعودية؟',
+    category: 'تطبيقات',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'هنقرستيشن', emoji: '🛵', points: 30, aliases: ['هنقرستيشن', 'هنقر', 'hungerstation', 'هنقرستيشين', 'هونقرستيشن', 'هنقر ستيشن', 'هانقرستيشن'], isRevealed: false },
+      { rank: 2, title: 'جاهز', emoji: '🏍️', points: 22, aliases: ['جاهز', 'jahez', 'جاهز تطبيق', 'تطبيق جاهز', 'جاهز توصيل'], isRevealed: false },
+      { rank: 3, title: 'مرسول', emoji: '📦', points: 16, aliases: ['مرسول', 'mrsool', 'مرسول تطبيق', 'مرسول توصيل', 'مرسول سعودي'], isRevealed: false },
+      { rank: 4, title: 'كيتا', emoji: '🟣', points: 12, aliases: ['كيتا', 'keeta', 'كيتا توصيل', 'keeta delivery', 'تطبيق كيتا'], isRevealed: false },
+      { rank: 5, title: 'تو يو', emoji: '🟠', points: 8, aliases: ['تو يو', 'toyou', 'to you', 'تويو', 'تو يو توصيل', 'تويو توصيل'], isRevealed: false },
+      { rank: 6, title: 'نينجا', emoji: '🥷', points: 6, aliases: ['نينجا', 'ninja', 'نينجا ماركت', 'نينجا تطبيق', 'ninja app', 'نينجا توصيل'], isRevealed: false },
+      { rank: 7, title: 'شقر', emoji: '🛒', points: 4, aliases: ['شقر', 'shgardi', 'شقردي', 'شقر توصيل', 'shgardi app', 'شقر دي'], isRevealed: false },
+      { rank: 8, title: 'طلبات', emoji: '🟧', points: 2, aliases: ['طلبات', 'talabat', 'طلبات توصيل', 'طلبات تطبيق', 'تطبيق طلبات', 'talabat app'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-39',
+    engineType: 'what-do-they-say',
+    title: 'شيء تسويه لما تحس بالملل؟',
+    category: 'ترفيه',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'أتصفح الجوال', emoji: '📱', points: 30, aliases: ['أتصفح الجوال', 'جوال', 'اتصفح', 'اطالع الجوال', 'اتفرج جوال', 'سناب', 'تيك توك', 'سكرول', 'اسكرول', 'يوتيوب', 'موبايل', 'تلفون', 'هاتف', 'phone', 'mobile', 'تليفون'], isRevealed: false },
+      { rank: 2, title: 'أنام', emoji: '😴', points: 22, aliases: ['أنام', 'نوم', 'ارقد', 'انعس', 'اروح انام', 'اتنوم', 'ارتاح', 'انام شوي', 'sleep', 'رقاد'], isRevealed: false },
+      { rank: 3, title: 'ألعب ألعاب فيديو', emoji: '🎮', points: 16, aliases: ['ألعب ألعاب فيديو', 'العب', 'العاب', 'اللعب', 'بلايستيشن', 'العب العاب', 'ببجي', 'العب ببجي', 'العب بلايستيشن', 'العاب فيديو'], isRevealed: false },
+      { rank: 4, title: 'أطلع مشوار', emoji: '🚗', points: 12, aliases: ['أطلع مشوار', 'اطلع', 'اخرج', 'مشوار', 'اطلع بالسياره', 'اسوق', 'اطلع اتمشى', 'اطلع مشوار بالسياره', 'اروح اي مكان'], isRevealed: false },
+      { rank: 5, title: 'أتصل أو أراسل صديق', emoji: '💬', points: 8, aliases: ['أتصل أو أراسل صديق', 'اتصل', 'اكلم', 'اكلم صديقي', 'اراسل', 'واتساب', 'اتصل على صديقي', 'اكلم ربعي', 'اسولف', 'اتصل بربعي', 'اتصل صديق'], isRevealed: false },
+      { rank: 6, title: 'آكل', emoji: '🍿', points: 6, aliases: ['آكل', 'ااكل', 'اشتري اكل', 'اجيب اكل', 'اتسلى', 'اكل شي', 'اروح المطبخ', 'اقرمش', 'ااكل شي'], isRevealed: false },
+      { rank: 7, title: 'أتفرج مسلسل أو فيلم', emoji: '🎬', points: 4, aliases: ['أتفرج مسلسل أو فيلم', 'اتفرج', 'مسلسل', 'فيلم', 'افلام', 'نتفلكس', 'اشوف فلم', 'مسلسلات', 'netflix', 'اتفرج على فلم'], isRevealed: false },
+      { rank: 8, title: 'أقرأ أو أرسم', emoji: '📚', points: 2, aliases: ['أقرأ أو أرسم', 'اقرا', 'ارسم', 'كتاب', 'اكتب', 'رسم', 'اقرا كتاب', 'قراءه', 'اقرا رواية', 'رواية'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-40',
+    engineType: 'what-do-they-say',
+    title: 'شيء يحرص عليه الناس في العزيمة؟',
+    category: 'ضيافة',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'الذبيحة واللحم', emoji: '🍖', points: 30, aliases: ['الذبيحة واللحم', 'ذبيحه', 'لحم', 'خروف', 'مندي', 'ذبايح', 'كبسه لحم', 'كبسة', 'حاشي', 'غنم'], isRevealed: false },
+      { rank: 2, title: 'الأرز', emoji: '🍚', points: 22, aliases: ['الأرز', 'رز', 'رز بسمتي', 'رز كبسه', 'رز مندي'], isRevealed: false },
+      { rank: 3, title: 'القهوة والشاي', emoji: '☕', points: 16, aliases: ['القهوة والشاي', 'قهوه', 'شاي', 'قهوه عربيه', 'شاهي', 'تقديم القهوه', 'كوفي', 'كافيه', 'coffee', 'قهوجي', 'تي', 'tea'], isRevealed: false },
+      { rank: 4, title: 'الحلويات', emoji: '🍰', points: 12, aliases: ['الحلويات', 'حلا', 'كيك', 'حلى', 'بقلاوه', 'حلا بعد الغدا', 'تحلية'], isRevealed: false },
+      { rank: 5, title: 'العصائر والمشروبات', emoji: '🥤', points: 8, aliases: ['العصائر والمشروبات', 'عصير', 'مشروبات', 'عصاير', 'مشروبات غازيه', 'بيبسي', 'ماء', 'مياه', 'كولا', 'جوس', 'juice'], isRevealed: false },
+      { rank: 6, title: 'السلطات', emoji: '🥗', points: 6, aliases: ['السلطات', 'سلطه', 'سلطه خضراء', 'سلطه تبوله', 'تبوله'], isRevealed: false },
+      { rank: 7, title: 'الفواكه', emoji: '🍉', points: 4, aliases: ['الفواكه', 'فاكهه', 'فواكه موسميه', 'طبق فواكه', 'بطيخ'], isRevealed: false },
+      { rank: 8, title: 'البخور والعود', emoji: '🪔', points: 2, aliases: ['البخور والعود', 'بخور', 'عود', 'دخون', 'دخون عود', 'تبخير', 'مبخره'], isRevealed: false },
+    ],
+  },
+  {
+    id: 'wdts-41',
+    engineType: 'what-do-they-say',
+    title: 'شيء يسويه الناس في النادي الرياضي؟',
+    category: 'رياضة',
+    difficulty: 'easy',
+    points: 100,
+    totalScore: 100,
+    timeLimitSeconds: 45,
+    acceptableAnswers: [],
+    phase: 'PLAYING',
+    mode: 'TEAM',
+    answers: [
+      { rank: 1, title: 'رفع الأثقال', emoji: '🏋️', points: 30, aliases: ['رفع الأثقال', 'اثقال', 'حديد', 'يرفع حديد', 'ينط حديد', 'يرفع الاثقال', 'تمرين اثقال'], isRevealed: false },
+      { rank: 2, title: 'المشي على السير', emoji: '🏃', points: 22, aliases: ['المشي على السير', 'سير', 'المشي', 'ركض', 'جري', 'تريدميل', 'يمشي على السير', 'يجري'], isRevealed: false },
+      { rank: 3, title: 'التصوير في المرآة', emoji: '🤳', points: 16, aliases: ['التصوير في المرآة', 'تصوير', 'سيلفي', 'يصور نفسه', 'مرايه', 'المرايا', 'يصور', 'سناب', 'يصور الفيديو', 'مرآة'], isRevealed: false },
+      { rank: 4, title: 'شرب البروتين', emoji: '🥤', points: 12, aliases: ['شرب البروتين', 'بروتين', 'شيك', 'شيك بروتين', 'مكملات', 'مشروب بروتين', 'واي بروتين', 'كرياتين'], isRevealed: false },
+      { rank: 5, title: 'الدراجة الثابتة', emoji: '🚴', points: 8, aliases: ['الدراجة الثابتة', 'دراجه', 'سيكل', 'سيكل ثابت'], isRevealed: false },
+      { rank: 6, title: 'تمارين الشد والإطالة', emoji: '🧘', points: 6, aliases: ['تمارين الشد والإطالة', 'اطاله', 'شد', 'تمارين اطاله', 'يوغا', 'ستريتش', 'تمارين الشد', 'يوقا'], isRevealed: false },
+      { rank: 7, title: 'الحديث مع الأصحاب', emoji: '🗣️', points: 4, aliases: ['الحديث مع الأصحاب', 'سوالف', 'يسولف', 'يسولفون', 'دردشه', 'حديث', 'اصحاب', 'سولفه', 'يتكلم', 'يسولف مع اصحابه'], isRevealed: false },
+      { rank: 8, title: 'السباحة والساونا', emoji: '🧖', points: 2, aliases: ['السباحة والساونا', 'سباحه', 'ساونا', 'مسبح', 'بخار', 'جاكوزي', 'السونا', 'ستيم'], isRevealed: false },
+    ],
+  },
 ];
 
 export function generateWhatDoTheySayQuestion(title: string, rawAnswers: { title: string; points?: number; emoji?: string; aliases?: string[] }[]): WhatDoTheySayQuestion {
@@ -2868,7 +986,7 @@ export function generateWhatDoTheySayQuestion(title: string, rawAnswers: { title
     timeLimitSeconds: 60,
     acceptableAnswers: [],
     phase: 'PLAYING',
-    mode: 'SOLO',
+    mode: 'TEAM',
     answers
   };
 }
