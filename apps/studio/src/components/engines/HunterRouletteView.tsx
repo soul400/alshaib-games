@@ -53,6 +53,9 @@ export function HunterRouletteView({ question }: Props) {
   const shooterPickHistoryRef = useRef<Map<string, number>>(new Map());
 
   const registeredUserIds = useRef<Set<string>>(new Set());
+  const seatNumbersRef = useRef<Map<string, number>>(new Map());
+  const nextSeatNumberRef = useRef<number>(1);
+  const registrationStartTimeRef = useRef<number>(0);
   const shotExecutedThisRound = useRef<boolean>(false);
   const targetSelectionStartedAtRef = useRef<number>(0);
 
@@ -69,14 +72,17 @@ export function HunterRouletteView({ question }: Props) {
     // Arabic Normalization: (أ/إ/آ -> ا, ة -> ه, ى -> ي)
     const normText = rawText.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
     
-    const isMatch = normText.includes('العب') || normText.includes('لعب') || normText.includes('play') || normText.includes('شارك');
+    // Exact word match so unrelated comments containing "لعب" or "شارك" don't register
+    const isMatch = /^(?:العب|play)$/.test(normText);
 
     if (isMatch) {
       const uid = String(c.userId || c.username || `user-${Date.now()}`).toLowerCase();
       if (!registeredUserIds.current.has(uid)) {
         registeredUserIds.current.add(uid);
+        const newId = `p-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+        seatNumbersRef.current.set(newId, nextSeatNumberRef.current++);
         const newP: HunterRouletteParticipant = {
-          id: `p-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          id: newId,
           userId: uid,
           username: c.username || `@user_${Math.floor(Math.random() * 900 + 100)}`,
           displayName: c.displayName || c.authorName || c.username || 'متسابق تيك توك',
@@ -94,8 +100,17 @@ export function HunterRouletteView({ question }: Props) {
   useEffect(() => {
     if (phase !== 'REGISTERING') return;
 
-    // Scan existing store comments
-    liveComments.forEach(c => processRegistrationComment(c));
+    if (registrationStartTimeRef.current === 0) {
+      registrationStartTimeRef.current = Date.now();
+    }
+
+    // Only process comments that arrived after registration started
+    liveComments.forEach(c => {
+      const ts = Number((c as any).timestamp || (c as any).createdAt || 0);
+      if (!ts || ts >= registrationStartTimeRef.current) {
+        processRegistrationComment(c);
+      }
+    });
 
     // Direct subscription to TikTok live engine comments
     if (tiktokEngine) {
@@ -345,13 +360,15 @@ export function HunterRouletteView({ question }: Props) {
         }
       }
 
-      // 2. Check Hunt / Target Selection by Number (e.g. "3", "صيد 3", "#3", "الضحية 3")
-      // Standalone single number or prefixed with target keywords
-      const standaloneNumMatch = norm.match(/^(?:صيد|هدف|ضحية|اختار|رقم)?\s*#?(\d+)$/);
+      // 2. Check Hunt / Target Selection by Number (e.g. "3", "صيد 3", "#3", "الضحية 3", "١٤")
+      // Normalize Arabic-Indic digits (٠-٩) to ASCII (0-9) before matching
+      const normDigits = norm.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+      const standaloneNumMatch = normDigits.match(/^(?:صيد|هدف|ضحية|اختار|رقم)?\s*#?(\d+)$/);
       if (standaloneNumMatch) {
-        const targetIdx = parseInt(standaloneNumMatch[1], 10) - 1;
-        if (targetIdx >= 0 && targetIdx < availableTargets.length) {
-          handleManualTargetSelect(availableTargets[targetIdx]);
+        const targetSeat = parseInt(standaloneNumMatch[1], 10);
+        const targetBySeat = availableTargets.find(p => seatNumbersRef.current.get(p.id) === targetSeat);
+        if (targetBySeat) {
+          handleManualTargetSelect(targetBySeat);
           return;
         }
       }
@@ -849,7 +866,7 @@ export function HunterRouletteView({ question }: Props) {
               {aliveParticipants
                 .filter(p => p.id !== currentShooter.id)
                 .map((p, idx) => {
-                  const targetNumber = idx + 1;
+                  const targetNumber = seatNumbersRef.current.get(p.id) ?? (idx + 1);
                   return (
                     <div
                       key={p.id}
@@ -1313,6 +1330,9 @@ export function HunterRouletteView({ question }: Props) {
               setPhase('IDLE');
               setParticipants([]);
               registeredUserIds.current.clear();
+              seatNumbersRef.current.clear();
+              nextSeatNumberRef.current = 1;
+              registrationStartTimeRef.current = 0;
               shotExecutedThisRound.current = false;
               setRoundNumber(1);
               setWinner(null);
