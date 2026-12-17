@@ -1,648 +1,339 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { WhatDoTheySayQuestion, WhatDoTheySayAnswer, WhatDoTheySayRevealer, WhatDoTheySayMode } from '@aep/types';
-import { useStudioStore } from '../../store/useStudioStore';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { BookOpen, Flag, RotateCcw, Send, Volume2, VolumeX } from 'lucide-react';
+import type { AEPRealtimeEvent, SoundEffectType, TikTokLiveComment, WhatDoTheySayQuestion } from '@aep/types';
 import { soundFX, triggerVisualEffect } from '@aep/audio-visual-fx';
-import { isAnswerMatch, normalizeAnswer } from '@aep/game-engines';
-import { 
-  Trophy, Sparkles, CheckCircle2, Eye, EyeOff, Users, Flag, Flame, 
-  HelpCircle, RefreshCw, Send, ArrowRight, ArrowLeft, Star, Award, Shield, User,
-  ChevronLeft, ChevronRight, Check, Radio
-} from 'lucide-react';
+import { useStudioStore } from '../../store/useStudioStore';
+import * as sim from './feud/sim';
+import { FeudIntro } from './feud/FeudIntro';
 
 interface Props {
   question: WhatDoTheySayQuestion;
   isAnswerRevealed?: boolean;
 }
 
+const TEAM = {
+  RED: { name: 'الفريق الأحمر', short: 'الأحمر', color: '#ef4444', dark: '#7f1d1d', emoji: '🔴' },
+  BLUE: { name: 'الفريق الأزرق', short: 'الأزرق', color: '#3b82f6', dark: '#1e3a8a', emoji: '🔵' },
+} as const;
+
+const BOTS = ['سعود', 'محمد', 'أحمد', 'خالد', 'عبدالله', 'فهد', 'سلطان', 'فيصل', 'عمر', 'ياسر', 'تركي', 'ماجد'];
+
+const SOUNDS: Record<string, SoundEffectType> = {
+  reveal: 'correct_answer',
+  gift: 'winner_announcement',
+  strike: 'wrong_answer',
+  tick: 'countdown_tick',
+  join: 'lock_click',
+  auto: 'lock_click',
+  roundEnd: 'show_end',
+  matchEnd: 'winner_announcement',
+};
+
+function Avatar({ m, size = 'w-8 h-8 text-xs' }: { m: { displayName: string; avatarUrl: string; team?: sim.Team }; size?: string }) {
+  const c = m.team ? TEAM[m.team].color : '#64748b';
+  return (
+    <span className={`relative ${size} rounded-full overflow-hidden grid place-items-center font-black text-white shrink-0 border-2`} style={{ background: c, borderColor: 'rgba(255,255,255,.85)' }}>
+      <span>{(m.displayName || '?').charAt(0)}</span>
+      {m.avatarUrl && <img src={m.avatarUrl} alt="" referrerPolicy="no-referrer" className="absolute inset-0 w-full h-full object-cover" onError={e => (e.currentTarget.style.display = 'none')} />}
+    </span>
+  );
+}
+
+function TeamPanel({ team, g }: { team: sim.Team; g: sim.Game }) {
+  const t = TEAM[team];
+  const score = team === 'RED' ? g.red : g.blue;
+  const round = team === 'RED' ? g.roundRed : g.roundBlue;
+  const members = Object.values(g.members).filter(m => m.team === team);
+  const top = [...members].sort((a, b) => b.score - a.score).slice(0, 3);
+  const lead = score > (team === 'RED' ? g.blue : g.red);
+  return (
+    <div className={`relative rounded-2xl px-3 py-2 flex items-center gap-3 border-2 overflow-hidden transition-all ${lead ? 'scale-[1.02]' : ''}`} style={{ background: `linear-gradient(160deg, ${t.dark}, #050b1d 85%)`, borderColor: t.color, boxShadow: lead ? `0 0 30px ${t.color}88` : `0 0 12px ${t.color}33` }}>
+      <p key={score} className="text-4xl sm:text-6xl font-black text-white tabular-nums leading-none min-w-[3ch] text-center animate-[feudpop_.5s_ease-out]">{score}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm sm:text-lg font-black truncate" style={{ color: t.color }}>{t.emoji} {t.name}</p>
+        <p className="text-[11px] sm:text-xs font-bold text-slate-300">{members.length} لاعب {round > 0 && <span className="text-emerald-300 font-black">· +{round}</span>}</p>
+        <div className="mt-1 flex items-center gap-1 min-h-6">
+          {top.map(m => <Avatar key={m.userId} m={m} size="w-6 h-6 text-[10px]" />)}
+          {top.length === 0 ? <span className="text-[11px] text-slate-400 font-bold">اكتب «{t.short}» للانضمام</span> : <span className="text-[11px] font-bold text-slate-300 truncate">⭐ {top[0].displayName}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CardView({ card, host, onClick }: { card: sim.Card; host: boolean; onClick: () => void }) {
+  const by = card.by;
+  const c = by ? TEAM[by.team].color : '#94a3b8';
+  return (
+    <button onClick={host ? onClick : undefined} disabled={card.revealed} className="relative h-[3.6rem] sm:h-[4.6rem] w-full [perspective:900px] text-right group" aria-label={`إجابة ${card.rank}`}>
+      <div className="absolute inset-0 transition-transform duration-700 ease-out [transform-style:preserve-3d]" style={{ transform: card.revealed ? 'rotateX(180deg)' : 'rotateX(0)' }}>
+        {/* hidden face */}
+        <div className="absolute inset-0 rounded-2xl grid place-items-center [backface-visibility:hidden] border-2 border-amber-300/60 bg-gradient-to-b from-[#1d4ed8] to-[#1e1b4b] shadow-[inset_0_2px_0_rgba(255,255,255,.25),0_6px_14px_rgba(0,0,0,.45)] group-hover:brightness-110">
+          <span className="grid place-items-center w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-amber-200 to-amber-500 text-black text-xl sm:text-2xl font-black shadow-[0_0_14px_rgba(251,191,36,.6)]">{card.rank}</span>
+        </div>
+        {/* revealed face */}
+        <div className="absolute inset-0 rounded-2xl flex items-center gap-2 sm:gap-3 px-2 sm:px-3 [backface-visibility:hidden] border-2" style={{ transform: 'rotateX(180deg)', borderColor: c, background: card.auto ? 'linear-gradient(180deg,#334155,#0f172a)' : `linear-gradient(180deg, ${by ? TEAM[by.team].color : '#475569'}, #0b1220 130%)`, boxShadow: `0 0 18px ${c}66` }}>
+          <span className="text-2xl sm:text-3xl shrink-0">{card.emoji}</span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-white font-black text-base sm:text-xl leading-tight truncate">{card.title}</span>
+            {by && <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-white/85 truncate"><Avatar m={by} size="w-4 h-4 text-[8px]" />{by.displayName}</span>}
+            {card.auto && <span className="block text-[10px] font-bold text-slate-300">لم يُكشف بالشات</span>}
+          </span>
+          <span className="shrink-0 grid place-items-center min-w-11 sm:min-w-14 h-9 sm:h-11 px-2 rounded-xl bg-black/55 text-amber-300 font-black text-xl sm:text-2xl tabular-nums">{card.points}</span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
 export function WhatDoTheySayView({ question }: Props) {
-  const { liveComments, tiktokEngine, controlState, nextQuestion } = useStudioStore();
+  const { liveComments, tiktokEngine, controlState, currentRound, nextQuestion } = useStudioStore();
+  const gameRef = useRef(sim.createGame());
+  const seen = useRef<Set<string> | null>(null);
+  const muted = useRef(false);
+  const advancing = useRef(false);
+  const nextRef = useRef(nextQuestion);
+  nextRef.current = nextQuestion;
+  const [, setTick] = useState(0);
+  const [isMuted, setMuted] = useState(false);
+  const [flash, setFlash] = useState<{ id: number; kind: 'strike' | 'reveal'; text: string; team?: sim.Team } | null>(null);
+  const [probe, setProbe] = useState('');
+  const flashId = useRef(0);
 
-  const [answers, setAnswers] = useState<WhatDoTheySayAnswer[]>(() => {
-    return question?.answers?.map(a => ({ ...a })) || [];
-  });
+  const refresh = useCallback(() => setTick(t => t + 1), []);
+  const play = useCallback((k: string, vol = 0.6) => {
+    if (!muted.current && SOUNDS[k]) soundFX.play(SOUNDS[k], vol);
+  }, []);
 
-  const [mode, setMode] = useState<WhatDoTheySayMode>('SOLO');
-  const [redTeamScore, setRedTeamScore] = useState<number>(0);
-  const [blueTeamScore, setBlueTeamScore] = useState<number>(0);
-  const [lastRevealedAnswer, setLastRevealedAnswer] = useState<WhatDoTheySayAnswer | null>(null);
-  const [manualInput, setManualInput] = useState<string>('');
-
-  const processedCommentIds = useRef<Set<string>>(new Set());
-
-  // Reset when question changes & mark all existing comments as already processed so history is ignored
-  useEffect(() => {
-    if (question?.answers) {
-      setAnswers(question.answers.map(a => ({ ...a, isRevealed: false, revealedBy: undefined })));
-      setLastRevealedAnswer(null);
-      processedCommentIds.current.clear();
-
-      // Pre-mark all comments currently in store so old history is never evaluated
-      if (liveComments && liveComments.length > 0) {
-        liveComments.forEach(c => {
-          if (c) {
-            const cid = c.id || `${c.userId}-${c.timestamp || Date.now()}`;
-            processedCommentIds.current.add(cid);
-          }
-        });
-      }
-    }
-  }, [question?.id]);
-
-  // Process an answer candidate (from chat or manual input)
-  const handleCheckAnswerCandidate = useCallback((candidateText: string, authorInfo?: { userId: string; username: string; displayName: string; avatarUrl: string }) => {
-    if (!candidateText || !candidateText.trim()) return;
-
-    // We collect side-effect data outside setAnswers, then run side effects after
-    const pendingEffects: Array<{ revealer: WhatDoTheySayRevealer; points: number; team: 'RED' | 'BLUE'; revealedAns: WhatDoTheySayAnswer }> = [];
-
-    setAnswers(prevAnswers => {
-      let matchFound = false;
-      const updated = prevAnswers.map(ans => {
-        if (ans.isRevealed || matchFound) return ans;
-
-        // Build list of target accepted variants
-        const acceptableVariants = [ans.title, ...(ans.aliases || [])];
-
-        if (isAnswerMatch(candidateText, acceptableVariants)) {
-          matchFound = true;
-
-          const assignedTeam: 'RED' | 'BLUE' = Math.random() > 0.5 ? 'RED' : 'BLUE';
-
-          const revealer: WhatDoTheySayRevealer = {
-            userId: authorInfo?.userId || `user-${Date.now()}`,
-            username: authorInfo?.username || '@viewer',
-            displayName: authorInfo?.displayName || authorInfo?.username || 'متابع البث',
-            avatarUrl: authorInfo?.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80',
-            revealedAt: Date.now(),
-            team: assignedTeam
-          };
-
-          const revealedAns: WhatDoTheySayAnswer = {
-            ...ans,
-            isRevealed: true,
-            revealedBy: revealer
-          };
-
-          // Collect side effects to run AFTER setAnswers completes
-          pendingEffects.push({ revealer, points: ans.points, team: assignedTeam, revealedAns });
-
-          return revealedAns;
+  const apply = useCallback((events: sim.Fx[]) => {
+    for (const e of events) {
+      if (e.t === 'reveal') {
+        play(e.gift ? 'gift' : 'reveal', 0.8);
+        triggerVisualEffect('confetti');
+        const id = ++flashId.current;
+        setFlash({ id, kind: 'reveal', text: `${e.by.displayName} كشف «${e.card.title}» +${e.points}`, team: e.by.team });
+        setTimeout(() => setFlash(f => (f && f.id === id ? null : f)), 3200);
+      } else if (e.t === 'strike') {
+        play('strike', 0.25);
+        const id = ++flashId.current;
+        setFlash({ id, kind: 'strike', text: 'X' });
+        setTimeout(() => setFlash(f => (f && f.id === id ? null : f)), 700);
+      } else if (e.t === 'award') {
+        if (e.member.userId !== 'host' && !e.member.userId.startsWith('bot-')) {
+          tiktokEngine?.awardPoints({ userId: e.member.userId, username: e.member.username, displayName: e.member.displayName, avatarUrl: e.member.avatarUrl, points: e.points });
         }
-
-        return ans;
-      });
-
-      return updated;
-    });
-
-    // Run all side effects OUTSIDE the state updater (deferred to next microtask)
-    if (pendingEffects.length > 0) {
-      setTimeout(() => {
-        for (const effect of pendingEffects) {
-          // Audio & Visual Effects
-          soundFX.play('winner_announcement');
-          triggerVisualEffect('confetti');
-          setLastRevealedAnswer(effect.revealedAns);
-
-          // Award points to player on the persistent leaderboard
-          if (tiktokEngine && effect.revealer.userId !== 'host') {
-            tiktokEngine.awardPoints({
-              userId: effect.revealer.userId,
-              username: effect.revealer.username,
-              displayName: effect.revealer.displayName,
-              avatarUrl: effect.revealer.avatarUrl,
-              points: effect.points
-            });
-          }
-
-          // Update Team Scores if in TEAM mode
-          if (effect.team === 'RED') {
-            setRedTeamScore(s => s + effect.points);
-          } else {
-            setBlueTeamScore(s => s + effect.points);
-          }
-
-          // Clear banner spotlight after 4.5s
-          setTimeout(() => {
-            setLastRevealedAnswer(null);
-          }, 4500);
-        }
-      }, 0);
+      } else if (e.t === 'matchEnd') {
+        play('matchEnd', 0.9);
+        triggerVisualEffect('confetti');
+      } else play(e.t, 0.45);
     }
-  }, [tiktokEngine]);
+  }, [play, tiktokEngine]);
 
-  // Listen to incoming TikTok Live comments exclusively via direct real-time callback
+  // new question from the show
   useEffect(() => {
-    if (!tiktokEngine) return;
+    if (!question?.answers?.length) return;
+    const g = gameRef.current;
+    if (g.qid === question.id) return;
+    advancing.current = false;
+    const total = currentRound?.questions?.length || 1;
+    sim.startQuestion(g, question as unknown as sim.QuestionInput, controlState?.currentQuestionIndex || 0, total);
+    refresh();
+  }, [question?.id, currentRound?.questions?.length, controlState?.currentQuestionIndex, question, refresh]);
 
-    const handleIncomingComment = (commentObj: any) => {
-      if (!commentObj) return;
-      const commentText = (commentObj.comment || commentObj.commentText || '').trim();
-      if (!commentText) return;
-
-      const commentId = commentObj.id || `${commentObj.userId}-${commentObj.timestamp || Date.now()}`;
-      if (processedCommentIds.current.has(commentId)) return;
-      processedCommentIds.current.add(commentId);
-
-      handleCheckAnswerCandidate(commentText, {
-        userId: commentObj.userId,
-        username: commentObj.username,
-        displayName: commentObj.displayName || commentObj.username,
-        avatarUrl: commentObj.avatarUrl
-      });
-    };
-
-    tiktokEngine.onComment(handleIncomingComment);
-    return () => {
-      tiktokEngine.offComment(handleIncomingComment);
-    };
-  }, [tiktokEngine, handleCheckAnswerCandidate]);
-
-  // Host manual reveal single card
-  const handleHostRevealAnswer = (rank: number) => {
-    setAnswers(prev => prev.map(a => {
-      if (a.rank === rank) {
-        soundFX.play('score_update');
-        return {
-          ...a,
-          isRevealed: true,
-          revealedBy: a.revealedBy || {
-            userId: 'host',
-            username: '@host',
-            displayName: 'مقدم البث 🎙️',
-            avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80',
-            revealedAt: Date.now()
-          }
-        };
-      }
-      return a;
-    }));
-  };
-
-  // Host Reveal All
-  const handleRevealAll = () => {
-    soundFX.play('show_end');
-    triggerVisualEffect('confetti');
-    setAnswers(prev => prev.map(a => ({
-      ...a,
-      isRevealed: true,
-      revealedBy: a.revealedBy || {
-        userId: 'host',
-        username: '@host',
-        displayName: 'كشف جماعي',
-        avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80',
-        revealedAt: Date.now()
-      }
-    })));
-  };
-
-  // Host Reset
-  const handleReset = () => {
-    setAnswers(prev => prev.map(a => ({ ...a, isRevealed: false, revealedBy: undefined })));
-    setLastRevealedAnswer(null);
-    setRedTeamScore(0);
-    setBlueTeamScore(0);
-    processedCommentIds.current.clear();
-  };
-
-  const totalPoints = answers.reduce((sum, a) => sum + a.points, 200);
-  const discoveredPoints = answers.filter(a => a.isRevealed).reduce((sum, a) => sum + a.points, 0);
-  const revealedCount = answers.filter(a => a.isRevealed).length;
-  const isAllRevealed = revealedCount === answers.length && answers.length > 0;
-
-  const [autoNextCountdown, setAutoNextCountdown] = useState<number | null>(null);
-
-  // Stable ref so the interval always calls the latest nextQuestion without re-creating the effect
-  const nextQuestionRef = useRef(nextQuestion);
-  nextQuestionRef.current = nextQuestion;
-
-  // When all 10 answers are revealed, trigger fanfare and auto-transition after 4 seconds
+  // main loop
   useEffect(() => {
-    if (!isAllRevealed) {
-      setAutoNextCountdown(null);
+    let frame = 0;
+    let last = performance.now();
+    let hudAt = 0;
+    const loop = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const g = gameRef.current;
+      if (g.qid) {
+        const r = sim.step(g, dt);
+        if (r.fx.length) apply(r.fx);
+        if (r.autoNext && !advancing.current) {
+          advancing.current = true;
+          if (g.qIndex >= g.qTotal - 1) apply(sim.finishMatch(g));
+          else nextRef.current();
+        }
+      }
+      if (now - hudAt > 100) { hudAt = now; refresh(); }
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [apply, refresh]);
+
+  // chat
+  useEffect(() => {
+    if (seen.current === null) {
+      seen.current = new Set(liveComments.map(c => c.id));
       return;
     }
+    [...liveComments].reverse().forEach((c: TikTokLiveComment) => {
+      if (seen.current!.has(c.id)) return;
+      seen.current!.add(c.id);
+      const p: sim.Person = { userId: String(c.userId || c.username), username: c.username, displayName: c.displayName || c.username, avatarUrl: c.avatarUrl };
+      apply(sim.chat(gameRef.current, p, (c.comment || '').trim()));
+    });
+    refresh();
+  }, [liveComments, apply, refresh]);
 
-    soundFX.play('show_end');
-    triggerVisualEffect('confetti');
-    let count = 4;
-    setAutoNextCountdown(count);
-
-    const interval = setInterval(() => {
-      count -= 1;
-      if (count <= 0) {
-        clearInterval(interval);
-        setAutoNextCountdown(null);
-        // Call nextQuestion outside any setState updater
-        nextQuestionRef.current();
-      } else {
-        setAutoNextCountdown(count);
-      }
-    }, 1000);
-
-    return () => {
-      clearInterval(interval);
+  // gifts
+  useEffect(() => {
+    if (!tiktokEngine) return;
+    const openedAt = Date.now();
+    const done = new Set<string>();
+    const onEvent = (e: AEPRealtimeEvent) => {
+      if (e.timestamp < openedAt || done.has(e.id) || e.type !== 'gift') return;
+      done.add(e.id);
+      const p = e.payload;
+      const person: sim.Person = { userId: String(p.userId || p.username), username: p.username, displayName: p.displayName || p.username, avatarUrl: p.avatarUrl };
+      apply(sim.gift(gameRef.current, person, Number(p.totalDiamonds || p.diamondCount || 0)));
     };
-  }, [isAllRevealed]);
+    tiktokEngine.onEvent(onEvent);
+    return () => tiktokEngine.offEvent(onEvent);
+  }, [tiktokEngine, apply]);
 
-  // Split 10 answers into 2 columns of 5
-  const column1 = answers.slice(0, 5);
-  const column2 = answers.slice(5, 10);
+  const g = gameRef.current;
+  const hostPerson = (i: number): sim.Person => ({ userId: `bot-${i}`, username: `bot${i}`, displayName: BOTS[i % BOTS.length], avatarUrl: '' });
+  const tryAnswer = () => {
+    const text = probe.trim();
+    if (!text) return;
+    setProbe('');
+    apply(sim.chat(g, hostPerson(Math.floor(Math.random() * 40)), text));
+    refresh();
+  };
+  const addBots = () => {
+    for (let i = 0; i < 8; i++) apply(sim.chat(g, hostPerson(i + Object.keys(g.members).length), i % 2 ? 'أحمر' : 'ازرق'));
+    refresh();
+  };
+  const resetAll = () => {
+    sim.resetScores(g);
+    g.phase = 'INTRO';
+    g.clock = 0;
+    const total = currentRound?.questions?.length || 1;
+    if (question?.answers?.length) sim.startQuestion(g, question as unknown as sim.QuestionInput, controlState?.currentQuestionIndex || 0, total);
+    refresh();
+  };
+
+  const secs = Math.ceil(g.timeLeft);
+  const timePct = g.timeTotal ? (g.timeLeft / g.timeTotal) * 100 : 0;
+  const urgent = g.phase === 'PLAYING' && g.timeLeft <= 10;
+  const roundWinner = g.endWinner;
+  const matchWinner = sim.winnerOf(g);
+  const ranks = g.phase === 'MATCH_END' ? sim.ranking(g).slice(0, 5) : [];
+  const firstHalf = g.cards.slice(0, Math.ceil(g.cards.length / 2));
+  const secondHalf = g.cards.slice(Math.ceil(g.cards.length / 2));
 
   return (
-    <div className="w-full max-w-6xl flex flex-col items-center justify-between p-5 sm:p-7 text-white dir-rtl relative overflow-hidden rounded-3xl glass-broadcast-panel border border-[#232736] shadow-[0_30px_90px_rgba(0,0,0,0.95)]">
-      
-      {/* 🌟 2026 AMBIENT SOVEREIGN GOLD LIGHTING */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#D6A84F]/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#D6A84F]/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="relative w-full max-w-[1400px] mx-auto rounded-[2rem] overflow-hidden border border-amber-300/30 shadow-[0_0_60px_rgba(30,64,175,.35)] text-white min-h-[560px]" dir="rtl" style={{ background: 'radial-gradient(ellipse at 50% 0%, #1e3a8a 0%, #0b1030 55%, #050816 100%)' }}>
+      <style>{`@keyframes feudpop{0%{transform:scale(1.5);color:#fde047}100%{transform:scale(1)}}@keyframes feudx{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}@keyframes feudslide{0%{transform:translateY(24px);opacity:0}15%,85%{transform:translateY(0);opacity:1}100%{transform:translateY(-12px);opacity:0}}`}</style>
+      {/* stage lights */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 opacity-40" style={{ background: 'repeating-conic-gradient(from 0deg at 50% -20%, rgba(250,204,21,.35) 0 6deg, transparent 6deg 18deg)' }} />
 
-      {/* 🔴 HEADER BAR: Title, Total 200 PTS, Mode Toggle */}
-      <div className="w-full flex flex-col sm:flex-row items-center justify-between border-b border-white/10 pb-4 gap-4 z-10">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#D6A84F] via-[#E8C77B] to-[#B38734] flex items-center justify-center text-2xl shadow-[0_0_35px_rgba(214,168,79,0.5)] text-slate-950 font-black">
-            🧠
+      <div className="relative p-3 sm:p-5 flex flex-col gap-3">
+        {/* header */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-black">{g.category || 'استطلاع'}</span>
+            <span className="px-3 py-1 rounded-full bg-white/10 text-xs sm:text-sm font-bold">سؤال {g.qIndex + 1} من {g.qTotal}</span>
+            {g.mult > 1 && <span className="px-3 py-1 rounded-full bg-gradient-to-l from-rose-500 to-orange-500 text-white text-xs sm:text-sm font-black animate-pulse">🔥 جولة مضاعفة ×{g.mult}</span>}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                <span>وش يقولون؟</span>
-                <span className="text-sm font-mono text-[#D6A84F] font-bold">WHAT DO THEY SAY?</span>
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#D6A84F]/20 text-[#D6A84F] border border-[#D6A84F]/40 font-mono">
-                TOP 10
-              </span>
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-black text-slate-200">
+            <span className="hidden sm:inline px-3 py-1 rounded-full bg-white/10">اكتب «أحمر» أو «أزرق» للانضمام</span>
+          </div>
+        </div>
+
+        {/* question */}
+        <div className="relative rounded-3xl border-2 border-amber-300/60 bg-gradient-to-b from-[#0b1b57] to-[#0a1033] px-4 py-3 sm:py-5 text-center shadow-[0_0_34px_rgba(251,191,36,.25)]">
+          <h2 className="text-2xl sm:text-4xl font-black leading-snug text-white drop-shadow">{g.title || '...'}</h2>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="flex-1 h-3 rounded-full bg-black/50 overflow-hidden border border-white/10">
+              <div className={`h-full rounded-full transition-[width] duration-200 ${urgent ? 'bg-red-500 animate-pulse' : 'bg-gradient-to-l from-amber-300 to-orange-500'}`} style={{ width: `${g.phase === 'PLAYING' ? timePct : 0}%` }} />
             </div>
-            <p className="text-xs text-slate-400 font-medium mt-0.5">
-              توقع الإجابات الأكثر شيوعاً بين الناس • أول من يكتب الإجابة في الشات يفتح البطاقة ويكسب النقاط!
-            </p>
+            <span className={`min-w-12 text-2xl sm:text-3xl font-black tabular-nums ${urgent ? 'text-red-400' : 'text-amber-300'}`}>{g.phase === 'PLAYING' ? secs : '—'}</span>
           </div>
         </div>
 
-        {/* Score Gauge & Mode Selector */}
-        <div className="flex items-center gap-3">
-          {/* Mode Switch (Solo vs Team) */}
-          <div className="flex items-center bg-[#0F1117] p-1 rounded-xl border border-[#232736]">
-            <button
-              onClick={() => setMode('SOLO')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                mode === 'SOLO'
-                  ? 'bg-gradient-to-r from-[#D6A84F] to-[#E8C77B] text-slate-950 shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              فردي (SOLO)
-            </button>
-            <button
-              onClick={() => setMode('TEAM')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                mode === 'TEAM'
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              فرق (TEAMS)
-            </button>
-          </div>
-
-          {/* Total 200 Score Pill */}
-          <div className="px-4 py-2 rounded-2xl bg-[#0F1117] border border-[#D6A84F]/40 flex items-center gap-2.5 shadow-lg">
-            <Trophy className="w-5 h-5 text-[#D6A84F]" />
-            <div className="flex flex-col text-left">
-              <span className="text-[10px] font-bold text-slate-400">مجموع النقاط</span>
-              <span className="text-base font-black font-mono text-[#D6A84F] leading-none">200 PTS</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 🔴 TEAM SCORES BAR (If in Team Mode) */}
-      {mode === 'TEAM' && (
-        <div className="w-full grid grid-cols-2 gap-4 my-2 z-10">
-          <div className="p-3 rounded-2xl bg-rose-950/30 border border-rose-500/30 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full bg-rose-500 shadow-[0_0_10px_#F43F5E]" />
-              <span className="font-black text-xs text-rose-300">الفريق الأحمر</span>
-            </div>
-            <span className="font-mono font-black text-xl text-rose-400">{redTeamScore} PTS</span>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-blue-950/30 border border-blue-500/30 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full bg-blue-500 shadow-[0_0_10px_#3B82F6]" />
-              <span className="font-black text-xs text-blue-300">الفريق الأزرق</span>
-            </div>
-            <span className="font-mono font-black text-xl text-blue-400">{blueTeamScore} PTS</span>
-          </div>
-        </div>
-      )}
-
-      {/* 🔴 MAIN HERO QUESTION BANNER */}
-      <div className="w-full my-4 p-6 sm:p-8 rounded-3xl bg-[#0F1117] border-2 border-[#D6A84F]/40 shadow-[0_15px_50px_rgba(0,0,0,0.8)] text-center relative overflow-hidden backdrop-blur-xl z-10">
-        <div className="flex items-center justify-center gap-2 mb-2">
-          <span className="px-3.5 py-1 rounded-full bg-[#D6A84F]/15 text-[#D6A84F] border border-[#D6A84F]/30 text-xs font-mono font-black">
-            {question?.category || 'استطلاع الجمهور والمجتمع'}
-          </span>
-          <span className="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 text-xs font-mono font-bold">
-            #{question?.id || 'WDTS'}
-          </span>
+        {/* teams */}
+        <div className="grid grid-cols-2 gap-3">
+          <TeamPanel team="RED" g={g} />
+          <TeamPanel team="BLUE" g={g} />
         </div>
 
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-snug tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] mt-2">
-          {question?.title || 'اذكر شيئًا يفعله الشخص عند الاستعداد للكشتة والرحلات البرية؟'}
-        </h2>
-
-        {/* Discovery Progress Counter */}
-        <div className="flex items-center justify-center gap-3 mt-4">
-          <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#161922] border border-[#232736]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#D6A84F] animate-pulse" />
-            <span className="text-xs font-bold text-slate-300">
-              تم اكتشاف: <strong className="text-[#D6A84F] font-mono text-sm">{revealedCount} / 10</strong> إجابات
-            </span>
-            <span className="text-xs text-slate-500 font-mono">({discoveredPoints} / 200 نقطة)</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 🔴 10 CARDS ARENA BOARD (2 Columns of 5 Cards) */}
-      <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-4 my-2 z-10">
-        
-        {/* Column 1 (01 to 05) */}
-        <div className="flex flex-col gap-3.5">
-          {column1.map((ans) => (
-            <div
-              key={ans.rank}
-              className={`w-full p-4 sm:p-4.5 rounded-2xl border transition-all duration-500 relative overflow-hidden flex items-center justify-between group ${
-                ans.isRevealed
-                  ? 'glass-broadcast-panel-gold border-[#D6A84F] shadow-[0_10px_35px_rgba(214,168,79,0.3)] animate-in zoom-in-95 spotlight-sweep'
-                  : 'bg-[#0F1117]/90 border-white/10 hover:border-[#D6A84F]/50 hover:bg-[#161922] shadow-md'
-              }`}
-            >
-              {/* Left Side: Rank Badge + Answer / Mystery Bar */}
-              <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                {/* Rank Badge Number */}
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-base font-mono shrink-0 shadow-inner ${
-                  ans.isRevealed
-                    ? 'bg-gradient-to-br from-[#D6A84F] to-[#B38734] text-slate-950 font-black border border-[#FFE8A3] shadow-[0_0_15px_rgba(214,168,79,0.5)]'
-                    : 'bg-[#161922] text-slate-400 border border-white/10'
-                }`}>
-                  {String(ans.rank).padStart(2, '0')}
-                </div>
-
-                {ans.isRevealed ? (
-                  <div className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-2xl">{ans.emoji || '✨'}</span>
-                      <span className="text-base sm:text-lg font-black text-white truncate drop-shadow">
-                        {ans.title}
-                      </span>
-                    </div>
-
-                    {ans.revealedBy && (
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <img
-                          src={ans.revealedBy.avatarUrl}
-                          alt={ans.revealedBy.displayName}
-                          className="w-4.5 h-4.5 rounded-full object-cover border border-[#D6A84F]"
-                        />
-                        <span className="text-[11px] font-bold text-[#D6A84F] truncate">
-                          {ans.revealedBy.displayName}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 flex-1">
-                    <div className="h-4 w-3/4 rounded-md bg-[#161922] animate-pulse border border-white/5" />
-                  </div>
-                )}
-              </div>
-
-              {/* Right Side: Points Badge / Host Reveal */}
-              <div className="flex items-center gap-2 shrink-0">
-                {ans.isRevealed ? (
-                  <div className="px-4 py-1.5 rounded-xl bg-[#D6A84F]/25 border border-[#D6A84F]/60 text-[#D6A84F] font-mono font-black text-sm shadow-[0_0_15px_rgba(214,168,79,0.3)]">
-                    +{ans.points}
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => handleHostRevealAnswer(ans.rank)}
-                    title="كشف يدوي للمقدم"
-                    className="px-3 py-1 rounded-xl bg-white/5 hover:bg-[#D6A84F]/20 text-slate-500 hover:text-[#D6A84F] border border-white/5 hover:border-[#D6A84F]/40 text-xs font-mono font-bold transition-all cursor-pointer"
-                  >
-                    ?? PTS
-                  </button>
-                )}
-              </div>
+        {/* board */}
+        <div className="grid sm:grid-cols-2 gap-2.5 sm:gap-3">
+          {[firstHalf, secondHalf].map((col, ci) => (
+            <div key={ci} className="flex flex-col gap-2.5 sm:gap-3">
+              {col.map(card => <CardView key={card.rank} card={card} host onClick={() => { apply(sim.hostReveal(g, card.rank)); refresh(); }} />)}
             </div>
           ))}
         </div>
 
-        {/* Column 2 (06 to 10) */}
-        <div className="flex flex-col gap-3.5">
-          {column2.map((ans) => (
-            <div
-              key={ans.rank}
-              className={`w-full p-4 sm:p-4.5 rounded-2xl border transition-all duration-500 relative overflow-hidden flex items-center justify-between group ${
-                ans.isRevealed
-                  ? 'glass-broadcast-panel-gold border-[#D6A84F] shadow-[0_10px_35px_rgba(214,168,79,0.3)] animate-in zoom-in-95 spotlight-sweep'
-                  : 'bg-[#0F1117]/90 border-white/10 hover:border-[#D6A84F]/50 hover:bg-[#161922] shadow-md'
-              }`}
-            >
-              {/* Left Side: Rank Badge + Answer / Mystery Bar */}
-              <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                {/* Rank Badge Number */}
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-base font-mono shrink-0 shadow-inner ${
-                  ans.isRevealed
-                    ? 'bg-gradient-to-br from-[#D6A84F] to-[#B38734] text-slate-950 font-black border border-[#FFE8A3] shadow-[0_0_15px_rgba(214,168,79,0.5)]'
-                    : 'bg-[#161922] text-slate-400 border border-white/10'
-                }`}>
-                  {String(ans.rank).padStart(2, '0')}
-                </div>
-
-                {ans.isRevealed ? (
-                  <div className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-2xl">{ans.emoji || '✨'}</span>
-                      <span className="text-base sm:text-lg font-black text-white truncate drop-shadow">
-                        {ans.title}
-                      </span>
-                    </div>
-
-                    {ans.revealedBy && (
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <img
-                          src={ans.revealedBy.avatarUrl}
-                          alt={ans.revealedBy.displayName}
-                          className="w-4.5 h-4.5 rounded-full object-cover border border-[#D6A84F]"
-                        />
-                        <span className="text-[11px] font-bold text-[#D6A84F] truncate">
-                          {ans.revealedBy.displayName}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 flex-1">
-                    <div className="h-4 w-3/4 rounded-md bg-[#161922] animate-pulse border border-[#232736]" />
-                  </div>
-                )}
-              </div>
-
-              {/* Right Side: Points Badge / Host Reveal */}
-              <div className="flex items-center gap-2 shrink-0">
-                {ans.isRevealed ? (
-                  <div className="px-3.5 py-1.5 rounded-xl bg-[#D6A84F]/20 border border-[#D6A84F]/50 text-[#D6A84F] font-mono font-black text-sm shadow-md">
-                    +{ans.points}
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => handleHostRevealAnswer(ans.rank)}
-                    title="كشف يدوي للمقدم"
-                    className="px-3 py-1 rounded-xl bg-white/5 hover:bg-[#D6A84F]/20 text-slate-500 hover:text-[#D6A84F] border border-white/5 hover:border-[#D6A84F]/40 text-xs font-mono font-bold transition-all cursor-pointer"
-                  >
-                    ?? PTS
-                  </button>
-                )}
-              </div>
+        {/* last reveal / round result */}
+        <div className="min-h-12 flex items-center justify-center">
+          {g.phase === 'ROUND_END' ? (
+            <div className="px-6 py-2.5 rounded-2xl bg-black/60 border-2 text-lg sm:text-2xl font-black text-center" style={{ borderColor: roundWinner && roundWinner !== 'TIE' ? TEAM[roundWinner].color : '#fbbf24' }}>
+              {roundWinner === 'TIE' ? '🤝 تعادل في هذا السؤال' : roundWinner ? <>🏆 {TEAM[roundWinner].name} يربح السؤال <span className="text-amber-300 tabular-nums">+{roundWinner === 'RED' ? g.roundRed : g.roundBlue}</span></> : 'لم يُجَب على هذا السؤال'}
             </div>
-          ))}
+          ) : flash?.kind === 'reveal' ? (
+            <div key={flash.id} className="px-5 py-2 rounded-2xl text-base sm:text-xl font-black text-white animate-[feudslide_3.2s_ease-out_forwards]" style={{ background: flash.team ? TEAM[flash.team].color : '#475569', boxShadow: `0 0 24px ${flash.team ? TEAM[flash.team].color : '#475569'}88` }}>✅ {flash.text}</div>
+          ) : (
+            <span className="text-slate-400 text-sm font-bold">{g.phase === 'PLAYING' ? 'اكتبوا إجاباتكم في الشات 👇' : ''}</span>
+          )}
         </div>
 
+        {/* host controls */}
+        <div className="flex items-center justify-center gap-2 flex-wrap">
+          <button onClick={() => { muted.current = !muted.current; setMuted(muted.current); }} className="grid place-items-center w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20" title="الصوت">{isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}</button>
+          <button onClick={() => { g.phase = 'INTRO'; g.clock = 0; refresh(); }} className="inline-flex items-center gap-1 px-3 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black"><BookOpen className="w-4 h-4" /> التعليمات</button>
+          <button onClick={() => { apply(sim.hostEnd(g)); refresh(); }} className="inline-flex items-center gap-1 px-3 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black"><Flag className="w-4 h-4" /> إنهاء السؤال</button>
+          <button onClick={resetAll} className="inline-flex items-center gap-1 px-3 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black"><RotateCcw className="w-4 h-4" /> تصفير النقاط</button>
+          <button onClick={addBots} className="px-3 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black">🤖 لاعبون تجريبيون</button>
+          <form onSubmit={e => { e.preventDefault(); tryAnswer(); }} className="flex items-center gap-1">
+            <input value={probe} onChange={e => setProbe(e.target.value)} placeholder="جرّب إجابة..." className="h-10 w-36 rounded-xl bg-black/40 border border-white/15 px-3 text-xs font-bold outline-none focus:border-amber-300" />
+            <button type="submit" className="grid place-items-center w-10 h-10 rounded-xl bg-amber-400 text-black"><Send className="w-4 h-4" /></button>
+          </form>
+        </div>
       </div>
 
-      {/* 🔴 CINEMATIC POPUP MODAL: ANSWER FOUND! (لحظة اكتشاف إجابة جديدة) */}
-      {lastRevealedAnswer && (
-        <div className="absolute inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in zoom-in-95 duration-300 pointer-events-none">
-          <div className="p-8 rounded-3xl bg-[#0F1117] border-2 border-[#D6A84F] shadow-[0_0_80px_rgba(214,168,79,0.7)] flex flex-col items-center text-center gap-4 max-w-md w-full animate-bounce-short">
-            <div className="px-4 py-1.5 rounded-full bg-[#D6A84F]/20 text-[#D6A84F] border border-[#D6A84F]/40 text-xs font-mono font-black uppercase tracking-wider flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#D6A84F] animate-spin" />
-              <span>إجابة صحيحة جديدة! #{lastRevealedAnswer.rank}</span>
-            </div>
-
-            <div className="text-6xl my-1">{lastRevealedAnswer.emoji || '🎯'}</div>
-
-            <div>
-              <h2 className="text-3xl sm:text-4xl font-black text-white">{lastRevealedAnswer.title}</h2>
-              <div className="inline-block mt-2 px-5 py-2 rounded-2xl bg-gradient-to-r from-[#D6A84F] to-[#B38734] text-slate-950 font-mono font-black text-2xl shadow-lg">
-                +{lastRevealedAnswer.points} نقطة
-              </div>
-            </div>
-
-            {lastRevealedAnswer.revealedBy && (
-              <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#161922] border border-[#232736] w-full justify-center mt-2">
-                <img
-                  src={lastRevealedAnswer.revealedBy.avatarUrl}
-                  alt={lastRevealedAnswer.revealedBy.displayName}
-                  className="w-10 h-10 rounded-full object-cover border-2 border-[#D6A84F]"
-                />
-                <div className="flex flex-col text-right">
-                  <span className="text-[10px] text-slate-400 font-bold">أول من كتب الإجابة:</span>
-                  <span className="text-sm font-black text-white">{lastRevealedAnswer.revealedBy.displayName}</span>
-                </div>
-              </div>
-            )}
-          </div>
+      {/* wrong-answer X */}
+      {flash?.kind === 'strike' && (
+        <div key={flash.id} className="pointer-events-none absolute inset-0 z-20 grid place-items-center">
+          <span className="text-[14rem] leading-none font-black text-red-500 drop-shadow-[0_0_40px_rgba(239,68,68,.9)] animate-[feudx_.7s_ease-out_forwards]">✕</span>
         </div>
       )}
 
-      {/* 🔴 ALL 10 DISCOVERED VICTORY BANNER WITH AUTO-TRANSITION */}
-      {isAllRevealed && (
-        <div className="w-full my-3 p-5 rounded-3xl bg-[#0F1117] border-2 border-[#D6A84F] shadow-[0_0_40px_rgba(214,168,79,0.4)] flex flex-col sm:flex-row items-center justify-between gap-4 animate-in zoom-in z-20">
-          <div className="flex items-center gap-3 text-right">
-            <span className="text-4xl animate-bounce">🏆</span>
-            <div>
-              <h3 className="text-lg font-black text-white">كفووو! تم كشف جميع الإجابات الـ10 واكتمل السؤال!</h3>
-              <p className="text-xs text-[#D6A84F] font-bold flex items-center gap-1.5 flex-wrap">
-                <span>تم توزيع الـ200 نقطة كاملة على الفائزين • جاري الانتقال للسؤال التالي تلقائياً خلال</span>
-                <span className="font-mono text-slate-950 font-black text-sm px-2.5 py-0.5 rounded-lg bg-[#D6A84F] inline-block shadow-inner">
-                  {autoNextCountdown !== null ? autoNextCountdown : 0} ثوانٍ
-                </span>
-              </p>
-            </div>
+      {g.phase === 'INTRO' && <FeudIntro left={sim.INTRO_SECONDS - g.clock} onStart={() => { sim.beginPlay(g); refresh(); }} />}
+
+      {g.phase === 'MATCH_END' && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 p-5 bg-[#050b1d]/95 backdrop-blur-md text-center">
+          <p className="text-amber-300 font-black tracking-widest">النتيجة النهائية</p>
+          <h2 className="text-4xl sm:text-6xl font-black" style={{ color: matchWinner === 'TIE' ? '#fde047' : TEAM[matchWinner].color }}>{matchWinner === 'TIE' ? '🤝 تعادل!' : `🏆 ${TEAM[matchWinner].name} يفوز!`}</h2>
+          <div className="flex items-center gap-6 text-5xl sm:text-7xl font-black tabular-nums">
+            <span style={{ color: TEAM.RED.color }}>{g.red}</span><span className="text-white/30 text-3xl">-</span><span style={{ color: TEAM.BLUE.color }}>{g.blue}</span>
           </div>
-          
-          <button
-            onClick={() => {
-              soundFX.play('button_click');
-              nextQuestion();
-            }}
-            className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#D6A84F] to-[#E8C77B] text-slate-950 font-black text-sm hover:scale-105 transition-all shadow-[0_0_20px_rgba(214,168,79,0.6)] flex items-center gap-2 cursor-pointer shrink-0"
-          >
-            <span>الانتقال الآن</span>
-            <ArrowLeft className="w-4 h-4" />
-          </button>
+          {ranks.length > 0 && (
+            <div className="w-full max-w-md rounded-2xl bg-white/[.06] border border-white/10 p-3">
+              <p className="text-xs font-black text-slate-300 mb-2">⭐ أفضل اللاعبين</p>
+              {ranks.map((m, i) => (
+                <div key={m.userId} className="flex items-center gap-2 py-1.5">
+                  <span className="w-6 font-black text-amber-300">{i + 1}</span>
+                  <Avatar m={m} size="w-9 h-9 text-sm" />
+                  <span className="flex-1 text-right font-black truncate">{m.displayName}</span>
+                  <span className="font-black tabular-nums" style={{ color: TEAM[m.team].color }}>{m.score}</span>
+                  {i === 0 && <span className="text-xs font-black text-amber-300">+{sim.MVP_BONUS} 🎖️</span>}
+                </div>
+              ))}
+            </div>
+          )}
+          <button onClick={resetAll} className="inline-flex items-center gap-2 px-6 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 font-black"><RotateCcw className="w-4 h-4" /> لعبة جديدة</button>
         </div>
       )}
-
-      {/* 🔴 HOST ACTION CONTROLS & MANUAL TEST INPUT */}
-      <div className="w-full flex flex-col sm:flex-row items-center justify-between border-t border-[#232736] pt-4 mt-2 gap-3 z-10">
-        
-        {/* Test Manual Answer Input for Host */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (manualInput.trim()) {
-              handleCheckAnswerCandidate(manualInput, {
-                userId: 'host-tester',
-                username: '@host',
-                displayName: 'مقدم البث 🎙️',
-                avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80'
-              });
-              setManualInput('');
-            }
-          }}
-          className="flex items-center gap-2 flex-1 w-full sm:max-w-md"
-        >
-          <input
-            type="text"
-            value={manualInput}
-            onChange={(e) => setManualInput(e.target.value)}
-            placeholder="اكتب إجابة لتجربتها يدوياً أو دع الشات يشارك..."
-            className="flex-1 px-4 py-2.5 rounded-xl bg-[#0F1117] border border-[#232736] text-xs font-bold text-white placeholder-slate-500 outline-none focus:border-[#D6A84F] transition-all"
-          />
-          <button
-            type="submit"
-            className="px-4 py-2.5 rounded-xl bg-[#D6A84F] hover:bg-[#E8C77B] text-slate-950 font-black text-xs transition-all flex items-center gap-1.5 cursor-pointer shadow-md"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>إرسال</span>
-          </button>
-        </form>
-
-        {/* Host Reveal All & Reset Buttons & Next Question */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleRevealAll}
-            className="px-4 py-2 rounded-xl bg-[#161922] hover:bg-[#1C202F] text-slate-300 hover:text-white border border-[#232736] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <Eye className="w-3.5 h-3.5 text-[#D6A84F]" />
-            <span>كشف الكل</span>
-          </button>
-
-          <button
-            onClick={handleReset}
-            className="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>إعادة اللعبة</span>
-          </button>
-
-          <button
-            onClick={() => {
-              soundFX.play('button_click');
-              nextQuestion();
-            }}
-            className="px-4 py-2 rounded-xl bg-[#D6A84F]/20 hover:bg-[#D6A84F]/30 text-[#D6A84F] border border-[#D6A84F]/40 text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <span>السؤال التالي</span>
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-        </div>
-
-      </div>
-
     </div>
   );
 }
