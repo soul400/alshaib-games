@@ -56,6 +56,18 @@ export function HunterRouletteView({ question }: Props) {
   const seatNumbersRef = useRef<Map<string, number>>(new Map());
   const nextSeatNumberRef = useRef<number>(1);
   const registrationStartTimeRef = useRef<number>(0);
+  const magazineRef = useRef<boolean[]>([]);
+  const shieldedIdsRef = useRef<Set<string>>(new Set());
+
+  const createMagazine = useCallback((aliveCount: number) => {
+    const liveCount = aliveCount <= 5 ? 5 : 4;
+    const chambers = Array.from({ length: 6 }, (_, i) => i < liveCount);
+    for (let i = chambers.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chambers[i], chambers[j]] = [chambers[j], chambers[i]];
+    }
+    return chambers;
+  }, []);
   const shotExecutedThisRound = useRef<boolean>(false);
   const targetSelectionStartedAtRef = useRef<number>(0);
 
@@ -123,6 +135,46 @@ export function HunterRouletteView({ question }: Props) {
       };
     }
   }, [phase, liveComments, tiktokEngine, processRegistrationComment]);
+
+  // 1b. Gift Listener for One-Shot Shield (disabled when <= 3 players alive)
+  useEffect(() => {
+    if (!tiktokEngine || typeof (tiktokEngine as any).onGift !== 'function') return;
+    const handleGift = (g: any) => {
+      const alive = participants.filter(p => p.isAlive);
+      if (alive.length <= 3) return;
+      const uid = String(g?.userId || g?.username || '').toLowerCase();
+      if (!uid) return;
+      const sender = alive.find(p => p.userId === uid || p.username.toLowerCase().replace('@', '') === uid.replace('@', ''));
+      if (sender) {
+        shieldedIdsRef.current.add(sender.id);
+      }
+    };
+    (tiktokEngine as any).onGift(handleGift);
+    return () => {
+      if (typeof (tiktokEngine as any).offGift === 'function') {
+        (tiktokEngine as any).offGift(handleGift);
+      }
+    };
+  }, [tiktokEngine, participants]);
+
+  // 1c. Auto-close Revive Gate after 15s & auto-pick target after 25s
+  useEffect(() => {
+    if (phase !== 'TARGET_SELECTION') return;
+    const reviveTimer = isReviveGateOpen
+      ? setTimeout(() => setIsReviveGateOpen(false), 15000)
+      : null;
+    const pickTimer = setTimeout(() => {
+      const available = participants.filter(p => p.isAlive && p.id !== currentShooter?.id);
+      if (available.length > 0) {
+        const randomTarget = available[Math.floor(Math.random() * available.length)];
+        handleManualTargetSelect(randomTarget);
+      }
+    }, 25000);
+    return () => {
+      if (reviveTimer) clearTimeout(reviveTimer);
+      clearTimeout(pickTimer);
+    };
+  }, [phase, isReviveGateOpen, participants, currentShooter]);
 
   // Manual Test Helpers: Add Mock Participants with 1-click
   const handleAddMockParticipant = (count: number = 1) => {
@@ -411,15 +463,18 @@ export function HunterRouletteView({ question }: Props) {
     setCurrentTarget(target);
     setPhase('HUNTER_SCENE');
 
-    // 🎯 High-Stakes Lethal Gun Logic:
-    // Blanks are rare to keep game fast-paced and thrilling:
-    // 1st shot has 82% chance of bullet, and if there was ever a blank, next is 100% bullet (NO consecutive blanks allowed!)
-    let isLoaded = true;
-    if (consecutiveBlanks >= 1) {
-      isLoaded = true; // Guaranteed live bullet immediately after any blank
-    } else {
-      // 82% lethal bullet chance, only 18% rare escape
-      isLoaded = Math.random() < 0.82;
+    // 🎯 Real 6-Chamber Magazine Logic (4 live + 2 blank, or 5 live + 1 blank when <= 5 alive)
+    if (magazineRef.current.length === 0) {
+      const aliveCount = participants.filter(p => p.isAlive).length;
+      magazineRef.current = createMagazine(aliveCount);
+    }
+    let isLoaded = magazineRef.current.shift() ?? true;
+
+    // 🛡️ One-shot Shield: absorbs 1 live bullet if > 3 players alive
+    const aliveCountNow = participants.filter(p => p.isAlive).length;
+    if (isLoaded && aliveCountNow > 3 && shieldedIdsRef.current.has(target.id)) {
+      shieldedIdsRef.current.delete(target.id);
+      isLoaded = false;
     }
 
     if (isLoaded) {
@@ -427,7 +482,7 @@ export function HunterRouletteView({ question }: Props) {
     } else {
       setConsecutiveBlanks(1);
     }
-    setCylinderChamber(c => (c + 1) % 6);
+    setCylinderChamber(6 - magazineRef.current.length - 1);
     setIsLoadedShot(isLoaded);
 
     setTimeout(() => {
@@ -1333,6 +1388,8 @@ export function HunterRouletteView({ question }: Props) {
               seatNumbersRef.current.clear();
               nextSeatNumberRef.current = 1;
               registrationStartTimeRef.current = 0;
+              magazineRef.current = [];
+              shieldedIdsRef.current.clear();
               shotExecutedThisRound.current = false;
               setRoundNumber(1);
               setWinner(null);
