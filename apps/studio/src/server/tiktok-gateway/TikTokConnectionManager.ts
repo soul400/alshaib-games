@@ -37,8 +37,8 @@ export class TikTokConnectionManager {
   private isIntentionallyClosed: boolean = false;
 
   // Config
-  private readonly initialBackoffMs = 2000;
-  private readonly maxBackoffMs = 32000;
+  private readonly initialBackoffMs = 1000;
+  private readonly maxBackoffMs = 15000;
   private readonly maxReconnectAttempts = 10;
   private readonly connectTimeoutMs = 12000;
 

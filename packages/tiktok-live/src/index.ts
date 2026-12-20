@@ -100,6 +100,7 @@ export class TikTokLiveEngine {
   // Track correct answer count & user deduplication per question
   private correctAnswerCountThisQuestion: number = 0;
   private answeredUserIdsThisQuestion: Set<string> = new Set();
+  private seenCommentIds: Set<string> = new Set();
   private reconnectTimeout: any = null;
 
   constructor() {
@@ -307,8 +308,18 @@ export class TikTokLiveEngine {
       this.eventSource.addEventListener('comment', (event) => {
         try {
           const data = JSON.parse(event.data);
+          const commentId = data.id || `tt-${data.userId}-${data.timestamp || Date.now()}`;
+          if (this.seenCommentIds.has(commentId)) {
+            return;
+          }
+          this.seenCommentIds.add(commentId);
+          if (this.seenCommentIds.size > 300) {
+            const firstKey = this.seenCommentIds.values().next().value;
+            if (firstKey) this.seenCommentIds.delete(firstKey);
+          }
+
           const comment: TikTokLiveComment = {
-            id: data.id || `tt-${Date.now()}`,
+            id: commentId,
             userId: String(data.userId),
             username: data.username,
             displayName: data.displayName,
@@ -392,7 +403,7 @@ export class TikTokLiveEngine {
           } catch (_) {}
         }
 
-        // Manual reconnect after 3 seconds
+        // Manual reconnect after 1 second
         if (this.channelName) {
           if (this.reconnectTimeout) clearTimeout(this.reconnectTimeout);
           this.reconnectTimeout = setTimeout(() => {
@@ -400,7 +411,7 @@ export class TikTokLiveEngine {
             if (!this.isConnected && this.channelName) {
               this.connect(this.channelName).catch(() => {});
             }
-          }, 3000);
+          }, 1000);
         }
       };
 
