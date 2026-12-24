@@ -12,6 +12,7 @@ import { BombPassView } from '../../components/engines/BombPassView';
 import { ViewerRaceView } from '../../components/engines/ViewerRaceView';
 import { MixedWordsStage } from '../../components/engines/MixedWordsStage';
 import { GeoQuizStage } from '../../components/engines/GeoQuizStage';
+import { WhoAmIStage } from '../../components/engines/WhoAmIStage';
 import { QuizStage } from '../../components/engines/QuizStage';
 import { LeaderboardOverlay } from '../../components/studio/LeaderboardOverlay';
 import { WinnerAnnouncementModal } from '../../components/studio/WinnerAnnouncementModal';
@@ -89,6 +90,15 @@ function PlayArenaContent() {
     return (
       <div className="w-full flex flex-col select-none">
         <GeoQuizStage />
+      </div>
+    );
+  }
+
+  // Who am I: hint-by-hint guessing stage
+  if (!isOverlayMode && activeEngineType === 'who-am-i') {
+    return (
+      <div className="w-full flex flex-col select-none">
+        <WhoAmIStage />
       </div>
     );
   }

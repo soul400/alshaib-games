@@ -160,6 +160,23 @@ export default function CategorizedGamesCommandCenter() {
       disabled: false
     },
     {
+      id: 'who-am-i',
+      category: 'tv-quiz',
+      categoryName: 'المسابقات والبرامج التلفزيونية',
+      categoryBadge: 'شخصيات خليجية 🕵️',
+      title: 'WHO AM I?',
+      arabicTitle: 'من أنا؟ 🕵️',
+      tagline: 'تلميح جديد كل 30 ثانية والمتابعون يخمّنون الشخصية الخليجية',
+      badge: 'تخمين الشخصية',
+      badgeColor: 'bg-[#A855F7]/20 text-[#A855F7] border-[#A855F7]/40',
+      accentColor: '#A855F7',
+      icon: HelpCircle,
+      image: '/games/art/quiz.jpg',
+      playerCount: 'جمهور البث',
+      speed: 'تلميح كل 30 ثانية',
+      disabled: false
+    },
+    {
       id: 'character',
       category: 'tv-quiz',
       categoryName: 'المسابقات والبرامج التلفزيونية',
