@@ -21,8 +21,8 @@ function HexBar({ children, tone = 'blue', className = '' }: { children: React.R
   }[tone];
   const rim = tone === 'green' ? 'from-emerald-200 via-emerald-400 to-emerald-700' : tone === 'dim' ? 'from-slate-500 via-slate-600 to-slate-800' : 'from-amber-100 via-amber-400 to-amber-700';
   return (
-    <div className={`${HEX} bg-gradient-to-b ${rim} p-[3px] ${className}`}>
-      <div className={`${HEX} bg-gradient-to-b ${fill} h-full w-full flex items-center`}>{children}</div>
+    <div className={`${HEX} bg-gradient-to-b ${rim} p-[3px] flex ${className}`}>
+      <div className={`${HEX} bg-gradient-to-b ${fill} flex-1 flex items-center`}>{children}</div>
     </div>
   );
 }
