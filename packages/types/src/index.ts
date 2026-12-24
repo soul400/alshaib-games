@@ -8,6 +8,7 @@ export type EngineType =
   
   | 'character'
   | 'what-do-they-say'
+  | 'who-am-i'
   | 'hunter-roulette'
   | 'mystery-roulette'
   | 'musical-chairs'
@@ -505,6 +506,16 @@ export interface WhatDoTheySayAnswer {
   revealedBy?: WhatDoTheySayRevealer;
 }
 
+export interface WhoAmIQuestion extends BaseQuestion {
+  engineType: 'who-am-i';
+  personName: string;
+  emoji?: string;
+  imageUrl?: string;
+  /** Hints from vague to specific; a new one appears every hintIntervalSeconds. */
+  hints: string[];
+  hintIntervalSeconds: number;
+}
+
 export type WhatDoTheySayMode = 'SOLO' | 'TEAM';
 export type WhatDoTheySayPhase = 'INTRO' | 'PLAYING' | 'ROUND_SUMMARY' | 'GAME_OVER';
 
@@ -537,6 +548,7 @@ export type AnyQuestion =
   
   | CharacterQuestion
   | WhatDoTheySayQuestion
+  | WhoAmIQuestion
   | HunterRouletteQuestion
   | MysteryRouletteQuestion
   | VaultQuestion

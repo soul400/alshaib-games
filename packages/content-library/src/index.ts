@@ -9,6 +9,7 @@ import {
 } from '@aep/game-engines';
 import { WORLD_FLAGS_QUESTIONS } from './flags-data';
 import { ALPHABET_QUESTION_BANK, AlphabetBankQuestion } from './alphabet-data';
+import { WHO_AM_I_BANK } from './who-am-i-data';
 import { WHAT_DO_THEY_SAY_BANK, generateWhatDoTheySayQuestion } from './what-do-they-say-data';
 import { CAPITALS_DATA, generateCapitalsQuestion, generateCapitalsRoundQuestions, isCapitalAnswerCorrect, normalizeCapitalAnswer } from './capitals-data';
 
@@ -24,6 +25,7 @@ export {
   normalizeCapitalAnswer,
 };
 
+export { WHO_AM_I_BANK };
 export { ALPHABET_QUESTION_BANK, WHAT_DO_THEY_SAY_BANK, CAPITALS_DATA };
 export type { AlphabetBankQuestion };
 
@@ -115,6 +117,18 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     avgPoints: 200,
     recommendedDifficulty: 'easy',
     badgeColor: 'from-amber-500 via-orange-500 to-rose-500'
+  },
+  {
+    id: 'who-am-i',
+    title: 'من أنا؟ 🕵️',
+    titleEn: 'Who Am I? Gulf Stars',
+    description: 'شخصية خليجية مشهورة تتكشف بتلميح جديد كل 30 ثانية، والمتابعون يخمّنون الاسم في الشات.',
+    icon: 'HelpCircle',
+    category: 'ثقافة ومجتمع',
+    questionsCount: WHO_AM_I_BANK.length,
+    avgPoints: 300,
+    recommendedDifficulty: 'medium',
+    badgeColor: 'from-violet-600 to-fuchsia-500'
   },
   {
     id: 'mixed-words',
@@ -251,6 +265,9 @@ export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
       });
     });
     return allAlphabetQs;
+  }
+  if (engineType === 'who-am-i') {
+    return [...WHO_AM_I_BANK].sort(() => Math.random() - 0.5) as AnyQuestion[];
   }
   if (engineType === 'what-do-they-say') {
     return [...WHAT_DO_THEY_SAY_BANK].reverse() as AnyQuestion[];

@@ -559,6 +559,7 @@ export default function ShowsBuilderPage() {
                 { id: 'bomb-pass', label: '🧨 القنبلة الموقوتة', defaultQuestions: 3, defaultPoints: 500 },
                 { id: 'quiz', label: '🎓 المسابقات الثقافية', defaultQuestions: 5, defaultPoints: 100 },
                 { id: 'what-do-they-say', label: '💬 وش يقولون؟', defaultQuestions: 4, defaultPoints: 200 },
+                { id: 'who-am-i', label: '🕵️ من أنا؟', defaultQuestions: 3, defaultPoints: 300 },
                 { id: 'hunter-roulette', label: '🎯 روليت الصياد', defaultQuestions: 2, defaultPoints: 300 },
                 { id: 'mystery-roulette', label: '🔮 الروليت الغامض', defaultQuestions: 2, defaultPoints: 2000 },
                 { id: 'musical-chairs', label: '🪑 الكراسي الموسيقية', defaultQuestions: 2, defaultPoints: 400 },
