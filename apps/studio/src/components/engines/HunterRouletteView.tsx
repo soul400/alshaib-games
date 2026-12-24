@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { HunterRouletteQuestion, HunterRouletteParticipant, HunterGamePhase } from '@aep/types';
 import { useStudioStore } from '../../store/useStudioStore';
+import { HunterIntro } from './hunter/HunterIntro';
 import { soundFX, triggerVisualEffect } from '@aep/audio-visual-fx';
 import { RouletteWheelCanvas } from './RouletteWheelCanvas';
 import { 
@@ -140,13 +141,28 @@ export function HunterRouletteView({ question }: Props) {
   useEffect(() => {
     if (!tiktokEngine || typeof (tiktokEngine as any).onGift !== 'function') return;
     const handleGift = (g: any) => {
-      const alive = participants.filter(p => p.isAlive);
-      if (alive.length <= 3) return;
       const coins = Number(g?.diamondCount ?? g?.coins ?? g?.coinValue ?? 0) * Number(g?.repeatCount ?? 1);
-      if (coins < 500) return;
       const uid = String(g?.userId || g?.username || '').toLowerCase();
       if (!uid) return;
-      const sender = alive.find(p => p.userId === uid || p.username.toLowerCase().replace('@', '') === uid.replace('@', ''));
+      const isSender = (p: HunterRouletteParticipant) =>
+        p.userId === uid || p.username.toLowerCase().replace('@', '') === uid.replace('@', '');
+
+      // Eliminated player who sends a gift worth more than 100 coins is revived immediately
+      if (coins > 100) {
+        const inPlay = phase === 'LOCKED' || phase === 'SPINNING' || phase === 'WINNER_REVEALED' || phase === 'TARGET_SELECTION';
+        const fallen = participants.find(p => !p.isAlive && isSender(p));
+        if (inPlay && fallen) {
+          setParticipants(prev => prev.map(p => (p.id === fallen.id ? { ...p, isAlive: true } : p)));
+          soundFX.play('winner_announcement');
+          triggerVisualEffect('confetti');
+          return;
+        }
+      }
+
+      const alive = participants.filter(p => p.isAlive);
+      if (alive.length <= 3) return;
+      if (coins < 500) return;
+      const sender = alive.find(isSender);
       if (sender) {
         shieldedIdsRef.current.add(sender.id);
       }
@@ -157,13 +173,13 @@ export function HunterRouletteView({ question }: Props) {
         (tiktokEngine as any).offGift(handleGift);
       }
     };
-  }, [tiktokEngine, participants]);
+  }, [tiktokEngine, participants, phase]);
 
-  // 1c. Auto-close Revive Gate after 15s & auto-pick target after 25s
+  // 1c. Auto-close Revive Gate after 60s & auto-pick target after 35s
   useEffect(() => {
     if (phase !== 'TARGET_SELECTION') return;
     const reviveTimer = isReviveGateOpen
-      ? setTimeout(() => setIsReviveGateOpen(false), 15000)
+      ? setTimeout(() => setIsReviveGateOpen(false), 60000)
       : null;
     const pickTimer = setTimeout(() => {
       const available = participants.filter(p => p.isAlive && p.id !== currentShooter?.id);
@@ -171,7 +187,7 @@ export function HunterRouletteView({ question }: Props) {
         const randomTarget = available[Math.floor(Math.random() * available.length)];
         handleManualTargetSelect(randomTarget);
       }
-    }, 25000);
+    }, 35000);
     return () => {
       if (reviveTimer) clearTimeout(reviveTimer);
       clearTimeout(pickTimer);
@@ -538,6 +554,8 @@ export function HunterRouletteView({ question }: Props) {
 
   return (
     <div className="w-full max-w-6xl min-h-[85vh] flex flex-col items-center justify-between p-4 sm:p-6 text-white dir-rtl relative overflow-hidden rounded-3xl bg-[#0E0F20]/90 border border-[#202242] shadow-[0_30px_90px_rgba(0,0,0,0.9)]">
+
+      {phase === 'IDLE' && <HunterIntro onStart={handleStartRegistration} />}
 
       {/* 🔴 PAGE 1: REGISTRATION SCREEN (شاشة تسجيل المشاركين) */}
       {(phase === 'IDLE' || phase === 'REGISTERING') && (
