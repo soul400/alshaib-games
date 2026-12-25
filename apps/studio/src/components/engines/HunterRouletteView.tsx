@@ -60,6 +60,7 @@ export function HunterRouletteView({ question }: Props) {
   const magazineRef = useRef<boolean[]>([]);
   const shieldedIdsRef = useRef<Set<string>>(new Set());
   const reviveCoinsRef = useRef<Map<string, number>>(new Map());
+  const pendingReviveTargetIdRef = useRef<string | null>(null);
 
   const createMagazine = useCallback((aliveCount: number) => {
     const liveCount = aliveCount <= 5 ? 5 : 4;
@@ -154,15 +155,20 @@ export function HunterRouletteView({ question }: Props) {
 
       console.log('[HunterRoulette] Gift received:', { coins, ids, phase, gift: g });
 
-      // Eliminated player who sends gifts totaling 100 coins or more is revived immediately
+      // Eliminated player (or currentTarget during HUNTER_SCENE) who sends gifts totaling 100 coins or more is revived
       if (coins > 0) {
         const inGame = phase !== 'IDLE' && phase !== 'REGISTERING' && phase !== 'GAME_OVER';
-        const fallen = participants.find(p => !p.isAlive && isSender(p));
+        const fallen =
+          participants.find(p => !p.isAlive && isSender(p)) ||
+          (phase === 'HUNTER_SCENE' && currentTarget && isSender(currentTarget) ? currentTarget : undefined);
         if (inGame && fallen) {
           const prevCoins = reviveCoinsRef.current.get(fallen.id) ?? 0;
           const totalCoins = prevCoins + coins;
           if (totalCoins >= 100) {
             reviveCoinsRef.current.delete(fallen.id);
+            if (phase === 'HUNTER_SCENE' && currentTarget?.id === fallen.id) {
+              pendingReviveTargetIdRef.current = fallen.id;
+            }
             setParticipants(prev => prev.map(p => (p.id === fallen.id ? { ...p, isAlive: true } : p)));
             soundFX.play('winner_announcement');
             triggerVisualEffect('confetti');
@@ -187,7 +193,7 @@ export function HunterRouletteView({ question }: Props) {
         (tiktokEngine as any).offGift(handleGift);
       }
     };
-  }, [tiktokEngine, participants, phase]);
+  }, [tiktokEngine, participants, phase, currentTarget]);
 
   // 1c. Auto-close Revive Gate after 60s & auto-pick target after 35s
   useEffect(() => {
@@ -239,6 +245,7 @@ export function HunterRouletteView({ question }: Props) {
   const handleStartRegistration = () => {
     reviveCoinsRef.current.clear();
     shieldedIdsRef.current.clear();
+    pendingReviveTargetIdRef.current = null;
     setPhase('REGISTERING');
     soundFX.play('round_start');
   };
@@ -525,15 +532,20 @@ export function HunterRouletteView({ question }: Props) {
         triggerVisualEffect('fireworks');
         setPhase('ELIMINATED');
         
-        // Eliminate ONLY the exact target by ID
-        setParticipants(prev => {
-          return prev.map(p => {
-            if (p.id === target.id) {
-              return { ...p, isAlive: false };
-            }
-            return p;
+        // Eliminate ONLY the exact target by ID (unless revived during HUNTER_SCENE)
+        const wasRevivedDuringScene = pendingReviveTargetIdRef.current === target.id;
+        if (wasRevivedDuringScene) {
+          pendingReviveTargetIdRef.current = null;
+        } else {
+          setParticipants(prev => {
+            return prev.map(p => {
+              if (p.id === target.id) {
+                return { ...p, isAlive: false };
+              }
+              return p;
+            });
           });
-        });
+        }
       } else {
         soundFX.play('correct_answer'); // Blank Click sound
         setPhase('SURVIVED');
