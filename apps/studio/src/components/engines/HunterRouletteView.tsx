@@ -237,6 +237,8 @@ export function HunterRouletteView({ question }: Props) {
 
   // 2. Start Registration
   const handleStartRegistration = () => {
+    reviveCoinsRef.current.clear();
+    shieldedIdsRef.current.clear();
     setPhase('REGISTERING');
     soundFX.play('round_start');
   };
@@ -1416,6 +1418,8 @@ export function HunterRouletteView({ question }: Props) {
 
           <button
             onClick={() => {
+              reviveCoinsRef.current.clear();
+              shieldedIdsRef.current.clear();
               setPhase('IDLE');
               setParticipants([]);
               registeredUserIds.current.clear();
