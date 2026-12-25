@@ -59,6 +59,7 @@ export function HunterRouletteView({ question }: Props) {
   const registrationStartTimeRef = useRef<number>(0);
   const magazineRef = useRef<boolean[]>([]);
   const shieldedIdsRef = useRef<Set<string>>(new Set());
+  const reviveCoinsRef = useRef<Map<string, number>>(new Map());
 
   const createMagazine = useCallback((aliveCount: number) => {
     const liveCount = aliveCount <= 5 ? 5 : 4;
@@ -153,14 +154,21 @@ export function HunterRouletteView({ question }: Props) {
 
       console.log('[HunterRoulette] Gift received:', { coins, ids, phase, gift: g });
 
-      // Eliminated player who sends a gift worth 100 coins or more is revived immediately
-      if (coins >= 100) {
+      // Eliminated player who sends gifts totaling 100 coins or more is revived immediately
+      if (coins > 0) {
         const inGame = phase !== 'IDLE' && phase !== 'REGISTERING' && phase !== 'GAME_OVER';
         const fallen = participants.find(p => !p.isAlive && isSender(p));
         if (inGame && fallen) {
-          setParticipants(prev => prev.map(p => (p.id === fallen.id ? { ...p, isAlive: true } : p)));
-          soundFX.play('winner_announcement');
-          triggerVisualEffect('confetti');
+          const prevCoins = reviveCoinsRef.current.get(fallen.id) ?? 0;
+          const totalCoins = prevCoins + coins;
+          if (totalCoins >= 100) {
+            reviveCoinsRef.current.delete(fallen.id);
+            setParticipants(prev => prev.map(p => (p.id === fallen.id ? { ...p, isAlive: true } : p)));
+            soundFX.play('winner_announcement');
+            triggerVisualEffect('confetti');
+          } else {
+            reviveCoinsRef.current.set(fallen.id, totalCoins);
+          }
           return;
         }
       }
