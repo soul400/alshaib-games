@@ -148,7 +148,10 @@ export function HunterRouletteView({ question }: Props) {
       if (ids.length === 0) return;
       const isSender = (p: HunterRouletteParticipant) =>
         ids.includes(String(p.userId || '').toLowerCase().replace('@', '')) ||
-        ids.includes(String(p.username || '').toLowerCase().replace('@', ''));
+        ids.includes(String(p.username || '').toLowerCase().replace('@', '')) ||
+        ids.includes(String(p.displayName || '').toLowerCase().replace('@', ''));
+
+      console.log('[HunterRoulette] Gift received:', { coins, ids, phase, gift: g });
 
       // Eliminated player who sends a gift worth 100 coins or more is revived immediately
       if (coins >= 100) {
