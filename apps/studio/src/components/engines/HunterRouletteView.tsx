@@ -141,17 +141,20 @@ export function HunterRouletteView({ question }: Props) {
   useEffect(() => {
     if (!tiktokEngine || typeof (tiktokEngine as any).onGift !== 'function') return;
     const handleGift = (g: any) => {
-      const coins = Number(g?.diamondCount ?? g?.coins ?? g?.coinValue ?? 0) * Number(g?.repeatCount ?? 1);
-      const uid = String(g?.userId || g?.username || '').toLowerCase();
-      if (!uid) return;
+      const coins = Number(g?.totalDiamonds) || Number(g?.diamondCount ?? g?.coins ?? g?.coinValue ?? 0) * Number(g?.repeatCount ?? 1);
+      const ids = [g?.userId, g?.uniqueId, g?.username, g?.nickname]
+        .filter(Boolean)
+        .map((v: any) => String(v).toLowerCase().replace('@', ''));
+      if (ids.length === 0) return;
       const isSender = (p: HunterRouletteParticipant) =>
-        p.userId === uid || p.username.toLowerCase().replace('@', '') === uid.replace('@', '');
+        ids.includes(String(p.userId || '').toLowerCase().replace('@', '')) ||
+        ids.includes(String(p.username || '').toLowerCase().replace('@', ''));
 
-      // Eliminated player who sends a gift worth more than 100 coins is revived immediately
-      if (coins > 100) {
-        const inPlay = phase === 'LOCKED' || phase === 'SPINNING' || phase === 'WINNER_REVEALED' || phase === 'TARGET_SELECTION';
+      // Eliminated player who sends a gift worth 100 coins or more is revived immediately
+      if (coins >= 100) {
+        const inGame = phase !== 'IDLE' && phase !== 'REGISTERING' && phase !== 'GAME_OVER';
         const fallen = participants.find(p => !p.isAlive && isSender(p));
-        if (inPlay && fallen) {
+        if (inGame && fallen) {
           setParticipants(prev => prev.map(p => (p.id === fallen.id ? { ...p, isAlive: true } : p)));
           soundFX.play('winner_announcement');
           triggerVisualEffect('confetti');
