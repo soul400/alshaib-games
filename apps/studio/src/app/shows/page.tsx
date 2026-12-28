@@ -56,6 +56,7 @@ export default function ShowsBuilderPage() {
     'viewer-race': { enabled: true, questionsCount: 1, points: 500 },
     'capitals': { enabled: true, questionsCount: 5, points: 100 },
     'bomb-pass': { enabled: true, questionsCount: 3, points: 500 },
+    'arena': { enabled: true, questionsCount: 1, points: 500 },
     'quiz': { enabled: true, questionsCount: 5, points: 100 },
     'what-do-they-say': { enabled: true, questionsCount: 4, points: 200 }
   });
@@ -557,6 +558,7 @@ export default function ShowsBuilderPage() {
               {[
                 { id: 'capitals', label: '🏛️ تحدي عواصم العالم', defaultQuestions: 5, defaultPoints: 100 },
                 { id: 'bomb-pass', label: '🧨 القنبلة الموقوتة', defaultQuestions: 3, defaultPoints: 500 },
+                { id: 'arena', label: '👑 معركة آخر لاعب', defaultQuestions: 1, defaultPoints: 500 },
                 { id: 'quiz', label: '🎓 المسابقات الثقافية', defaultQuestions: 5, defaultPoints: 100 },
                 { id: 'what-do-they-say', label: '💬 وش يقولون؟', defaultQuestions: 4, defaultPoints: 200 },
                 { id: 'who-am-i', label: '🕵️ من أنا؟', defaultQuestions: 3, defaultPoints: 300 },

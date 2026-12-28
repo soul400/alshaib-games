@@ -14,6 +14,7 @@ export type EngineType =
   | 'musical-chairs'
   | 'the-vault'
   | 'bomb-pass'
+  | 'arena'
   
   
   | 'capitals'
@@ -483,6 +484,10 @@ export interface BombPassQuestion extends BaseQuestion {
   winner?: BombPlayer;
 }
 
+export interface ArenaQuestion extends BaseQuestion {
+  engineType: 'arena';
+}
+
 // ════════════════════════════════════════════════════════════════════
 // 🧠 وش يقولون؟ — WHAT DO THEY SAY? INTERFACES
 // ════════════════════════════════════════════════════════════════════
@@ -553,6 +558,7 @@ export type AnyQuestion =
   | MysteryRouletteQuestion
   | VaultQuestion
   | BombPassQuestion
+  | ArenaQuestion
   
   
   | CapitalsQuestion

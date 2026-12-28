@@ -190,6 +190,18 @@ export const GAME_ENGINE_SECTIONS: GameEngineSectionInfo[] = [
     recommendedDifficulty: 'hard',
     badgeColor: 'from-red-600 to-amber-600'
   },
+  {
+    id: 'arena',
+    title: 'معركة آخر لاعب 👑',
+    titleEn: 'LAST PLAYER STANDING Arena',
+    description: 'جزيرة عائمة كبيرة: المتابعون يتحكمون بشخصياتهم بالشات ويدفعون بعضهم خارج الجزيرة وسط زلازل وكرات حديدية وانهيارات. آخر لاعب يفوز!',
+    icon: 'Swords',
+    category: 'أكشن وبقاء',
+    questionsCount: 1,
+    avgPoints: 500,
+    recommendedDifficulty: 'hard',
+    badgeColor: 'from-sky-500 to-amber-400'
+  },
 ];
 
 /**
@@ -204,6 +216,9 @@ export const SAMPLE_QUESTIONS: AnyQuestion[] = [
 export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
   if (engineType === 'viewer-race') {
     return [generateViewerRaceQuestion()];
+  }
+  if (engineType === 'arena') {
+    return [{ id: `arena-session-${Date.now()}`, engineType: 'arena', title: '👑 معركة آخر لاعب', category: 'أكشن وبقاء', difficulty: 'hard', points: 500, timeLimitSeconds: 300, acceptableAnswers: [] } as unknown as AnyQuestion];
   }
   if (engineType === 'bomb-pass') {
     return [generateBombPassQuestion() as AnyQuestion];

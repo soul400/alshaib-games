@@ -584,6 +584,7 @@ export class TikTokLiveEngine {
       this.currentEngineType === 'musical-chairs' ||
       this.currentEngineType === 'the-vault' ||
       this.currentEngineType === 'bomb-pass' ||
+      this.currentEngineType === 'arena' ||
       this.currentEngineType === 'what-do-they-say'
     ) {
       return;

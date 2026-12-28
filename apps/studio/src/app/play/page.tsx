@@ -9,6 +9,7 @@ import { MysteryRouletteView } from '../../components/engines/MysteryRouletteVie
 import { MusicalChairsView } from '../../components/engines/MusicalChairsView';
 import { VaultGameView } from '../../components/engines/VaultGameView';
 import { BombPassView } from '../../components/engines/BombPassView';
+import { ArenaView } from '../../components/engines/ArenaView';
 import { ViewerRaceView } from '../../components/engines/ViewerRaceView';
 import { MixedWordsStage } from '../../components/engines/MixedWordsStage';
 import { GeoQuizStage } from '../../components/engines/GeoQuizStage';
@@ -124,6 +125,26 @@ function PlayArenaContent() {
   // ══════════════════════════════════════════════════════════════
   // DEDICATED LIVE ACTION ENGINE: BOMB PASS (القنبلة الموقوتة 🧨)
   // ══════════════════════════════════════════════════════════════
+  if (activeEngineType === 'arena') {
+    return (
+      <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
+        <div className="w-full px-5 py-2.5 flex items-center justify-between border-b border-[#1F2433] bg-[#08090C]/90 backdrop-blur-md z-30 shrink-0">
+          <Link href="/" className="px-3 py-1.5 rounded-xl bg-[#0F1117] border border-[#232736] text-[#10B981] font-bold text-xs flex items-center gap-1.5 hover:bg-[#161922] transition-all">
+            <Home className="w-3.5 h-3.5" />
+            <span>العودة للرئيسية</span>
+          </Link>
+          <div className="flex items-center gap-2.5">
+            <span className="w-2 h-2 rounded-full bg-[#38BDF8] animate-ping" />
+            <h1 className="text-xs sm:text-sm font-display font-black text-white">ARENA — معركة آخر لاعب</h1>
+          </div>
+        </div>
+        <div className="flex-1 w-full flex flex-col">
+          <ArenaView />
+        </div>
+      </div>
+    );
+  }
+
   if (activeEngineType === 'bomb-pass' || currentQuestion?.engineType === 'bomb-pass') {
     return (
       <div className="w-full min-h-screen bg-[#08090C] flex flex-col select-none">
