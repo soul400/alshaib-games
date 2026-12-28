@@ -46,6 +46,7 @@ export default function ProfessionalHostDeskControlRoom() {
     { id: 'viewer-race', title: 'سباق المشاهدين 🏇', subtitle: 'سباق خيول وتكبيس حي', icon: '🏇', accent: '#F59E0B' },
     { id: 'capitals', title: 'تحدي عواصم العالم 🏛️', subtitle: 'دول كبرى وعربية', icon: '🏛️', accent: '#D6A84F' },
     { id: 'bomb-pass', title: 'القنبلة الموقوتة 🧨', subtitle: 'مرر قبل الانفجار', icon: '🧨', accent: '#DC2626' },
+    { id: 'arena', title: 'معركة آخر لاعب 👑', subtitle: 'آخر لاعب على الجزيرة', icon: '👑', accent: '#38BDF8' },
     { id: 'hunter-roulette', title: 'روليت الصياد 🎯', subtitle: 'عجلة الحظ وتحدي الرصاص', icon: '🎯', accent: '#059669' },
     { id: 'mystery-roulette', title: 'الروليت الغامض 🔮', subtitle: 'بطاقات أرقام وإقصاء غامض', icon: '🔮', accent: '#D6A84F' },
     { id: 'musical-chairs', title: 'الكراسي الموسيقية 🪑', subtitle: 'بقاء وإقصاء فوري', icon: '🪑', accent: '#2563EB' },

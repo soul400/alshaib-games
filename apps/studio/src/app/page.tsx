@@ -55,6 +55,23 @@ export default function CategorizedGamesCommandCenter() {
       disabled: false
     },
     {
+      id: 'arena',
+      category: 'action',
+      categoryName: 'أكشن وتحدي جماهيري',
+      categoryBadge: 'معركة الجزيرة 👑',
+      title: 'LAST PLAYER STANDING',
+      arabicTitle: 'معركة آخر لاعب 👑',
+      tagline: 'جزيرة عائمة وأوامر بالشات: اضرب، اقفز، وانجُ من الزلازل — آخر لاعب يفوز',
+      badge: 'أكشن وبقاء',
+      badgeColor: 'bg-[#38BDF8]/20 text-[#38BDF8] border-[#38BDF8]/40',
+      accentColor: '#38BDF8',
+      icon: Bomb,
+      image: '/games/art/bomb-pass.jpg',
+      playerCount: 'حتى 40 لاعب',
+      speed: 'معارك حية',
+      disabled: false
+    },
+    {
       id: 'hunter-roulette',
       category: 'action',
       categoryName: 'أكشن وتحدي جماهيري',
