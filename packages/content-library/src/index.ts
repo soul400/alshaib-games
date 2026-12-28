@@ -201,6 +201,30 @@ export const SAMPLE_QUESTIONS: AnyQuestion[] = [
 
 ];
 
+/** Shuffle "من أنا؟" so fields (footballer / singer / actor / athlete) and men / women alternate instead of clustering. */
+function orderWhoAmI<T extends { emoji?: string; hints: string[] }>(bank: T[]): T[] {
+  const shuffle = <U,>(a: U[]) => [...a].sort(() => Math.random() - 0.5);
+  const kindOf = (q: T) => (q.emoji === '⚽' || q.emoji === '🧤' ? 'football' : q.emoji === '🎤' ? 'singer' : q.emoji === '🎭' ? 'actor' : 'other');
+  const isWoman = (q: T) => (q.hints[0] || '').startsWith('امرأة');
+  const women = shuffle(bank.filter(isWoman));
+  const men = shuffle(bank.filter(q => !isWoman(q)));
+  const out: T[] = [];
+  let last = '';
+  const take = (pool: T[]) => {
+    let i = pool.findIndex(q => kindOf(q) !== last);
+    if (i < 0) i = 0;
+    const [q] = pool.splice(i, 1);
+    last = kindOf(q);
+    return q;
+  };
+  // women make up ~1 in 3 questions while they last; the rest of the time men, never the same field twice in a row
+  while (women.length || men.length) {
+    const useWoman = women.length > 0 && (out.length % 3 === 1 || men.length === 0);
+    out.push(take(useWoman ? women : men));
+  }
+  return out;
+}
+
 export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
   if (engineType === 'viewer-race') {
     return [generateViewerRaceQuestion()];
@@ -267,7 +291,7 @@ export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
     return allAlphabetQs;
   }
   if (engineType === 'who-am-i') {
-    return [...WHO_AM_I_BANK].sort(() => Math.random() - 0.5) as AnyQuestion[];
+    return orderWhoAmI(WHO_AM_I_BANK) as AnyQuestion[];
   }
   if (engineType === 'what-do-they-say') {
     return [...WHAT_DO_THEY_SAY_BANK].reverse() as AnyQuestion[];
