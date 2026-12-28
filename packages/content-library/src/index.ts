@@ -216,7 +216,7 @@ export const SAMPLE_QUESTIONS: AnyQuestion[] = [
 /** Shuffle "من أنا؟" so fields (footballer / singer / actor / athlete) and men / women alternate instead of clustering. */
 function orderWhoAmI<T extends { emoji?: string; hints: string[] }>(bank: T[]): T[] {
   const shuffle = <U,>(a: U[]) => [...a].sort(() => Math.random() - 0.5);
-  const kindOf = (q: T) => (q.emoji === '⚽' || q.emoji === '🧤' ? 'football' : q.emoji === '🎤' ? 'singer' : q.emoji === '🎭' ? 'actor' : 'other');
+  const kindOf = (q: T) => (q.emoji === '⚽' || q.emoji === '🧤' ? 'football' : q.emoji === '🎤' ? 'singer' : q.emoji === '🎭' ? 'actor' : q.emoji === '✍️' ? 'poet' : q.emoji === '🎙️' || q.emoji === '📺' ? 'host' : 'other');
   const isWoman = (q: T) => (q.hints[0] || '').startsWith('امرأة');
   const women = shuffle(bank.filter(isWoman));
   const men = shuffle(bank.filter(q => !isWoman(q)));
