@@ -139,62 +139,6 @@ export function HunterRouletteView({ question }: Props) {
     }
   }, [phase, liveComments, tiktokEngine, processRegistrationComment]);
 
-  // 1b. Gift Listener for One-Shot Shield (disabled when <= 3 players alive)
-  useEffect(() => {
-    if (!tiktokEngine || typeof (tiktokEngine as any).onGift !== 'function') return;
-    const handleGift = (g: any) => {
-      const coins = Number(g?.totalDiamonds) || Number(g?.diamondCount ?? g?.coins ?? g?.coinValue ?? 0) * Number(g?.repeatCount ?? 1);
-      const ids = [g?.userId, g?.uniqueId, g?.username, g?.nickname]
-        .filter(Boolean)
-        .map((v: any) => String(v).toLowerCase().replace('@', ''));
-      if (ids.length === 0) return;
-      const isSender = (p: HunterRouletteParticipant) =>
-        ids.includes(String(p.userId || '').toLowerCase().replace('@', '')) ||
-        ids.includes(String(p.username || '').toLowerCase().replace('@', '')) ||
-        ids.includes(String(p.displayName || '').toLowerCase().replace('@', ''));
-
-      console.log('[HunterRoulette] Gift received:', { coins, ids, phase, gift: g });
-
-      // Eliminated player (or currentTarget during HUNTER_SCENE) who sends gifts totaling 100 coins or more is revived
-      if (coins > 0) {
-        const inGame = phase !== 'IDLE' && phase !== 'REGISTERING' && phase !== 'GAME_OVER';
-        const fallen =
-          participants.find(p => !p.isAlive && isSender(p)) ||
-          (phase === 'HUNTER_SCENE' && currentTarget && isSender(currentTarget) ? currentTarget : undefined);
-        if (inGame && fallen) {
-          const prevCoins = reviveCoinsRef.current.get(fallen.id) ?? 0;
-          const totalCoins = prevCoins + coins;
-          if (totalCoins >= 100) {
-            reviveCoinsRef.current.delete(fallen.id);
-            if (phase === 'HUNTER_SCENE' && currentTarget?.id === fallen.id) {
-              pendingReviveTargetIdRef.current = fallen.id;
-            }
-            setParticipants(prev => prev.map(p => (p.id === fallen.id ? { ...p, isAlive: true } : p)));
-            soundFX.play('winner_announcement');
-            triggerVisualEffect('confetti');
-          } else {
-            reviveCoinsRef.current.set(fallen.id, totalCoins);
-          }
-          return;
-        }
-      }
-
-      const alive = participants.filter(p => p.isAlive);
-      if (alive.length <= 3) return;
-      if (coins < 500) return;
-      const sender = alive.find(isSender);
-      if (sender) {
-        shieldedIdsRef.current.add(sender.id);
-      }
-    };
-    (tiktokEngine as any).onGift(handleGift);
-    return () => {
-      if (typeof (tiktokEngine as any).offGift === 'function') {
-        (tiktokEngine as any).offGift(handleGift);
-      }
-    };
-  }, [tiktokEngine, participants, phase, currentTarget]);
-
   // 1c. Auto-close Revive Gate after 60s & auto-pick target after 35s
   useEffect(() => {
     if (phase !== 'TARGET_SELECTION') return;
@@ -509,14 +453,7 @@ export function HunterRouletteView({ question }: Props) {
       const aliveCount = participants.filter(p => p.isAlive).length;
       magazineRef.current = createMagazine(aliveCount);
     }
-    let isLoaded = magazineRef.current.shift() ?? true;
-
-    // 🛡️ One-shot Shield: absorbs 1 live bullet if > 3 players alive
-    const aliveCountNow = participants.filter(p => p.isAlive).length;
-    if (isLoaded && aliveCountNow > 3 && shieldedIdsRef.current.has(target.id)) {
-      shieldedIdsRef.current.delete(target.id);
-      isLoaded = false;
-    }
+    const isLoaded = magazineRef.current.shift() ?? true;
 
     if (isLoaded) {
       setConsecutiveBlanks(0);
