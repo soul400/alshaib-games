@@ -10,7 +10,10 @@ import {
 import { WORLD_FLAGS_QUESTIONS } from './flags-data';
 import { ALPHABET_QUESTION_BANK, AlphabetBankQuestion } from './alphabet-data';
 import { WHO_AM_I_BANK } from './who-am-i-data';
-import { WHAT_DO_THEY_SAY_BANK, generateWhatDoTheySayQuestion } from './what-do-they-say-data';
+import { WHAT_DO_THEY_SAY_BANK as WDTS_BASE, generateWhatDoTheySayQuestion } from './what-do-they-say-data';
+import { WHAT_DO_THEY_SAY_MORE } from './what-do-they-say-more';
+
+const WHAT_DO_THEY_SAY_BANK = [...WDTS_BASE, ...WHAT_DO_THEY_SAY_MORE];
 import { CAPITALS_DATA, generateCapitalsQuestion, generateCapitalsRoundQuestions, isCapitalAnswerCorrect, normalizeCapitalAnswer } from './capitals-data';
 
 export { 
@@ -237,6 +240,21 @@ function orderWhoAmI<T extends { emoji?: string; hints: string[] }>(bank: T[]): 
   return out;
 }
 
+/** Shuffle the survey questions so the same category never comes twice in a row. */
+function orderWdts<T extends { category?: string }>(bank: T[]): T[] {
+  const pool = [...bank].sort(() => Math.random() - 0.5);
+  const out: T[] = [];
+  let last = '';
+  while (pool.length) {
+    let i = pool.findIndex(q => (q.category || '') !== last);
+    if (i < 0) i = 0;
+    const [q] = pool.splice(i, 1);
+    last = q.category || '';
+    out.push(q);
+  }
+  return out;
+}
+
 export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
   if (engineType === 'viewer-race') {
     return [generateViewerRaceQuestion()];
@@ -309,7 +327,7 @@ export function getQuestionsByEngine(engineType: EngineType): AnyQuestion[] {
     return orderWhoAmI(WHO_AM_I_BANK) as AnyQuestion[];
   }
   if (engineType === 'what-do-they-say') {
-    return [...WHAT_DO_THEY_SAY_BANK].reverse() as AnyQuestion[];
+    return orderWdts(WHAT_DO_THEY_SAY_BANK) as AnyQuestion[];
   }
   if (engineType === 'capitals') {
     return generateCapitalsRoundQuestions(CAPITALS_DATA.length);
