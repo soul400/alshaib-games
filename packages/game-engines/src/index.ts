@@ -115,6 +115,10 @@ export function normalizeAnswer(text: string): string {
   // 6. Normalize common phonetic substitutions (ظ -> ض)
   str = str.replace(/ظ/g, 'ض');
 
+  // 6b. Persian / dialect letter forms (گ ڤ چ پ ک ی ...) and stretched letters («قهووووة» → «قهوة»)
+  str = str.replace(/ک|ڪ|گ/g, 'ك').replace(/ی|ې/g, 'ي').replace(/چ/g, 'ج').replace(/پ/g, 'ب').replace(/ڤ/g, 'ف').replace(/ھ|ە/g, 'ه');
+  str = str.replace(/([\u0621-\u064Aa-z])\1{2,}/g, '$1');
+
   // 7. Remove all emojis, symbols, punctuation, and stickers, keeping only valid Arabic/Latin letters, digits, and spaces
   str = str.replace(/[^\w\s\u0600-\u06FF]/gi, ' ');
 
@@ -131,6 +135,25 @@ export function normalizeAnswer(text: string): string {
     .join(' ');
 
   return str.trim();
+}
+
+/** Edit distance where swapping two adjacent letters counts as ONE edit (typing slips like «سعوديه» ↔ «سعودهي»). */
+export function damerauDistance(a: string, b: string): number {
+  const n = a.length, m = b.length;
+  const d: number[][] = Array.from({ length: n + 1 }, (_, i) => [i, ...Array(m).fill(0)]);
+  for (let j = 0; j <= m; j++) d[0][j] = j;
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[n][m];
+}
+
+/** Folds letters that Arabic dialects pronounce alike (ث≈ت, ذ≈د, ص≈س, ط≈ت). Only used for longer words. */
+function foldDialect(s: string): string {
+  return s.replace(/ث/g, 'ت').replace(/ذ/g, 'د').replace(/ص/g, 'س').replace(/ط/g, 'ت');
 }
 
 /**
@@ -373,11 +396,28 @@ export function isAnswerMatch(candidate: string, acceptableAnswers: string[], th
         return true;
       }
 
+      // B.0 same word split or glued differently («عبد الله» = «عبدالله»), or dialect-alike letters (ثلاثة = تلاتة)
+      if (targetWord.length >= 5) {
+        const glued = candTokens.join('');
+        const rawGlued = normalizeAnswer(candidate.replace(/\s+/g, ''));
+        if (glued === targetWord || rawGlued === targetWord) return true;
+        const squash = (x: string) => x.replace(/(.)\1+/g, '$1');
+        if (candTokens.some(t => t.length >= 5 && squash(t) === squash(targetWord))) return true;
+        const ft = foldDialect(targetWord);
+        if (candTokens.some(t => t.length >= 5 && foldDialect(t) === ft)) return true;
+        // longer words tolerate two slips
+        if (targetWord.length >= 9) {
+          for (const token of candTokens) {
+            if (token.length >= 8 && Math.abs(token.length - targetWord.length) <= 2 && damerauDistance(foldDialect(token), ft) <= 2) return true;
+          }
+        }
+      }
+
       // B.2 Strict Fuzzy Match only for words of length >= 4 (NO fuzzy matching on 2 or 3-letter words!)
       if (targetWord.length >= 4 && !/^\d+$/.test(targetWord)) {
         for (const token of candTokens) {
           if (token.length >= 4 && Math.abs(token.length - targetWord.length) <= 1) {
-            const dist = levenshteinDistance(token, targetWord);
+            const dist = damerauDistance(token, targetWord);
             if (dist === 1) {
               const maxLen = Math.max(token.length, targetWord.length);
               const similarity = 1 - (dist / maxLen);
@@ -402,8 +442,8 @@ export function isAnswerMatch(candidate: string, acceptableAnswers: string[], th
       const candidateNoSpaces = normCandidate.replace(/\s+/g, '');
       const targetNoSpaces = targetSegment.replace(/\s+/g, '');
       if (Math.abs(candidateNoSpaces.length - targetNoSpaces.length) <= 2 && targetNoSpaces.length >= 6) {
-        const fullDist = levenshteinDistance(candidateNoSpaces, targetNoSpaces);
-        if (fullDist <= 1) {
+        const fullDist = Math.min(damerauDistance(candidateNoSpaces, targetNoSpaces), targetNoSpaces.length >= 10 ? damerauDistance(foldDialect(candidateNoSpaces), foldDialect(targetNoSpaces)) : 9);
+        if (fullDist <= (targetNoSpaces.length >= 10 ? 2 : 1)) {
           const maxLen = Math.max(candidateNoSpaces.length, targetNoSpaces.length);
           const fullSim = 1 - (fullDist / maxLen);
           if (fullSim >= thresholdScore) {

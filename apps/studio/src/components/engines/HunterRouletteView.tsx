@@ -55,7 +55,17 @@ export function HunterRouletteView({ question }: Props) {
 
   const registeredUserIds = useRef<Set<string>>(new Set());
   const seatNumbersRef = useRef<Map<string, number>>(new Map());
+  // ✅ A chat-picked victim is confirmed for 3s (shooter can correct it) before the shot is fired
+  const [pendingPick, setPendingPick] = useState<HunterRouletteParticipant | null>(null);
+  const pendingPickRef = useRef<HunterRouletteParticipant | null>(null);
+  const pendingPickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nextSeatNumberRef = useRef<number>(1);
+  /** One stable number per player — the SAME number is shown on the card and accepted from chat. */
+  const seatOf = (id: string): number => {
+    let n = seatNumbersRef.current.get(id);
+    if (n === undefined) { n = nextSeatNumberRef.current++; seatNumbersRef.current.set(id, n); }
+    return n;
+  };
   const registrationStartTimeRef = useRef<number>(0);
   const magazineRef = useRef<boolean[]>([]);
   const shieldedIdsRef = useRef<Set<string>>(new Set());
@@ -139,6 +149,15 @@ export function HunterRouletteView({ question }: Props) {
     }
   }, [phase, liveComments, tiktokEngine, processRegistrationComment]);
 
+  useEffect(() => {
+    if (phase !== 'TARGET_SELECTION') {
+      if (pendingPickTimerRef.current) clearTimeout(pendingPickTimerRef.current);
+      pendingPickTimerRef.current = null;
+      pendingPickRef.current = null;
+      setPendingPick(null);
+    }
+  }, [phase]);
+
   // 1c. Auto-close Revive Gate after 60s & auto-pick target after 35s
   useEffect(() => {
     if (phase !== 'TARGET_SELECTION') return;
@@ -146,6 +165,7 @@ export function HunterRouletteView({ question }: Props) {
       ? setTimeout(() => setIsReviveGateOpen(false), 60000)
       : null;
     const pickTimer = setTimeout(() => {
+      if (pendingPickRef.current) return;
       const available = participants.filter(p => p.isAlive && p.id !== currentShooter?.id);
       if (available.length > 0) {
         const randomTarget = available[Math.floor(Math.random() * available.length)];
@@ -282,12 +302,38 @@ export function HunterRouletteView({ question }: Props) {
     soundFX.play('wheel_spin');
   };
 
+  const clearPending = () => {
+    if (pendingPickTimerRef.current) clearTimeout(pendingPickTimerRef.current);
+    pendingPickTimerRef.current = null;
+    pendingPickRef.current = null;
+    setPendingPick(null);
+  };
+
+  /** Chat pick: show who was chosen, wait 3s (a newer valid number replaces it), then fire. */
+  const queueChatPick = (target: HunterRouletteParticipant) => {
+    if (shotExecutedThisRound.current) return;
+    if (pendingPickRef.current?.id === target.id) return;
+    if (pendingPickTimerRef.current) clearTimeout(pendingPickTimerRef.current);
+    pendingPickRef.current = target;
+    setPendingPick(target);
+    pendingPickTimerRef.current = setTimeout(() => {
+      const t = pendingPickRef.current;
+      pendingPickTimerRef.current = null;
+      pendingPickRef.current = null;
+      setPendingPick(null);
+      if (t) handleManualTargetSelectRef.current(t);
+    }, 3000);
+  };
+
   // 5. 100% Manual Target Selection (User chooses directly by clicking victim card or chat)
   const handleManualTargetSelect = useCallback((target: HunterRouletteParticipant) => {
     if (shotExecutedThisRound.current) return;
     shotExecutedThisRound.current = true;
+    clearPending();
     executeShotSequence(target);
   }, []);
+  const handleManualTargetSelectRef = useRef(handleManualTargetSelect);
+  handleManualTargetSelectRef.current = handleManualTargetSelect;
 
   // 6. Revive Eliminated Player Action (إعادة لاعب إلى المنافسة)
   const handleRevivePlayer = useCallback((targetToRevive: HunterRouletteParticipant) => {
@@ -403,21 +449,22 @@ export function HunterRouletteView({ question }: Props) {
       const standaloneNumMatch = normDigits.match(/^(?:صيد|هدف|ضحية|اختار|رقم)?\s*#?(\d+)$/);
       if (standaloneNumMatch) {
         const targetSeat = parseInt(standaloneNumMatch[1], 10);
-        const targetBySeat = availableTargets.find(p => seatNumbersRef.current.get(p.id) === targetSeat);
-        if (targetBySeat) {
-          handleManualTargetSelect(targetBySeat);
-          return;
+        const seatMatches = availableTargets.filter(p => seatOf(p.id) === targetSeat);
+        if (seatMatches.length === 1) {
+          queueChatPick(seatMatches[0]);
         }
+        // a number that is not an available victim is ignored — it never picks someone else
+        return;
       }
 
       // Match by exact name or username
-      const targetByName = availableTargets.find(p => {
+      const nameMatches = availableTargets.filter(p => {
         const pName = p.displayName.toLowerCase();
         const pUser = p.username.toLowerCase().replace('@', '');
         return norm === pName || norm === pUser || norm === `@${pUser}`;
       });
-      if (targetByName) {
-        handleManualTargetSelect(targetByName);
+      if (nameMatches.length === 1) {
+        queueChatPick(nameMatches[0]);
         return;
       }
     };
@@ -901,12 +948,18 @@ export function HunterRouletteView({ question }: Props) {
               </span>
             </div>
 
+            {pendingPick && (
+              <div className="mb-3 rounded-2xl border-2 border-amber-400 bg-amber-500/15 px-4 py-3 text-center font-black text-amber-200 animate-pulse" dir="rtl">
+                🎯 تم اختيار الهدف #{seatOf(pendingPick.id)} — {pendingPick.displayName} · الإطلاق بعد ثوانٍ (أرسل رقماً آخر للتغيير)
+              </div>
+            )}
+
             {/* Grid of Victims: Highly Visible VIP Broadcast Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 p-1">
               {aliveParticipants
                 .filter(p => p.id !== currentShooter.id)
                 .map((p, idx) => {
-                  const targetNumber = seatNumbersRef.current.get(p.id) ?? (idx + 1);
+                  const targetNumber = seatOf(p.id);
                   return (
                     <div
                       key={p.id}
